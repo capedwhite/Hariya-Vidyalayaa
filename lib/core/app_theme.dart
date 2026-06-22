@@ -41,6 +41,26 @@ class AppTheme {
   static const Color borderLight = Color(0xFFE4E7EB);
   static const Color borderMid = Color(0xFFD1D4DB);
 
+  // ─── EXTENDED COLORS (Figma design tokens) ────────────────────────────────
+  static const Color darkSlate  = Color(0xFF1E293B);
+  static const Color darkTeal   = Color(0xFF134E4A);
+  static const Color emerald    = Color(0xFF059669);
+  static const Color bgMint     = Color(0xFFECFDF5);
+  static const Color borderMint = Color(0xFFD1FAE5);
+  static const Color bgBlue     = Color(0xFFEFF6FF);
+  static const Color borderBlue = Color(0xFFDBEAFE);
+  static const Color bgOrange   = Color(0xFFFFF7ED);
+  static const Color borderOrange = Color(0xFFFFEDD5);
+  static const Color bgPurple   = Color(0xFFFAF5FF);
+  static const Color borderPurple = Color(0xFFF3E8FF);
+  static const Color rankGold   = Color(0xFFFACC15);
+  static const Color rankSilver = Color(0xFFCBD5E1);
+  static const Color rankBronze = Color(0xFFFDBA74);
+  static const Color slate400   = Color(0xFF94A3B8);
+  static const Color gray400    = Color(0xFF9CA3AF);
+  static const Color gray300    = Color(0xFFD1D5DB);
+  static const Color gray200    = Color(0xFFE5E7EB);
+
   /// Main ThemeData for the application
   /// Uses the primary green color scheme with Material Design 3
   static ThemeData get lightTheme {
@@ -79,7 +99,7 @@ class AppTheme {
         titleTextStyle: _headlineLarge.copyWith(color: textOnDark),
       ),
       textTheme: _buildTextTheme(),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: bgCard,
         elevation: 1,
         shape: RoundedRectangleBorder(

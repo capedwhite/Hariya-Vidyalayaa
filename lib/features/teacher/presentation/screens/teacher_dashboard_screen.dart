@@ -1,0 +1,730 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/app_theme.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../shared/providers/user_profile_provider.dart';
+import '../providers/teacher_dashboard_provider.dart';
+import '_teacher_bottom_nav.dart';
+
+class TeacherDashboardScreen extends ConsumerWidget {
+  const TeacherDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Keep realtime subscription alive while this screen is visible
+    ref.watch(teacherClassProgressRealtimeProvider);
+
+    final profileAsync   = ref.watch(currentUserProfileProvider);
+    final dashboardAsync = ref.watch(teacherDashboardProvider);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4FBF8),
+      body: profileAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('$e')),
+        data: (profile) {
+          final name = profile?['display_name'] ?? profile?['username'] ?? 'Teacher';
+          return dashboardAsync.when(
+            loading: () => _DashboardBody(
+              name: name,
+              data: null,
+              isLoading: true,
+            ),
+            error: (e, _) => _DashboardBody(
+              name: name,
+              data: null,
+              isLoading: false,
+              error: e.toString(),
+            ),
+            data: (data) => _DashboardBody(name: name, data: data),
+          );
+        },
+      ),
+      bottomNavigationBar: const TeacherBottomNav(currentIndex: 0),
+    );
+  }
+}
+
+// ── Main body ─────────────────────────────────────────────────────────────────
+
+class _DashboardBody extends StatelessWidget {
+  final String name;
+  final TeacherDashboardData? data;
+  final bool isLoading;
+  final String? error;
+
+  const _DashboardBody({
+    required this.name,
+    required this.data,
+    this.isLoading = false,
+    this.error,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(child: _TeacherHeader(name: name)),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+            child: _ClassCodeCard(
+              classCode: data?.classCode ?? '—',
+              isLoading: isLoading,
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+            child: _StatsGrid(data: data, isLoading: isLoading),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+            child: _ParticipationCard(data: data, isLoading: isLoading),
+          ),
+        ),
+        if (data != null && data!.notCheckedIn.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              child: _NotCheckedInCard(students: data!.notCheckedIn),
+            ),
+          ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
+            child: _TopStudentsCard(
+              students: data?.topStudentsThisWeek ?? [],
+              isLoading: isLoading,
+            ),
+          ),
+        ),
+        if (error != null)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Text(
+                'Error loading data: $error',
+                style: const TextStyle(color: Colors.red, fontSize: 12),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+class _TeacherHeader extends StatelessWidget {
+  final String name;
+  const _TeacherHeader({required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 56, 20, 24),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  S.teacherWelcome,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.gray400,
+                  ),
+                ),
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.darkSlate,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppTheme.bgTint2,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppTheme.primary, width: 2),
+            ),
+            child: const Icon(Icons.person_rounded, color: AppTheme.primary, size: 28),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Class Code Card ───────────────────────────────────────────────────────────
+
+class _ClassCodeCard extends StatelessWidget {
+  final String classCode;
+  final bool isLoading;
+  const _ClassCodeCard({required this.classCode, required this.isLoading});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppTheme.primary,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.primary.withValues(alpha: 0.35),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            S.teacherClassCode,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: Colors.white60,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              isLoading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white54),
+                    )
+                  : Text(
+                      classCode,
+                      style: const TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: 2,
+                      ),
+                    ),
+              const Spacer(),
+              _CodeBtn(
+                icon: Icons.copy_rounded,
+                label: 'Copy',
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: classCode));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Class code copied!')),
+                  );
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Share this code with students to join your class',
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.white.withValues(alpha: 0.7),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CodeBtn extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _CodeBtn({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: Colors.white, size: 16),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Stats Grid ────────────────────────────────────────────────────────────────
+
+class _StatsGrid extends StatelessWidget {
+  final TeacherDashboardData? data;
+  final bool isLoading;
+  const _StatsGrid({required this.data, required this.isLoading});
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = data == null
+        ? '—'
+        : '${(data!.participationRate * 100).round()}%';
+    final checkedIn = data == null
+        ? '—'
+        : '${data!.checkedInToday} checked in';
+    final co2Week = data == null
+        ? '—'
+        : '${data!.totalCo2Week.toStringAsFixed(1)} kg';
+    final co2Today = data == null
+        ? '—'
+        : '${data!.totalCo2Today.toStringAsFixed(1)} kg';
+
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.6,
+      children: [
+        _StatCard(
+          icon: Icons.people_rounded,
+          label: S.teacherStudents,
+          value: isLoading ? '—' : '${data?.totalStudents ?? 0}',
+          sub: 'in your class',
+          color: AppTheme.infoBlue,
+        ),
+        _StatCard(
+          icon: Icons.check_circle_rounded,
+          label: S.teacherParticipation,
+          value: isLoading ? '—' : pct,
+          sub: isLoading ? '' : checkedIn,
+          color: AppTheme.primary,
+        ),
+        _StatCard(
+          icon: Icons.eco_rounded,
+          label: S.teacherCo2Saved,
+          value: isLoading ? '—' : co2Week,
+          sub: 'this week',
+          color: AppTheme.emerald,
+        ),
+        _StatCard(
+          icon: Icons.today_rounded,
+          label: 'CO₂ Today',
+          value: isLoading ? '—' : co2Today,
+          sub: 'class total',
+          color: AppTheme.rankGold,
+        ),
+      ],
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final String sub;
+  final Color color;
+  const _StatCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.sub,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppTheme.borderLight),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color, size: 20),
+              const Spacer(),
+              Flexible(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppTheme.gray400,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+            ],
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: color,
+                ),
+              ),
+              Text(
+                sub,
+                style: const TextStyle(fontSize: 11, color: AppTheme.gray400),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Participation Card ─────────────────────────────────────────────────────────
+
+class _ParticipationCard extends StatelessWidget {
+  final TeacherDashboardData? data;
+  final bool isLoading;
+  const _ParticipationCard({required this.data, required this.isLoading});
+
+  @override
+  Widget build(BuildContext context) {
+    final checked = data?.checkedInToday ?? 0;
+    final total   = data?.totalStudents  ?? 0;
+    final rate    = data?.participationRate ?? 0.0;
+    final remaining = data?.notCheckedInCount ?? 0;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppTheme.borderLight),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                S.teacherParticipation,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.darkSlate,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                isLoading ? '—' : '$checked/$total',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.primary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: isLoading ? null : rate,
+              minHeight: 12,
+              backgroundColor: AppTheme.gray200,
+              valueColor: const AlwaysStoppedAnimation(AppTheme.primary),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            isLoading
+                ? 'Loading…'
+                : remaining == 0
+                    ? 'All students have checked in today!'
+                    : '$remaining student${remaining == 1 ? '' : 's'} yet to check in today',
+            style: TextStyle(fontSize: 12, color: AppTheme.gray400),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Not Checked In Card ────────────────────────────────────────────────────────
+
+class _NotCheckedInCard extends StatelessWidget {
+  final List<Map<String, dynamic>> students;
+  const _NotCheckedInCard({required this.students});
+
+  @override
+  Widget build(BuildContext context) {
+    // Show at most 5; add a "+N more" label if there are more
+    final shown = students.take(5).toList();
+    final extra = students.length - shown.length;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppTheme.borderOrange),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.pending_rounded,
+                  color: Color(0xFFD97706), size: 20),
+              const SizedBox(width: 8),
+              const Text(
+                'Not checked in yet',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.darkSlate,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...shown.map((s) {
+            final name = s['display_name'] as String? ??
+                s['username'] as String? ??
+                '?';
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
+                      color: AppTheme.bgOrange,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        name.isNotEmpty ? name[0].toUpperCase() : '?',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFD97706),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    name,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.darkSlate,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+          if (extra > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                '+$extra more students',
+                style: TextStyle(fontSize: 12, color: AppTheme.gray400),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Top Students Card ─────────────────────────────────────────────────────────
+
+class _TopStudentsCard extends StatelessWidget {
+  final List<Map<String, dynamic>> students;
+  final bool isLoading;
+  const _TopStudentsCard({required this.students, required this.isLoading});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppTheme.borderLight),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            S.teacherTopStudents,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.darkSlate,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'By XP earned this week',
+            style: TextStyle(fontSize: 11, color: AppTheme.gray400),
+          ),
+          const SizedBox(height: 16),
+          if (isLoading)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(color: AppTheme.primary),
+              ),
+            )
+          else if (students.isEmpty)
+            Text(
+              'No activity yet this week',
+              style: TextStyle(fontSize: 13, color: AppTheme.gray400),
+            )
+          else
+            ...students.asMap().entries.map((e) {
+              final i = e.key;
+              final s = e.value;
+              final name = s['display_name'] as String? ??
+                  s['username'] as String? ??
+                  'Student';
+              final xp = s['week_xp'] as int? ?? 0;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: i == 0
+                            ? AppTheme.rankGold.withValues(alpha: 0.15)
+                            : AppTheme.bgMint,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '${i + 1}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: i == 0
+                                ? AppTheme.rankGold
+                                : AppTheme.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        name,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.darkSlate,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppTheme.bgMint,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.trending_up_rounded,
+                              color: AppTheme.primary, size: 14),
+                          const SizedBox(width: 4),
+                          Text(
+                            '+$xp XP',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+}

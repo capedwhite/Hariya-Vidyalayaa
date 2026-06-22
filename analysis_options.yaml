@@ -9,6 +9,14 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  exclude:
+    # Legacy stub files committed at the wrong path (before lib/features/ was set up).
+    # Real source lives in lib/features/.
+    - features/**
+    # Isar / Riverpod generated files — warnings are from codegen, not our code.
+    - "**/*.g.dart"
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`
