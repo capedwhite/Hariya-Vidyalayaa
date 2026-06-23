@@ -40,6 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           classCode: _needsClassCode ? _classCodeCtrl.text.trim().toUpperCase() : '',
           username:  _nameCtrl.text.trim(),
           pin:       _pinCtrl.text.trim(),
+          role:      _role.name,
         );
     if (!mounted) return;
     final authState = ref.read(authNotifierProvider);

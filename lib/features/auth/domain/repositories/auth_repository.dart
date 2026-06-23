@@ -4,6 +4,7 @@ abstract interface class AuthRepository {
     required String classCode,
     required String username,
     required String pin,
+    required String role, // 'student', 'teacher', or 'principal'
   });
 
   Future<void> logout();

@@ -25,6 +25,9 @@ class VideoActionsNotifier extends AsyncNotifier<void> {
   Future<void> addVideo({
     required String title,
     required String youtubeUrl,
+    String? description,
+    int? durationSeconds,
+    String? category,
   }) async {
     state = const AsyncLoading();
     final profile = await ref.read(currentUserProfileProvider.future);
@@ -32,10 +35,13 @@ class VideoActionsNotifier extends AsyncNotifier<void> {
     final schoolId  = profile?['school_id'] as String? ?? '';
     try {
       await ref.read(videoRepositoryProvider).addVideo(
-            title:      title,
-            youtubeUrl: youtubeUrl,
-            schoolId:   schoolId,
-            teacherId:  teacherId,
+            title:           title,
+            youtubeUrl:      youtubeUrl,
+            schoolId:        schoolId,
+            teacherId:       teacherId,
+            description:     description,
+            durationSeconds: durationSeconds,
+            category:        category,
           );
       ref.invalidate(teacherVideosProvider);
       state = const AsyncData(null);
@@ -49,6 +55,30 @@ class VideoActionsNotifier extends AsyncNotifier<void> {
     state = const AsyncLoading();
     try {
       await ref.read(videoRepositoryProvider).deleteVideo(videoId);
+      ref.invalidate(teacherVideosProvider);
+      state = const AsyncData(null);
+    } catch (e, s) {
+      state = AsyncError(e, s);
+      rethrow;
+    }
+  }
+
+  Future<void> updateVideo({
+    required String videoId,
+    required String title,
+    required String youtubeUrl,
+    String? description,
+    String? category,
+  }) async {
+    state = const AsyncLoading();
+    try {
+      await ref.read(videoRepositoryProvider).updateVideo(
+            videoId:     videoId,
+            title:       title,
+            youtubeUrl:  youtubeUrl,
+            description: description,
+            category:    category,
+          );
       ref.invalidate(teacherVideosProvider);
       state = const AsyncData(null);
     } catch (e, s) {

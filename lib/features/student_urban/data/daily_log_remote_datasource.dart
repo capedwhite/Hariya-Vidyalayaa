@@ -7,8 +7,11 @@ class DailyLogRemoteDatasource {
   DailyLogRemoteDatasource(this._client);
 
   Future<void> upsertLog(IsarDailyLog log) async {
+    // Do NOT send 'id' — the daily_logs primary key is UUID with DEFAULT
+    // gen_random_uuid(). Sending a non-UUID string from local Isar causes a
+    // PostgreSQL cast error that was previously silently swallowed.
+    // The UNIQUE(user_id, log_date) constraint handles idempotent re-submits.
     await _client.from('daily_logs').upsert({
-      'id':                  log.id,
       'user_id':             log.userId,
       'class_id':            log.classId,
       'log_date':            log.date,

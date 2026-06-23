@@ -11,6 +11,7 @@ class TeacherDashboardData {
   final double totalCo2Today;
   final double totalCo2Week;
   final String classCode;
+  final String className;
   final List<Map<String, dynamic>> notCheckedIn;
   final List<Map<String, dynamic>> topStudentsThisWeek;
   // All students with check-in status + today's CO2
@@ -22,6 +23,7 @@ class TeacherDashboardData {
     required this.totalCo2Today,
     required this.totalCo2Week,
     required this.classCode,
+    required this.className,
     required this.notCheckedIn,
     required this.topStudentsThisWeek,
     required this.allStudents,
@@ -32,6 +34,23 @@ class TeacherDashboardData {
 
   int get notCheckedInCount => totalStudents - checkedInToday;
 }
+
+// ── Stable class-code provider (never invalidated by realtime events) ────────
+//
+// Kept separate from teacherDashboardProvider so that realtime participation
+// updates don't cause the class-code card to flash back to a loading state.
+final teacherClassCodeProvider = FutureProvider<String>((ref) async {
+  final profile = await ref.read(currentUserProfileProvider.future);
+  final classId = profile?['class_id'] as String? ?? '';
+  if (classId.isEmpty) return '—';
+
+  final row = await Supabase.instance.client
+      .from('classes')
+      .select('class_code')
+      .eq('id', classId)
+      .maybeSingle();
+  return row?['class_code'] as String? ?? '—';
+});
 
 // ── Provider ──────────────────────────────────────────────────────────────────
 
@@ -47,6 +66,7 @@ final teacherDashboardProvider =
       totalCo2Today: 0,
       totalCo2Week: 0,
       classCode: '—',
+      className: '',
       notCheckedIn: [],
       topStudentsThisWeek: [],
       allStudents: [],
@@ -57,13 +77,15 @@ final teacherDashboardProvider =
   final today  = _dateStr(DateTime.now());
   final weekAgo = _dateStr(DateTime.now().subtract(const Duration(days: 7)));
 
-  // Fetch class info (code)
+  // Class code is fetched separately via teacherClassCodeProvider.
+  // Keep a copy in data for legacy callers.
   final classRow = await client
       .from('classes')
-      .select('class_code')
+      .select('class_code, name')
       .eq('id', classId)
       .maybeSingle();
   final classCode = classRow?['class_code'] as String? ?? '—';
+  final className = classRow?['name']       as String? ?? '';
 
   // All students in this class
   final studentRows = await client
@@ -74,13 +96,32 @@ final teacherDashboardProvider =
   final students = List<Map<String, dynamic>>.from(studentRows as List);
   final totalStudents = students.length;
 
-  // Today's logs for this class
-  final todayLogs = await client
-      .from('daily_logs')
-      .select('user_id, total_co2_kg')
-      .eq('class_id', classId)
-      .eq('log_date', today);
-  final todayLogList = List<Map<String, dynamic>>.from(todayLogs as List);
+  // Today's logs for this class.
+  // RLS on daily_logs only exposes a teacher's own rows by default; the RPC
+  // below uses SECURITY DEFINER to read all logs in the class.
+  // SQL to run in Supabase:
+  //   CREATE OR REPLACE FUNCTION get_class_checkins_today(p_class_id UUID, p_date DATE)
+  //   RETURNS TABLE(user_id UUID, total_co2_kg NUMERIC)
+  //   LANGUAGE sql STABLE SECURITY DEFINER AS $$
+  //     SELECT user_id, total_co2_kg FROM daily_logs
+  //     WHERE class_id = p_class_id AND log_date = p_date;
+  //   $$;
+  List<Map<String, dynamic>> todayLogList;
+  try {
+    final rpcRows = await client.rpc('get_class_checkins_today', params: {
+      'p_class_id': classId,
+      'p_date': today,
+    });
+    todayLogList = List<Map<String, dynamic>>.from(rpcRows as List);
+  } catch (_) {
+    // Fallback: direct query (blocked by RLS if teacher policy not deployed)
+    final fallback = await client
+        .from('daily_logs')
+        .select('user_id, total_co2_kg')
+        .eq('class_id', classId)
+        .eq('log_date', today);
+    todayLogList = List<Map<String, dynamic>>.from(fallback as List);
+  }
   final checkedInIds = {for (final r in todayLogList) r['user_id'] as String};
   final totalCo2Today = todayLogList.fold<double>(
     0.0,
@@ -163,6 +204,7 @@ final teacherDashboardProvider =
     totalCo2Today:       totalCo2Today,
     totalCo2Week:        totalCo2Week,
     classCode:           classCode,
+    className:           className,
     notCheckedIn:        notCheckedIn,
     topStudentsThisWeek: topStudents,
     allStudents:         allStudents,

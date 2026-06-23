@@ -120,16 +120,34 @@ class _AddVideoCard extends ConsumerStatefulWidget {
   ConsumerState<_AddVideoCard> createState() => _AddVideoCardState();
 }
 
+const _videoCategories = ['transport', 'energy', 'water', 'waste', 'carbon'];
+
+String _categoryLabel(String cat) {
+  switch (cat) {
+    case 'transport': return 'Transport';
+    case 'energy':    return 'Energy';
+    case 'water':     return 'Water';
+    case 'waste':     return 'Waste';
+    case 'carbon':    return 'Carbon';
+    default:          return cat;
+  }
+}
+
 class _AddVideoCardState extends ConsumerState<_AddVideoCard> {
-  bool _expanded = false;
+  bool    _expanded = false;
+  String? _selectedCategory;
   final _titleCtrl = TextEditingController();
   final _urlCtrl   = TextEditingController();
+  final _descCtrl  = TextEditingController();
+  final _durCtrl   = TextEditingController();
   final _formKey   = GlobalKey<FormState>();
 
   @override
   void dispose() {
     _titleCtrl.dispose();
     _urlCtrl.dispose();
+    _descCtrl.dispose();
+    _durCtrl.dispose();
     super.dispose();
   }
 
@@ -139,15 +157,22 @@ class _AddVideoCardState extends ConsumerState<_AddVideoCard> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final durText = _durCtrl.text.trim();
+    final durMinutes = durText.isNotEmpty ? int.tryParse(durText) : null;
     try {
       await ref.read(videoActionsProvider.notifier).addVideo(
-            title:      _titleCtrl.text.trim(),
-            youtubeUrl: _urlCtrl.text.trim(),
+            title:           _titleCtrl.text.trim(),
+            youtubeUrl:      _urlCtrl.text.trim(),
+            description:     _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+            durationSeconds: durMinutes != null ? durMinutes * 60 : null,
+            category:        _selectedCategory,
           );
       if (!mounted) return;
       _titleCtrl.clear();
       _urlCtrl.clear();
-      setState(() => _expanded = false);
+      _descCtrl.clear();
+      _durCtrl.clear();
+      setState(() { _expanded = false; _selectedCategory = null; });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Video added. Students can now watch it.')),
       );
@@ -218,6 +243,39 @@ class _AddVideoCardState extends ConsumerState<_AddVideoCard> {
                       if (!_isYoutubeUrl(v.trim())) {
                         return 'Must be a YouTube URL';
                       }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _descCtrl,
+                    maxLines: 2,
+                    maxLength: 120,
+                    decoration: _inputDecoration(
+                        'Short description (optional)', Icons.notes_rounded),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedCategory,
+                    decoration: _inputDecoration('Video Category', Icons.label_rounded),
+                    hint: const Text('Select category (optional)'),
+                    items: _videoCategories
+                        .map((c) => DropdownMenuItem(
+                              value: c,
+                              child: Text(_categoryLabel(c)),
+                            ))
+                        .toList(),
+                    onChanged: (v) => setState(() => _selectedCategory = v),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _durCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: _inputDecoration(
+                        'Duration in minutes (optional)', Icons.timer_outlined),
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) return null;
+                      if (int.tryParse(v.trim()) == null) return 'Enter a whole number';
                       return null;
                     },
                   ),
@@ -321,10 +379,11 @@ class _VideoCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final title   = video['title_en'] as String? ?? 'Untitled';
-    final videoId = video['id'] as String;
-    final url     = video['video_url'] as String? ?? '';
-    final hasQuiz = ref.watch(videoHasQuizProvider(videoId));
+    final title    = video['title_en']    as String? ?? 'Untitled';
+    final videoId  = video['id']          as String;
+    final url      = video['video_url']   as String? ?? '';
+    final thumbUrl = video['thumbnail_url'] as String?;
+    final hasQuiz  = ref.watch(videoHasQuizProvider(videoId));
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -344,12 +403,24 @@ class _VideoCard extends ConsumerWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: Container(
+            child: SizedBox(
               width: 64,
               height: 64,
-              color: AppTheme.bgTint2,
-              child: const Icon(Icons.play_circle_rounded,
-                  color: AppTheme.primary, size: 32),
+              child: (thumbUrl != null && thumbUrl.isNotEmpty)
+                  ? Image.network(
+                      thumbUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        color: AppTheme.bgTint2,
+                        child: const Icon(Icons.play_circle_rounded,
+                            color: AppTheme.primary, size: 32),
+                      ),
+                    )
+                  : Container(
+                      color: AppTheme.bgTint2,
+                      child: const Icon(Icons.play_circle_rounded,
+                          color: AppTheme.primary, size: 32),
+                    ),
             ),
           ),
           const SizedBox(width: 14),
@@ -397,9 +468,31 @@ class _VideoCard extends ConsumerWidget {
               ],
             ),
           ),
+          // Edit button
+          IconButton(
+            icon: const Icon(Icons.edit_outlined,
+                color: AppTheme.infoBlue, size: 20),
+            tooltip: 'Edit',
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (_) => _EditVideoSheet(
+                  videoId:            videoId,
+                  currentTitle:       title,
+                  currentUrl:         url,
+                  currentDescription: video['description_en'] as String? ?? '',
+                  currentCategory:    video['category'] as String?,
+                ),
+              );
+            },
+          ),
+          // Delete button
           IconButton(
             icon: const Icon(Icons.delete_outline_rounded,
                 color: AppTheme.gray400, size: 20),
+            tooltip: 'Delete',
             onPressed: () async {
               final confirmed = await showDialog<bool>(
                 context: context,
@@ -424,6 +517,205 @@ class _VideoCard extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ── Edit Video Bottom Sheet ────────────────────────────────────────────────────
+class _EditVideoSheet extends ConsumerStatefulWidget {
+  final String videoId;
+  final String currentTitle;
+  final String currentUrl;
+  final String currentDescription;
+  final String? currentCategory;
+
+  const _EditVideoSheet({
+    required this.videoId,
+    required this.currentTitle,
+    required this.currentUrl,
+    required this.currentDescription,
+    this.currentCategory,
+  });
+
+  @override
+  ConsumerState<_EditVideoSheet> createState() => _EditVideoSheetState();
+}
+
+class _EditVideoSheetState extends ConsumerState<_EditVideoSheet> {
+  late final TextEditingController _titleCtrl;
+  late final TextEditingController _urlCtrl;
+  late final TextEditingController _descCtrl;
+  String? _selectedCategory;
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _titleCtrl         = TextEditingController(text: widget.currentTitle);
+    _urlCtrl           = TextEditingController(text: widget.currentUrl);
+    _descCtrl          = TextEditingController(text: widget.currentDescription);
+    _selectedCategory  = widget.currentCategory;
+  }
+
+  @override
+  void dispose() {
+    _titleCtrl.dispose();
+    _urlCtrl.dispose();
+    _descCtrl.dispose();
+    super.dispose();
+  }
+
+  bool _isYoutubeUrl(String url) =>
+      url.contains('youtube.com') || url.contains('youtu.be');
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    try {
+      await ref.read(videoActionsProvider.notifier).updateVideo(
+            videoId:     widget.videoId,
+            title:       _titleCtrl.text.trim(),
+            youtubeUrl:  _urlCtrl.text.trim(),
+            description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+            category:    _selectedCategory,
+          );
+      if (!mounted) return;
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Video updated successfully.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isLoading = ref.watch(videoActionsProvider).isLoading;
+    final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottomPadding),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.gray200,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Edit Video',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.darkSlate,
+              ),
+            ),
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: _titleCtrl,
+              decoration: _inputDecoration('Video Title', Icons.title_rounded),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _urlCtrl,
+              keyboardType: TextInputType.url,
+              decoration: _inputDecoration('YouTube URL', Icons.link_rounded),
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) return 'Required';
+                if (!_isYoutubeUrl(v.trim())) return 'Must be a YouTube URL';
+                return null;
+              },
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _descCtrl,
+              maxLines: 2,
+              maxLength: 120,
+              decoration: _inputDecoration(
+                  'Short description (optional)', Icons.notes_rounded),
+            ),
+            const SizedBox(height: 14),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedCategory,
+              decoration: _inputDecoration('Video Category', Icons.label_rounded),
+              hint: const Text('Select category (optional)'),
+              items: _videoCategories
+                  .map((c) => DropdownMenuItem(
+                        value: c,
+                        child: Text(_categoryLabel(c)),
+                      ))
+                  .toList(),
+              onChanged: (v) => setState(() => _selectedCategory = v),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              height: 52,
+              child: ElevatedButton(
+                onPressed: isLoading ? null : _save,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
+                child: isLoading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Text('Save Changes',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _inputDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, color: AppTheme.primary, size: 20),
+      filled: true,
+      fillColor: const Color(0xFFF9FAFB),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppTheme.borderLight),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppTheme.borderLight),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppTheme.primary, width: 2),
+      ),
+      labelStyle: const TextStyle(fontSize: 13, color: AppTheme.textMuted),
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     );
   }
 }

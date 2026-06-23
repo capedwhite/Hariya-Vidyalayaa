@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/app_theme.dart';
+import '../../data/gemini_service.dart';
+import '../providers/teacher_content_provider.dart';
 import '../providers/teacher_quiz_provider.dart';
 import '_teacher_bottom_nav.dart';
 
@@ -16,11 +18,13 @@ class TeacherQuizzesScreen extends ConsumerWidget {
       backgroundColor: const Color(0xFFF4FBF8),
       body: SafeArea(
         child: switch (state.step) {
-          QuizCreationStep.idle       => _IdleView(),
+          QuizCreationStep.idle => _IdleView(),
           QuizCreationStep.generating => const _GeneratingView(),
-          QuizCreationStep.reviewing  => _ReviewView(state: state),
-          QuizCreationStep.publishing => const _GeneratingView(label: 'Publishing quiz…'),
-          QuizCreationStep.done       => _DoneView(),
+          QuizCreationStep.reviewing => _ReviewView(state: state),
+          QuizCreationStep.publishing => const _GeneratingView(
+            label: 'Publishing quiz…',
+          ),
+          QuizCreationStep.done => _DoneView(),
         },
       ),
       bottomNavigationBar: const TeacherBottomNav(currentIndex: 2),
@@ -28,27 +32,25 @@ class TeacherQuizzesScreen extends ConsumerWidget {
   }
 }
 
-// ── Idle: topic input ──────────────────────────────────────────────────────────
+// ── Idle: video picker ────────────────────────────────────────────────────────
+
 class _IdleView extends ConsumerStatefulWidget {
   @override
   ConsumerState<_IdleView> createState() => _IdleViewState();
 }
 
 class _IdleViewState extends ConsumerState<_IdleView> {
-  final _topicCtrl = TextEditingController();
-
-  @override
-  void dispose() {
-    _topicCtrl.dispose();
-    super.dispose();
-  }
+  Map<String, dynamic>? _selected;
 
   @override
   Widget build(BuildContext context) {
+    final notifier = ref.read(quizCreationProvider.notifier);
     final error = ref.watch(quizCreationProvider).error;
+    final videosAsync = ref.watch(teacherVideosProvider);
 
     return CustomScrollView(
       slivers: [
+        // ── Header ───────────────────────────────────────────────────────────
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
@@ -64,114 +66,402 @@ class _IdleViewState extends ConsumerState<_IdleView> {
                   ),
                 ),
                 Text(
-                  'AI generates draft questions — you review and publish',
-                  style: TextStyle(fontSize: 13, color: AppTheme.gray400),
+                  'Pick a video — AI generates questions from the video itself',
+                  style: const TextStyle(fontSize: 13, color: AppTheme.gray400),
                 ),
-                const SizedBox(height: 32),
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: AppTheme.borderLight),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text(
-                        'Quiz Topic',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.darkSlate,
+                const SizedBox(height: 20),
+
+                // Error banner
+                if (error != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF1F0),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFFFCCC7)),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          color: Color(0xFFE85008),
+                          size: 18,
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'e.g. "Carbon Footprint", "Climate Change in Nepal", "Renewable Energy"',
-                        style: TextStyle(fontSize: 12, color: AppTheme.gray400),
-                      ),
-                      const SizedBox(height: 14),
-                      TextField(
-                        controller: _topicCtrl,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          hintText: 'Enter a topic for the quiz…',
-                          prefixIcon: const Icon(Icons.edit_rounded,
-                              color: AppTheme.primary, size: 20),
-                          filled: true,
-                          fillColor: const Color(0xFFF9FAFB),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide:
-                                const BorderSide(color: AppTheme.borderLight),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            error,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFFB22A00),
+                              height: 1.4,
+                            ),
                           ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide:
-                                const BorderSide(color: AppTheme.borderLight),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                                color: AppTheme.primary, width: 2),
-                          ),
-                        ),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      if (error != null) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          'Error: $error',
-                          style: const TextStyle(
-                              color: Colors.red, fontSize: 12),
                         ),
                       ],
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        height: 52,
-                        child: ElevatedButton.icon(
-                          onPressed: _topicCtrl.text.trim().isEmpty
-                              ? null
-                              : () => ref
-                                  .read(quizCreationProvider.notifier)
-                                  .generate(topic: _topicCtrl.text.trim()),
-                          icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                          label: const Text(
-                            'Generate with AI',
-                            style: TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w700),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.primary,
-                            foregroundColor: Colors.white,
-                            disabledBackgroundColor: AppTheme.gray200,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16)),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
+                // Selected video chip
+                if (_selected != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppTheme.bgMint,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppTheme.borderMint,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.check_circle_rounded,
+                          color: AppTheme.primary,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _selected!['title_en'] as String,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.darkTeal,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        GestureDetector(
+                          onTap: () => setState(() => _selected = null),
+                          child: const Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: AppTheme.gray400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ] else ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9FAFB),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.borderLight),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.touch_app_rounded,
+                          color: AppTheme.gray300,
+                          size: 18,
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Tap a video below to select it',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.gray400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+
+                // Generate button
+                SizedBox(
+                  height: 52,
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _selected == null
+                        ? null
+                        : () => notifier.generateFromVideo(
+                            videoId: _selected!['id'] as String,
+                            videoTitle: _selected!['title_en'] as String,
+                            videoUrl: _selected!['video_url'] as String,
+                          ),
+                    icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                    label: const Text(
+                      'Generate Quiz from Video',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
                       ),
-                    ],
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primary,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: AppTheme.gray200,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
                   ),
                 ),
+
+                const SizedBox(height: 24),
+                const Text(
+                  'YOUR VIDEOS',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.gray400,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 8),
               ],
             ),
           ),
         ),
+
+        // ── Video list ───────────────────────────────────────────────────────
+        videosAsync.when(
+          loading: () => const SliverToBoxAdapter(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(32),
+                child: CircularProgressIndicator(color: AppTheme.primary),
+              ),
+            ),
+          ),
+          error: (e, _) => SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                'Error loading videos: $e',
+                style: const TextStyle(color: AppTheme.gray400),
+              ),
+            ),
+          ),
+          data: (videos) => videos.isEmpty
+              ? SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppTheme.borderLight),
+                      ),
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.video_library_outlined,
+                            color: AppTheme.gray300,
+                            size: 40,
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'No videos yet',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.darkSlate,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Go to Content Library and add a YouTube video first.',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.gray400,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              : SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (_, i) => Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        0,
+                        20,
+                        i == videos.length - 1 ? 0 : 10,
+                      ),
+                      child: _VideoPickerCard(
+                        video: videos[i],
+                        selected: _selected?['id'] == videos[i]['id'],
+                        onTap: () => setState(() => _selected = videos[i]),
+                      ),
+                    ),
+                    childCount: videos.length,
+                  ),
+                ),
+        ),
+
         const SliverToBoxAdapter(child: SizedBox(height: 80)),
       ],
     );
   }
 }
 
+class _VideoPickerCard extends StatelessWidget {
+  final Map<String, dynamic> video;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _VideoPickerCard({
+    required this.video,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final title = video['title_en'] as String? ?? 'Untitled';
+    final thumbUrl = video['thumbnail_url'] as String?;
+    final hasQuizAsync = _HasQuizBadge(videoId: video['id'] as String);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        decoration: BoxDecoration(
+          color: selected ? AppTheme.bgMint : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? AppTheme.primary : AppTheme.borderLight,
+            width: selected ? 2 : 1,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: AppTheme.primary.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+        ),
+        child: Row(
+          children: [
+            // Thumbnail
+            ClipRRect(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(15),
+                bottomLeft: Radius.circular(15),
+              ),
+              child: thumbUrl != null
+                  ? Image.network(
+                      thumbUrl,
+                      width: 80,
+                      height: 64,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => _thumbPlaceholder(),
+                    )
+                  : _thumbPlaceholder(),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: selected
+                            ? AppTheme.darkTeal
+                            : AppTheme.darkSlate,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    hasQuizAsync,
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: selected ? AppTheme.primary : AppTheme.gray300,
+                size: 22,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _thumbPlaceholder() => Container(
+    width: 80,
+    height: 64,
+    color: AppTheme.bgTint1,
+    child: const Icon(
+      Icons.play_circle_outline_rounded,
+      color: AppTheme.gray300,
+      size: 28,
+    ),
+  );
+}
+
+class _HasQuizBadge extends ConsumerWidget {
+  final String videoId;
+  const _HasQuizBadge({required this.videoId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasQuiz = ref.watch(videoHasQuizProvider(videoId));
+    return hasQuiz.when(
+      data: (has) => has
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Icon(Icons.quiz_rounded, color: AppTheme.primary, size: 12),
+                SizedBox(width: 4),
+                Text(
+                  'Quiz already published',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: AppTheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            )
+          : const Text(
+              'No quiz yet',
+              style: TextStyle(fontSize: 10, color: AppTheme.gray400),
+            ),
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+    );
+  }
+}
+
 // ── Generating spinner ─────────────────────────────────────────────────────────
+
 class _GeneratingView extends StatelessWidget {
   final String label;
   const _GeneratingView({this.label = 'Generating questions…'});
@@ -184,29 +474,40 @@ class _GeneratingView extends StatelessWidget {
         children: [
           const CircularProgressIndicator(color: AppTheme.primary),
           const SizedBox(height: 20),
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.darkSlate)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.darkSlate,
+            ),
+          ),
           const SizedBox(height: 8),
-          Text('This takes about 5–10 seconds',
-              style: TextStyle(fontSize: 12, color: AppTheme.gray400)),
+          Text(
+            label.startsWith('Publishing')
+                ? ''
+                : 'Watching the video + generating — ~10 seconds',
+            style: const TextStyle(fontSize: 12, color: AppTheme.gray400),
+          ),
         ],
       ),
     );
   }
 }
 
-// ── Review questions ───────────────────────────────────────────────────────────
+// ── Review questions (reorderable) ────────────────────────────────────────────
+
 class _ReviewView extends ConsumerWidget {
   final QuizCreationState state;
   const _ReviewView({required this.state});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(quizCreationProvider.notifier);
+
     return CustomScrollView(
       slivers: [
+        // ── Header ───────────────────────────────────────────────────────────
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
@@ -228,16 +529,19 @@ class _ReviewView extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            'Topic: "${state.topic}"',
-                            style: TextStyle(
-                                fontSize: 13, color: AppTheme.gray400),
+                            'Video: "${state.topic}"',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppTheme.gray400,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
                     ),
                     TextButton(
-                      onPressed: () =>
-                          ref.read(quizCreationProvider.notifier).reset(),
+                      onPressed: () => notifier.reset(),
                       child: const Text('Start over'),
                     ),
                   ],
@@ -252,13 +556,16 @@ class _ReviewView extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.info_outline_rounded,
-                          color: AppTheme.primary, size: 18),
+                      const Icon(
+                        Icons.info_outline_rounded,
+                        color: AppTheme.primary,
+                        size: 18,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          '${state.keptCount} of ${state.questions.length} questions selected. '
-                          'Keep or discard, then publish.',
+                          '${state.keptCount} of ${state.questions.length} selected. '
+                          'Edit, reorder, or add questions, then publish.',
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppTheme.darkTeal,
@@ -271,46 +578,75 @@ class _ReviewView extends ConsumerWidget {
                 ),
                 if (state.error != null) ...[
                   const SizedBox(height: 8),
-                  Text('Error: ${state.error}',
-                      style: const TextStyle(color: Colors.red, fontSize: 12)),
+                  Text(
+                    'Error: ${state.error}',
+                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                  ),
                 ],
+                const SizedBox(height: 12),
               ],
             ),
           ),
         ),
-        SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (_, i) => Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: _QuestionCard(index: i, state: state),
-            ),
-            childCount: state.questions.length,
+
+        // ── Reorderable question list ─────────────────────────────────────────
+        SliverReorderableList(
+          itemCount: state.questions.length,
+          onReorderItem: (old, newIdx) =>
+              notifier.reorderQuestions(old, newIdx),
+          itemBuilder: (_, i) => Padding(
+            key: ObjectKey(state.questions[i]),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: _QuestionCard(index: i, state: state),
           ),
         ),
+
+        // ── Add question + Publish ────────────────────────────────────────────
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 80),
-            child: SizedBox(
-              height: 54,
-              child: ElevatedButton.icon(
-                onPressed: state.canPublish
-                    ? () =>
-                        ref.read(quizCreationProvider.notifier).publish()
-                    : null,
-                icon: const Icon(Icons.publish_rounded, size: 18),
-                label: Text(
-                  'Publish ${state.keptCount} Question${state.keptCount == 1 ? '' : 's'}',
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w700),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 80),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => notifier.addCustomQuestion(),
+                  icon: const Icon(Icons.add_rounded, size: 16),
+                  label: const Text('Add Custom Question'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.primary,
+                    side: const BorderSide(color: AppTheme.primary),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppTheme.gray200,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 54,
+                  child: ElevatedButton.icon(
+                    onPressed: state.canPublish
+                        ? () => notifier.publish()
+                        : null,
+                    icon: const Icon(Icons.publish_rounded, size: 18),
+                    label: Text(
+                      'Publish ${state.keptCount} Question${state.keptCount == 1 ? '' : 's'}',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primary,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: AppTheme.gray200,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -318,6 +654,8 @@ class _ReviewView extends ConsumerWidget {
     );
   }
 }
+
+// ── Question card (with drag handle, delete, edit, keep/discard) ───────────────
 
 class _QuestionCard extends ConsumerStatefulWidget {
   final int index;
@@ -337,16 +675,33 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
   late TextEditingController _dCtrl;
   late String _correctOption;
 
+  QuizQuestion get _q => widget.state.questions[widget.index];
+
   @override
   void initState() {
     super.initState();
-    final q = widget.state.questions[widget.index];
-    _qCtrl         = TextEditingController(text: q.editedQuestion);
-    _aCtrl         = TextEditingController(text: q.editedOptionA);
-    _bCtrl         = TextEditingController(text: q.editedOptionB);
-    _cCtrl         = TextEditingController(text: q.editedOptionC);
-    _dCtrl         = TextEditingController(text: q.editedOptionD);
-    _correctOption = q.editedCorrectOption;
+    _qCtrl = TextEditingController(text: _q.editedQuestion);
+    _aCtrl = TextEditingController(text: _q.editedOptionA);
+    _bCtrl = TextEditingController(text: _q.editedOptionB);
+    _cCtrl = TextEditingController(text: _q.editedOptionC);
+    _dCtrl = TextEditingController(text: _q.editedOptionD);
+    _correctOption = _q.editedCorrectOption;
+    // Auto-open edit mode for blank (custom) questions
+    if (_q.editedQuestion.isEmpty) _editing = true;
+  }
+
+  @override
+  void didUpdateWidget(_QuestionCard old) {
+    super.didUpdateWidget(old);
+    // After a reorder, widget.index may change — sync controllers if not editing
+    if (!_editing && old.index != widget.index) {
+      _qCtrl.text = _q.editedQuestion;
+      _aCtrl.text = _q.editedOptionA;
+      _bCtrl.text = _q.editedOptionB;
+      _cCtrl.text = _q.editedOptionC;
+      _dCtrl.text = _q.editedOptionD;
+      _correctOption = _q.editedCorrectOption;
+    }
   }
 
   @override
@@ -360,24 +715,25 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
   }
 
   void _saveEdits() {
-    ref.read(quizCreationProvider.notifier).editQuestion(
-      widget.index,
-      question:      _qCtrl.text.trim(),
-      optionA:       _aCtrl.text.trim(),
-      optionB:       _bCtrl.text.trim(),
-      optionC:       _cCtrl.text.trim(),
-      optionD:       _dCtrl.text.trim(),
-      correctOption: _correctOption,
-    );
+    ref
+        .read(quizCreationProvider.notifier)
+        .editQuestion(
+          widget.index,
+          question: _qCtrl.text.trim(),
+          optionA: _aCtrl.text.trim(),
+          optionB: _bCtrl.text.trim(),
+          optionC: _cCtrl.text.trim(),
+          optionD: _dCtrl.text.trim(),
+          correctOption: _correctOption,
+        );
     setState(() => _editing = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final kept   = widget.state.keptIndexes.contains(widget.index);
-    final q      = widget.state.questions[widget.index];
+    final kept = widget.state.keptIndexes.contains(widget.index);
     final labels = ['a', 'b', 'c', 'd'];
-    final ctrls  = [_aCtrl, _bCtrl, _cCtrl, _dCtrl];
+    final ctrls = [_aCtrl, _bCtrl, _cCtrl, _dCtrl];
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 200),
@@ -402,15 +758,29 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header row
+            // ── Header row ──────────────────────────────────────────────────
             Row(
               children: [
+                // Drag handle
+                ReorderableDragStartListener(
+                  index: widget.index,
+                  child: const Padding(
+                    padding: EdgeInsets.only(right: 8),
+                    child: Icon(
+                      Icons.drag_indicator_rounded,
+                      color: AppTheme.gray300,
+                      size: 20,
+                    ),
+                  ),
+                ),
+                // Q number badge
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
-                    color:
-                        kept ? AppTheme.bgMint : const Color(0xFFF3F4F6),
+                    color: kept ? AppTheme.bgMint : const Color(0xFFF3F4F6),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -418,28 +788,47 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color:
-                          kept ? AppTheme.primary : AppTheme.gray400,
+                      color: kept ? AppTheme.primary : AppTheme.gray400,
                     ),
                   ),
                 ),
                 const Spacer(),
-                if (!_editing)
+                if (!_editing) ...[
+                  // Edit button
                   TextButton(
                     onPressed: () => setState(() => _editing = true),
                     style: TextButton.styleFrom(
-                        minimumSize: Size.zero,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6)),
-                    child: const Text('Edit',
-                        style: TextStyle(
-                            fontSize: 12, color: AppTheme.infoBlue)),
+                      minimumSize: Size.zero,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                    ),
+                    child: const Text(
+                      'Edit',
+                      style: TextStyle(fontSize: 12, color: AppTheme.infoBlue),
+                    ),
                   ),
+                  // Delete button
+                  GestureDetector(
+                    onTap: () => ref
+                        .read(quizCreationProvider.notifier)
+                        .deleteQuestion(widget.index),
+                    child: const Padding(
+                      padding: EdgeInsets.only(left: 2),
+                      child: Icon(
+                        Icons.delete_outline_rounded,
+                        color: Color(0xFFE85008),
+                        size: 19,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 10),
 
-            // Question
+            // ── Question text ─────────────────────────────────────────────────
             _editing
                 ? TextField(
                     controller: _qCtrl,
@@ -447,28 +836,39 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                     decoration: _fieldDecor('Question'),
                   )
                 : Text(
-                    q.editedQuestion,
-                    style: const TextStyle(
+                    _q.editedQuestion.isEmpty
+                        ? 'Enter question…'
+                        : _q.editedQuestion,
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.darkSlate,
+                      color: _q.editedQuestion.isEmpty
+                          ? AppTheme.gray300
+                          : AppTheme.darkSlate,
                       height: 1.4,
                     ),
                   ),
             const SizedBox(height: 12),
 
-            // Options
+            // ── Options ───────────────────────────────────────────────────────
             ...List.generate(4, (i) {
-              final label     = labels[i];
-              final isCorrect = (_editing ? _correctOption : q.editedCorrectOption) == label;
+              final label = labels[i];
+              final isCorrect =
+                  (_editing ? _correctOption : _q.editedCorrectOption) == label;
+              final optText = [
+                _q.editedOptionA,
+                _q.editedOptionB,
+                _q.editedOptionC,
+                _q.editedOptionD,
+              ][i];
+
               return _editing
                   ? Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
                         children: [
                           GestureDetector(
-                            onTap: () =>
-                                setState(() => _correctOption = label),
+                            onTap: () => setState(() => _correctOption = label),
                             child: Container(
                               width: 28,
                               height: 28,
@@ -496,7 +896,9 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                           Expanded(
                             child: TextField(
                               controller: ctrls[i],
-                              decoration: _fieldDecor('Option ${label.toUpperCase()}'),
+                              decoration: _fieldDecor(
+                                'Option ${label.toUpperCase()}',
+                              ),
                             ),
                           ),
                         ],
@@ -505,7 +907,9 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                   : Container(
                       margin: const EdgeInsets.only(bottom: 6),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 9),
+                        horizontal: 12,
+                        vertical: 9,
+                      ),
                       decoration: BoxDecoration(
                         color: isCorrect
                             ? AppTheme.bgMint
@@ -533,8 +937,7 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              [q.editedOptionA, q.editedOptionB,
-                               q.editedOptionC, q.editedOptionD][i],
+                              optText,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: isCorrect
@@ -547,15 +950,18 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                             ),
                           ),
                           if (isCorrect)
-                            const Icon(Icons.check_circle_rounded,
-                                color: AppTheme.primary, size: 16),
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: AppTheme.primary,
+                              size: 16,
+                            ),
                         ],
                       ),
                     );
             }),
 
-            // Explanation
-            if (!_editing && q.explanation.isNotEmpty) ...[
+            // ── Explanation ───────────────────────────────────────────────────
+            if (!_editing && _q.explanation.isNotEmpty) ...[
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(10),
@@ -566,12 +972,15 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.lightbulb_outline_rounded,
-                        color: AppTheme.infoBlue, size: 16),
+                    const Icon(
+                      Icons.lightbulb_outline_rounded,
+                      color: AppTheme.infoBlue,
+                      size: 16,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        q.explanation,
+                        _q.explanation,
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.darkSlate,
@@ -586,7 +995,7 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
 
             const SizedBox(height: 14),
 
-            // Edit save/cancel OR Keep/Discard
+            // ── Save/Cancel OR Keep/Discard ───────────────────────────────────
             _editing
                 ? Row(
                     children: [
@@ -596,7 +1005,8 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: AppTheme.gray200),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                           child: const Text('Cancel'),
                         ),
@@ -609,44 +1019,39 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                             backgroundColor: AppTheme.infoBlue,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                           child: const Text('Save'),
                         ),
                       ),
                     ],
                   )
-                : Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => ref
-                              .read(quizCreationProvider.notifier)
-                              .toggleKeep(widget.index),
-                          icon: Icon(
-                            kept
-                                ? Icons.remove_circle_outline_rounded
-                                : Icons.add_circle_outline_rounded,
-                            size: 16,
-                          ),
-                          label: Text(kept ? 'Discard' : 'Keep'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: kept
-                                ? const Color(0xFFE85008)
-                                : AppTheme.primary,
-                            side: BorderSide(
-                              color: kept
-                                  ? const Color(0xFFE85008)
-                                  : AppTheme.primary,
-                            ),
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 10),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
-                          ),
-                        ),
+                : OutlinedButton.icon(
+                    onPressed: () => ref
+                        .read(quizCreationProvider.notifier)
+                        .toggleKeep(widget.index),
+                    icon: Icon(
+                      kept
+                          ? Icons.remove_circle_outline_rounded
+                          : Icons.add_circle_outline_rounded,
+                      size: 16,
+                    ),
+                    label: Text(kept ? 'Exclude' : 'Include'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: kept
+                          ? const Color(0xFFE85008)
+                          : AppTheme.primary,
+                      side: BorderSide(
+                        color: kept
+                            ? const Color(0xFFE85008)
+                            : AppTheme.primary,
                       ),
-                    ],
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
           ],
         ),
@@ -655,29 +1060,28 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
   }
 
   InputDecoration _fieldDecor(String label) => InputDecoration(
-        labelText: label,
-        filled: true,
-        fillColor: const Color(0xFFF9FAFB),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppTheme.borderLight),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppTheme.borderLight),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppTheme.primary, width: 2),
-        ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        labelStyle:
-            const TextStyle(fontSize: 12, color: AppTheme.textMuted),
-      );
+    labelText: label,
+    filled: true,
+    fillColor: const Color(0xFFF9FAFB),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: AppTheme.borderLight),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: AppTheme.borderLight),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: AppTheme.primary, width: 2),
+    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    labelStyle: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+  );
 }
 
 // ── Done ──────────────────────────────────────────────────────────────────────
+
 class _DoneView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -694,8 +1098,11 @@ class _DoneView extends ConsumerWidget {
                 color: AppTheme.bgMint,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check_circle_rounded,
-                  color: AppTheme.primary, size: 44),
+              child: const Icon(
+                Icons.check_circle_rounded,
+                color: AppTheme.primary,
+                size: 44,
+              ),
             ),
             const SizedBox(height: 20),
             const Text(
@@ -707,10 +1114,13 @@ class _DoneView extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            const Text(
               'Students in your class can now take the quiz and earn XP.',
               style: TextStyle(
-                  fontSize: 14, color: AppTheme.gray400, height: 1.5),
+                fontSize: 14,
+                color: AppTheme.gray400,
+                height: 1.5,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 28),
@@ -724,11 +1134,13 @@ class _DoneView extends ConsumerWidget {
                   backgroundColor: AppTheme.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
-                child: const Text('Create Another Quiz',
-                    style: TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700)),
+                child: const Text(
+                  'Create Another Quiz',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ],

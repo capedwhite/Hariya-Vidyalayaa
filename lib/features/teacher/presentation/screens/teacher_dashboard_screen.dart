@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../../../core/app_theme.dart';
 import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../features/auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../providers/teacher_dashboard_provider.dart';
 import '_teacher_bottom_nav.dart';
@@ -38,7 +42,7 @@ class TeacherDashboardScreen extends ConsumerWidget {
               isLoading: false,
               error: e.toString(),
             ),
-            data: (data) => _DashboardBody(name: name, data: data),
+            data: (data) => _DashboardBody(name: name, data: data, className: data.className),
           );
         },
       ),
@@ -51,6 +55,7 @@ class TeacherDashboardScreen extends ConsumerWidget {
 
 class _DashboardBody extends StatelessWidget {
   final String name;
+  final String className;
   final TeacherDashboardData? data;
   final bool isLoading;
   final String? error;
@@ -58,22 +63,22 @@ class _DashboardBody extends StatelessWidget {
   const _DashboardBody({
     required this.name,
     required this.data,
+    this.className = '',
     this.isLoading = false,
     this.error,
   });
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
+    return SafeArea(
+      bottom: false,
+      child: CustomScrollView(
       slivers: [
-        SliverToBoxAdapter(child: _TeacherHeader(name: name)),
-        SliverToBoxAdapter(
+        SliverToBoxAdapter(child: _TeacherHeader(name: name, className: className)),
+        const SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-            child: _ClassCodeCard(
-              classCode: data?.classCode ?? '—',
-              isLoading: isLoading,
-            ),
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
+            child: _ClassCodeCard(),
           ),
         ),
         SliverToBoxAdapter(
@@ -99,8 +104,9 @@ class _DashboardBody extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
             child: _TopStudentsCard(
-              students: data?.topStudentsThisWeek ?? [],
-              isLoading: isLoading,
+              students:    data?.topStudentsThisWeek ?? [],
+              allStudents: data?.allStudents ?? [],
+              isLoading:   isLoading,
             ),
           ),
         ),
@@ -115,18 +121,20 @@ class _DashboardBody extends StatelessWidget {
             ),
           ),
       ],
+    ),
     );
   }
 }
 
 // ── Header ────────────────────────────────────────────────────────────────────
 
-class _TeacherHeader extends StatelessWidget {
+class _TeacherHeader extends ConsumerWidget {
   final String name;
-  const _TeacherHeader({required this.name});
+  final String className;
+  const _TeacherHeader({required this.name, this.className = ''});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 56, 20, 24),
       child: Row(
@@ -151,9 +159,38 @@ class _TeacherHeader extends StatelessWidget {
                     color: AppTheme.darkSlate,
                   ),
                 ),
+                if (className.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppTheme.bgMint,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppTheme.borderMint),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.class_rounded,
+                            color: AppTheme.primary, size: 13),
+                        const SizedBox(width: 4),
+                        Text(
+                          className,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
+          // Avatar
           Container(
             width: 48,
             height: 48,
@@ -164,6 +201,50 @@ class _TeacherHeader extends StatelessWidget {
             ),
             child: const Icon(Icons.person_rounded, color: AppTheme.primary, size: 28),
           ),
+          const SizedBox(width: 10),
+          // Logout button
+          GestureDetector(
+            onTap: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (_) => AlertDialog(
+                  title: const Text('Log out'),
+                  content: const Text('Are you sure you want to log out?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Cancel'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text(
+                        'Log out',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+              if (confirmed == true && context.mounted) {
+                await ref.read(authNotifierProvider.notifier).logout();
+                if (context.mounted) context.go(AppRoutes.login);
+              }
+            },
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFFECACA)),
+              ),
+              child: const Icon(
+                Icons.logout_rounded,
+                color: Color(0xFFEF4444),
+                size: 20,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -172,13 +253,15 @@ class _TeacherHeader extends StatelessWidget {
 
 // ── Class Code Card ───────────────────────────────────────────────────────────
 
-class _ClassCodeCard extends StatelessWidget {
-  final String classCode;
-  final bool isLoading;
-  const _ClassCodeCard({required this.classCode, required this.isLoading});
+class _ClassCodeCard extends ConsumerWidget {
+  const _ClassCodeCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final codeAsync = ref.watch(teacherClassCodeProvider);
+    final classCode = codeAsync.valueOrNull ?? '—';
+    final isLoading = codeAsync.isLoading;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -602,8 +685,158 @@ class _NotCheckedInCard extends StatelessWidget {
 
 class _TopStudentsCard extends StatelessWidget {
   final List<Map<String, dynamic>> students;
+  final List<Map<String, dynamic>> allStudents;
   final bool isLoading;
-  const _TopStudentsCard({required this.students, required this.isLoading});
+  const _TopStudentsCard({
+    required this.students,
+    required this.allStudents,
+    required this.isLoading,
+  });
+
+  void _showAllStudents(BuildContext context) {
+    final sorted = [...allStudents]
+      ..sort((a, b) => ((b['total_xp'] as int?) ?? 0)
+          .compareTo((a['total_xp'] as int?) ?? 0));
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => DraggableScrollableSheet(
+        initialChildSize: 0.7,
+        maxChildSize: 0.92,
+        minChildSize: 0.4,
+        builder: (_, ctrl) => Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.gray200,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
+                child: Row(
+                  children: [
+                    Text(
+                      'All Students — XP Ranking',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.darkSlate,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView.separated(
+                  controller: ctrl,
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  itemCount: sorted.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (_, i) {
+                    final s = sorted[i];
+                    final name = s['display_name'] as String? ??
+                        s['username'] as String? ?? 'Student';
+                    final xp = s['total_xp'] as int? ?? 0;
+                    final isTop = i == 0;
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: isTop
+                            ? AppTheme.rankGold.withValues(alpha: 0.06)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isTop
+                              ? AppTheme.rankGold.withValues(alpha: 0.3)
+                              : AppTheme.borderLight,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: i == 0
+                                  ? AppTheme.rankGold.withValues(alpha: 0.15)
+                                  : i == 1
+                                      ? AppTheme.rankSilver
+                                          .withValues(alpha: 0.12)
+                                      : i == 2
+                                          ? AppTheme.rankBronze
+                                              .withValues(alpha: 0.12)
+                                          : AppTheme.bgMint,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Text(
+                                '${i + 1}',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: i == 0
+                                      ? AppTheme.rankGold
+                                      : i == 1
+                                          ? AppTheme.rankSilver
+                                          : i == 2
+                                              ? AppTheme.rankBronze
+                                              : AppTheme.primary,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.darkSlate,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppTheme.bgMint,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '$xp XP',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -624,17 +857,44 @@ class _TopStudentsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            S.teacherTopStudents,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.darkSlate,
-            ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  S.teacherTopStudents,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.darkSlate,
+                  ),
+                ),
+              ),
+              if (allStudents.isNotEmpty)
+                GestureDetector(
+                  onTap: () => _showAllStudents(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppTheme.bgMint,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppTheme.borderMint),
+                    ),
+                    child: const Text(
+                      'View All',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 4),
           Text(
-            'By XP earned this week',
+            'Top 5 by XP earned this week',
             style: TextStyle(fontSize: 11, color: AppTheme.gray400),
           ),
           const SizedBox(height: 16),

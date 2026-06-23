@@ -13,7 +13,7 @@ final studentVideosProvider =
 
   final rows = await Supabase.instance.client
       .from('videos')
-      .select('id, title_en, video_url, xp_reward, created_at')
+      .select('id, title_en, description_en, thumbnail_url, video_url, xp_reward, duration_seconds, category, created_at')
       .eq('school_id', schoolId)
       .eq('is_published', true)
       .order('created_at', ascending: false);

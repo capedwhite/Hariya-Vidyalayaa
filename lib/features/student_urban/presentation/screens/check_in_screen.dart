@@ -7,6 +7,7 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../providers/check_in_provider.dart';
+import '../providers/dashboard_data_provider.dart';
 import '_student_bottom_nav.dart';
 
 // Section accent colors matching Figma
@@ -82,6 +83,23 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
 
   @override
   Widget build(BuildContext context) {
+    final alreadyDoneAsync = ref.watch(hasCheckedInTodayProvider);
+
+    // Loading — wait before showing the form to avoid a flash of the form
+    if (alreadyDoneAsync.isLoading) {
+      return const Scaffold(
+        backgroundColor: Color(0xFFF4FBF8),
+        body: Center(child: CircularProgressIndicator(color: AppTheme.primary)),
+      );
+    }
+
+    // Already checked in today → show done screen instead of form
+    if (alreadyDoneAsync.valueOrNull == true) {
+      return _DoneForTodayScreen(
+        onGoToDashboard: () => context.go(AppRoutes.studentDashboard),
+      );
+    }
+
     final state  = ref.watch(checkInProvider);
     final streak = ref.watch(currentUserProfileProvider).value?['current_streak'] as int? ?? 0;
 
@@ -1276,6 +1294,88 @@ class _StreakBadge extends StatelessWidget {
           const Text('Day Streak',
               style: TextStyle(fontSize: 10, color: AppTheme.gray400)),
         ],
+      ),
+    );
+  }
+}
+
+// ── Already-done-today screen ─────────────────────────────────────────────────
+
+class _DoneForTodayScreen extends StatelessWidget {
+  final VoidCallback onGoToDashboard;
+  const _DoneForTodayScreen({required this.onGoToDashboard});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4FBF8),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Big green checkmark circle
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: AppTheme.bgMint,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppTheme.borderMint, width: 2),
+                ),
+                child: const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppTheme.primary,
+                  size: 56,
+                ),
+              ),
+              const SizedBox(height: 28),
+              const Text(
+                "You're done for today!",
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.darkSlate,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                "You've already submitted your daily check-in.\nCome back tomorrow to keep your streak going!",
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppTheme.gray400,
+                  height: 1.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 40),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: onGoToDashboard,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: const Text(
+                    'Back to Dashboard',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

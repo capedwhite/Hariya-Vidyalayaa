@@ -40,6 +40,36 @@ final todayLogProvider = FutureProvider.autoDispose<IsarDailyLog?>((ref) async {
       .findFirst();
 });
 
+// ── Has the current student checked in today? ─────────────────────────────────
+// Checks Isar first (offline-capable), falls back to Supabase (handles reinstall).
+final hasCheckedInTodayProvider = FutureProvider.autoDispose<bool>((ref) async {
+  final profile = await ref.watch(currentUserProfileProvider.future);
+  final userId  = profile?['id'] as String? ?? '';
+  if (userId.isEmpty) return false;
+
+  final today = _dateStr(DateTime.now());
+
+  final isarLog = await IsarClient.instance.isarDailyLogs
+      .filter()
+      .userIdEqualTo(userId)
+      .dateEqualTo(today)
+      .findFirst();
+  if (isarLog != null) return true;
+
+  // Fallback: check Supabase (e.g. after reinstall when Isar is empty)
+  try {
+    final rows = await Supabase.instance.client
+        .from('daily_logs')
+        .select('user_id')
+        .eq('user_id', userId)
+        .eq('log_date', today)
+        .limit(1);
+    return (rows as List).isNotEmpty;
+  } catch (_) {
+    return false;
+  }
+});
+
 // ── Earned badges for the current student (from Isar) ────────────────────────
 final studentBadgesProvider = FutureProvider.autoDispose<List<IsarBadge>>((ref) async {
   final profile = await ref.watch(currentUserProfileProvider.future);
@@ -54,6 +84,18 @@ final studentBadgesProvider = FutureProvider.autoDispose<List<IsarBadge>>((ref) 
 });
 
 // ── Class leaderboard: students in same class ordered by XP ──────────────────
+// RLS prevents students from reading other students' rows, so this calls a
+// SECURITY DEFINER RPC that bypasses RLS.  Run this SQL in Supabase first:
+//
+//   CREATE OR REPLACE FUNCTION get_class_leaderboard(p_class_id UUID)
+//   RETURNS TABLE(id UUID, username TEXT, display_name TEXT, total_xp INTEGER,
+//                 climate_level TEXT, current_streak INTEGER)
+//   LANGUAGE sql STABLE SECURITY DEFINER AS $$
+//     SELECT id, username, display_name, total_xp, climate_level, current_streak
+//     FROM user_profiles
+//     WHERE class_id = p_class_id AND role = 'student'
+//     ORDER BY total_xp DESC LIMIT 50;
+//   $$;
 final classLeaderboardProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
   final profile = await ref.watch(currentUserProfileProvider.future);
@@ -62,19 +104,36 @@ final classLeaderboardProvider =
 
   try {
     final rows = await Supabase.instance.client
-        .from('user_profiles')
-        .select('id, username, display_name, total_xp, climate_level, current_streak')
-        .eq('class_id', classId)
-        .eq('role', 'student')
-        .order('total_xp', ascending: false)
-        .limit(50);
+        .rpc('get_class_leaderboard', params: {'p_class_id': classId});
     return List<Map<String, dynamic>>.from(rows as List);
   } catch (_) {
-    return [];
+    // Fallback: direct query (only returns own row if RLS is strict)
+    try {
+      final rows = await Supabase.instance.client
+          .from('user_profiles')
+          .select('id, username, display_name, total_xp, climate_level, current_streak')
+          .eq('class_id', classId)
+          .eq('role', 'student')
+          .order('total_xp', ascending: false)
+          .limit(50);
+      return List<Map<String, dynamic>>.from(rows as List);
+    } catch (_) {
+      return [];
+    }
   }
 });
 
 // ── School leaderboard: all students in same school ordered by XP ─────────────
+// SQL:
+//   CREATE OR REPLACE FUNCTION get_school_leaderboard(p_school_id UUID)
+//   RETURNS TABLE(id UUID, username TEXT, display_name TEXT, total_xp INTEGER,
+//                 climate_level TEXT, current_streak INTEGER)
+//   LANGUAGE sql STABLE SECURITY DEFINER AS $$
+//     SELECT id, username, display_name, total_xp, climate_level, current_streak
+//     FROM user_profiles
+//     WHERE school_id = p_school_id AND role = 'student'
+//     ORDER BY total_xp DESC LIMIT 100;
+//   $$;
 final schoolLeaderboardProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
   final profile = await ref.watch(currentUserProfileProvider.future);
@@ -83,15 +142,21 @@ final schoolLeaderboardProvider =
 
   try {
     final rows = await Supabase.instance.client
-        .from('user_profiles')
-        .select('id, username, display_name, total_xp, climate_level, current_streak')
-        .eq('school_id', schoolId)
-        .eq('role', 'student')
-        .order('total_xp', ascending: false)
-        .limit(100);
+        .rpc('get_school_leaderboard', params: {'p_school_id': schoolId});
     return List<Map<String, dynamic>>.from(rows as List);
   } catch (_) {
-    return [];
+    try {
+      final rows = await Supabase.instance.client
+          .from('user_profiles')
+          .select('id, username, display_name, total_xp, climate_level, current_streak')
+          .eq('school_id', schoolId)
+          .eq('role', 'student')
+          .order('total_xp', ascending: false)
+          .limit(100);
+      return List<Map<String, dynamic>>.from(rows as List);
+    } catch (_) {
+      return [];
+    }
   }
 });
 

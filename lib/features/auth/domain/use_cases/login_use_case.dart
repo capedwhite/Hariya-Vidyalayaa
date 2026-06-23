@@ -12,8 +12,9 @@ class LoginUseCase {
     required String classCode,
     required String username,
     required String pin,
+    required String role,
   }) =>
-      _repo.login(classCode: classCode, username: username, pin: pin);
+      _repo.login(classCode: classCode, username: username, pin: pin, role: role);
 }
 
 final loginUseCaseProvider = Provider<LoginUseCase>(

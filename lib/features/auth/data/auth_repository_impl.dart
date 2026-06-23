@@ -15,10 +15,11 @@ class AuthRepositoryImpl implements AuthRepository {
     required String classCode,
     required String username,
     required String pin,
+    required String role,
   }) {
     // classCode is empty for teachers and principals — they use email+password.
     if (classCode.isEmpty) {
-      return _datasource.signInStaff(username: username, pin: pin);
+      return _datasource.signInStaff(username: username, pin: pin, role: role);
     }
     return _datasource.signInStudent(
       classCode: classCode,

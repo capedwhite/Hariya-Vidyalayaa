@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/principal_dashboard_provider.dart';
+import '../widgets/principal_bottom_nav.dart';
 
 class PrincipalDashboardScreen extends ConsumerWidget {
   const PrincipalDashboardScreen({super.key});
@@ -16,6 +20,7 @@ class PrincipalDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4FBF8),
+      bottomNavigationBar: const PrincipalBottomNav(currentIndex: 0),
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primary)),
         error: (e, _) => Center(child: Text('$e')),
@@ -73,12 +78,37 @@ class PrincipalDashboardScreen extends ConsumerWidget {
   }
 }
 
-class _PrincipalHeader extends StatelessWidget {
+class _PrincipalHeader extends ConsumerWidget {
   final String name;
   const _PrincipalHeader({required this.name});
 
+  Future<void> _logout(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Log out'),
+        content: const Text('Are you sure you want to log out?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Log out',
+                style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      await ref.read(authNotifierProvider.notifier).logout();
+      if (context.mounted) context.go(AppRoutes.login);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 56, 20, 24),
       child: Row(
@@ -115,6 +145,23 @@ class _PrincipalHeader extends StatelessWidget {
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          GestureDetector(
+            onTap: () => _logout(context, ref),
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFEDED),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.logout_rounded,
+                color: Colors.red,
+                size: 18,
               ),
             ),
           ),

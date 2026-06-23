@@ -35,6 +35,7 @@ class AuthNotifier extends Notifier<AuthState> {
     required String classCode,
     required String username,
     required String pin,
+    required String role,
   }) async {
     state = state.copyWith(isLoading: true);
 
@@ -43,6 +44,7 @@ class AuthNotifier extends Notifier<AuthState> {
             classCode: classCode,
             username: username,
             pin: pin,
+            role: role,
           );
       state = AuthState(profile: profile);
     } catch (e) {

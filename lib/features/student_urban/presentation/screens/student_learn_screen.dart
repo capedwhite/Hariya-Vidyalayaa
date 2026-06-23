@@ -108,12 +108,30 @@ class _StudentLearnScreenState extends ConsumerState<StudentLearnScreen>
 }
 
 // ── Videos Tab ────────────────────────────────────────────────────────────────
-class _VideosTab extends ConsumerWidget {
+class _VideosTab extends ConsumerStatefulWidget {
   const _VideosTab();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final videosAsync   = ref.watch(studentVideosProvider);
+  ConsumerState<_VideosTab> createState() => _VideosTabState();
+}
+
+class _VideosTabState extends ConsumerState<_VideosTab> {
+  String? _filterCategory; // null = All
+
+  static String _catLabel(String cat) {
+    switch (cat) {
+      case 'transport': return 'Transport';
+      case 'energy':    return 'Energy';
+      case 'water':     return 'Water';
+      case 'waste':     return 'Waste';
+      case 'carbon':    return 'Carbon';
+      default:          return cat;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final videosAsync    = ref.watch(studentVideosProvider);
     final completedAsync = ref.watch(completedVideoIdsProvider);
 
     return videosAsync.when(
@@ -124,26 +142,186 @@ class _VideosTab extends ConsumerWidget {
             style: TextStyle(color: AppTheme.gray400)),
       ),
       data: (videos) {
-        if (videos.isEmpty) {
-          return Center(
-            child: Text('No videos yet — check back soon',
-                style: TextStyle(color: AppTheme.gray400)),
-          );
-        }
         final completedIds = completedAsync.valueOrNull ?? {};
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-          itemCount: videos.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (_, i) {
-            final v = videos[i];
-            return _VideoCard(
-              video:   v,
-              watched: completedIds.contains(v['id'] as String),
-            );
-          },
+
+        // Distinct categories from loaded videos
+        final cats = videos
+            .map((v) => v['category'] as String?)
+            .whereType<String>()
+            .toSet()
+            .toList()
+          ..sort();
+
+        final filtered = _filterCategory == null
+            ? videos
+            : videos
+                .where((v) => (v['category'] as String?) == _filterCategory)
+                .toList();
+
+        return CustomScrollView(
+          slivers: [
+            // ── Context banner ───────────────────────────────────────────────
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppTheme.bgMint,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppTheme.borderMint),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppTheme.primary,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.play_lesson_rounded,
+                            color: Colors.white, size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Learn & Earn XP',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.primary,
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                            Text(
+                              'Watch climate videos from your teacher. Each completed video earns XP and helps you level up as an eco-warrior!',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.textMuted,
+                                height: 1.45,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // ── Category filter chips ────────────────────────────────────────
+            if (cats.isNotEmpty)
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 40,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                    children: [
+                      _FilterChip(
+                        label: 'All',
+                        selected: _filterCategory == null,
+                        onTap: () => setState(() => _filterCategory = null),
+                      ),
+                      ...cats.map((c) => Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: _FilterChip(
+                              label: _catLabel(c),
+                              selected: _filterCategory == c,
+                              onTap: () =>
+                                  setState(() => _filterCategory = c),
+                            ),
+                          )),
+                    ],
+                  ),
+                ),
+              ),
+
+            if (cats.isNotEmpty)
+              const SliverToBoxAdapter(child: SizedBox(height: 12)),
+
+            // ── Video list ───────────────────────────────────────────────────
+            if (filtered.isEmpty)
+              SliverFillRemaining(
+                child: Center(
+                  child: Text(
+                    _filterCategory == null
+                        ? 'No videos yet — check back soon'
+                        : 'No ${_catLabel(_filterCategory!)} videos yet',
+                    style: TextStyle(color: AppTheme.gray400),
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (_, i) => Padding(
+                      padding: EdgeInsets.only(
+                          bottom: i < filtered.length - 1 ? 12 : 0),
+                      child: _VideoCard(
+                        video:   filtered[i],
+                        watched: completedIds
+                            .contains(filtered[i]['id'] as String),
+                      ),
+                    ),
+                    childCount: filtered.length,
+                  ),
+                ),
+              ),
+          ],
         );
       },
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const _FilterChip(
+      {required this.label, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected ? AppTheme.primary : Colors.white,
+          borderRadius: BorderRadius.circular(99),
+          border: Border.all(
+            color: selected ? AppTheme.primary : AppTheme.borderLight,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: AppTheme.primary.withValues(alpha: 0.25),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: selected ? Colors.white : AppTheme.gray400,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -153,15 +331,25 @@ class _VideoCard extends StatelessWidget {
   final bool watched;
   const _VideoCard({required this.video, required this.watched});
 
+  String _formatDuration(int? seconds) {
+    if (seconds == null) return '';
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    if (s == 0) return '$m min';
+    return '$m:${s.toString().padLeft(2, '0')}';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final title = video['title_en'] as String? ?? 'Untitled';
-    final xp    = video['xp_reward'] as int? ?? 20;
+    final title       = video['title_en']        as String? ?? 'Untitled';
+    final description = video['description_en']  as String?;
+    final thumbUrl    = video['thumbnail_url']   as String?;
+    final xp          = video['xp_reward']       as int?    ?? 20;
+    final durSeconds  = video['duration_seconds'] as int?;
+    final duration    = _formatDuration(durSeconds);
+
     return GestureDetector(
-      onTap: () => context.push(
-        AppRoutes.studentVideo,
-        extra: video,
-      ),
+      onTap: () => context.push(AppRoutes.studentVideo, extra: video),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -178,20 +366,52 @@ class _VideoCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Thumbnail
             ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-              child: Container(
+              child: SizedBox(
                 height: 140,
-                color: AppTheme.bgTint2,
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    const Center(
-                      child: Icon(Icons.play_circle_rounded,
-                          color: AppTheme.primary, size: 52),
-                    ),
+                    // Actual YouTube thumbnail or fallback
+                    (thumbUrl != null && thumbUrl.isNotEmpty)
+                        ? Image.network(
+                            thumbUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const ColoredBox(
+                              color: AppTheme.bgTint2,
+                              child: Center(
+                                child: Icon(Icons.play_circle_rounded,
+                                    color: AppTheme.primary, size: 52),
+                              ),
+                            ),
+                          )
+                        : const ColoredBox(
+                            color: AppTheme.bgTint2,
+                            child: Center(
+                              child: Icon(Icons.play_circle_rounded,
+                                  color: AppTheme.primary, size: 52),
+                            ),
+                          ),
+                    // Play icon overlay on top of real thumbnail
+                    if (thumbUrl != null && thumbUrl.isNotEmpty)
+                      Center(
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.45),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(Icons.play_arrow_rounded,
+                              color: Colors.white, size: 28),
+                        ),
+                      ),
+                    // Watched badge
                     if (watched)
                       Positioned(
-                        left: 8, top: 8,
+                        left: 10, top: 10,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 4),
@@ -199,12 +419,44 @@ class _VideoCard extends StatelessWidget {
                             color: AppTheme.primary,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text(
-                            'Watched',
-                            style: TextStyle(
-                                fontSize: 10,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.check_circle_rounded,
+                                  color: Colors.white, size: 11),
+                              SizedBox(width: 3),
+                              Text('Watched',
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    // Duration badge
+                    if (duration.isNotEmpty)
+                      Positioned(
+                        right: 10, bottom: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.access_time_rounded,
+                                  color: Colors.white, size: 11),
+                              const SizedBox(width: 3),
+                              Text(duration,
+                                  style: const TextStyle(
+                                      fontSize: 10,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600)),
+                            ],
                           ),
                         ),
                       ),
@@ -212,37 +464,58 @@ class _VideoCard extends StatelessWidget {
                 ),
               ),
             ),
+            // Info section
             Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.darkSlate,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.darkSlate,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: watched ? AppTheme.gray200 : AppTheme.bgMint,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          watched ? 'Rewatch' : '+$xp XP',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: watched
+                                ? AppTheme.gray400
+                                : AppTheme.primary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: watched ? AppTheme.gray200 : AppTheme.bgMint,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      watched ? 'Rewatch' : '+$xp XP',
+                  if (description != null && description.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      description,
                       style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: watched ? AppTheme.gray400 : AppTheme.primary,
-                      ),
+                          fontSize: 12,
+                          color: AppTheme.gray400,
+                          height: 1.4),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -387,126 +660,70 @@ class _QuizGroupCard extends StatelessWidget {
   }
 }
 
-// ── Eco Challenges ────────────────────────────────────────────────────────────
+// ── Eco Challenges (redirects to Classroom tab) ───────────────────────────────
+
 class _ChallengesTab extends StatelessWidget {
   const _ChallengesTab();
 
-  static const _challenges = [
-    ('Walk to School', 'Walk to school 5 times this week', 'transport', false),
-    ('Vegan Week', 'Choose vegan meals 3 times', 'food', false),
-    ('Zero Plastic', 'Avoid single-use plastic for 5 days', 'waste', true),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-      itemCount: _challenges.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (_, i) {
-        final c = _challenges[i];
-        return _ChallengeCard(
-            title: c.$1, desc: c.$2, type: c.$3, done: c.$4);
-      },
-    );
-  }
-}
-
-class _ChallengeCard extends StatelessWidget {
-  final String title;
-  final String desc;
-  final String type;
-  final bool done;
-  const _ChallengeCard({
-    required this.title,
-    required this.desc,
-    required this.type,
-    required this.done,
-  });
-
-  (IconData, Color) get _typeStyle {
-    switch (type) {
-      case 'transport':
-        return (Icons.directions_walk_rounded, AppTheme.primary);
-      case 'food':
-        return (Icons.eco_rounded, AppTheme.emerald);
-      case 'waste':
-        return (Icons.delete_outline_rounded, const Color(0xFFE85008));
-      default:
-        return (Icons.star_rounded, AppTheme.gold);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final style = _typeStyle;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border:
-            Border.all(color: done ? AppTheme.borderMint : AppTheme.borderLight),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: style.$2.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(14),
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: AppTheme.bgMint,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.emoji_events_rounded,
+                  color: AppTheme.primary, size: 40),
             ),
-            child: Icon(style.$1, color: style.$2, size: 26),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.darkSlate,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  desc,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppTheme.gray400,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+            const SizedBox(height: 20),
+            const Text(
+              'Challenges are in your Classroom',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.darkSlate,
+              ),
+              textAlign: TextAlign.center,
             ),
-          ),
-          const SizedBox(width: 8),
-          done
-              ? Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: const BoxDecoration(
-                    color: AppTheme.bgMint,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.check_rounded,
-                      color: AppTheme.primary, size: 18),
-                )
-              : const Icon(Icons.chevron_right_rounded,
-                  color: AppTheme.gray400, size: 22),
-        ],
+            const SizedBox(height: 8),
+            const Text(
+              'Head to the Classroom tab to see active challenges, submit your proof, and compete for top 3.',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppTheme.gray400,
+                height: 1.5,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () => context.go(AppRoutes.studentClass),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+                elevation: 0,
+              ),
+              icon: const Icon(Icons.people_rounded, size: 18),
+              label: const Text(
+                'Go to Classroom',
+                style:
+                    TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

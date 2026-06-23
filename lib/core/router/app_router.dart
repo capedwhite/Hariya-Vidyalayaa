@@ -9,9 +9,10 @@ import '../../features/auth/presentation/screens/landing_pt3_screen.dart';
 import '../../features/auth/presentation/screens/landing_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
-import '../../features/auth/presentation/screens/role_selection_screen.dart';
+import '../../features/principal/presentation/screens/principal_bulk_upload_screen.dart';
 import '../../features/principal/presentation/screens/principal_dashboard_screen.dart';
 import '../../features/principal/presentation/screens/principal_reports_screen.dart';
+import '../../features/principal/presentation/screens/principal_teachers_screen.dart';
 import '../../features/student_urban/presentation/screens/check_in_screen.dart';
 import '../../features/student_urban/presentation/screens/co2_result_screen.dart';
 import '../../features/student_urban/presentation/screens/student_analysis_screen.dart';
@@ -38,7 +39,6 @@ abstract class AppRoutes {
   static const landing         = '/';
   static const landingPt2      = '/landing-pt2';
   static const landingPt3      = '/landing-pt3';
-  static const roleSelect      = '/role-select';
   static const login           = '/login';
   static const teacherLogin    = '/teacher/login';
   static const principalLogin  = '/principal/login';
@@ -67,8 +67,10 @@ abstract class AppRoutes {
   static const teacherTaskVerify = '/teacher/verify';
 
   // Principal
-  static const principalDashboard = '/principal/dashboard';
-  static const principalReports   = '/principal/reports';
+  static const principalDashboard  = '/principal/dashboard';
+  static const principalTeachers   = '/principal/teachers';
+  static const principalReports    = '/principal/reports';
+  static const principalBulkUpload = '/principal/bulk-upload';
 }
 
 // ---------------------------------------------------------------------------
@@ -78,7 +80,6 @@ const _publicRoutes = {
   AppRoutes.landing,
   AppRoutes.landingPt2,
   AppRoutes.landingPt3,
-  AppRoutes.roleSelect,
   AppRoutes.login,
   AppRoutes.teacherLogin,
   AppRoutes.principalLogin,
@@ -129,10 +130,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.landingPt3,
         builder: (_, _) => const LandingPt3Screen(),
-      ),
-      GoRoute(
-        path: AppRoutes.roleSelect,
-        builder: (_, _) => const RoleSelectionScreen(),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -229,8 +226,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const PrincipalDashboardScreen(),
       ),
       GoRoute(
+        path: AppRoutes.principalTeachers,
+        builder: (_, _) => const PrincipalTeachersScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.principalReports,
         builder: (_, _) => const PrincipalReportsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.principalBulkUpload,
+        builder: (_, _) => const PrincipalBulkUploadScreen(),
       ),
     ],
   );
@@ -287,7 +292,15 @@ class _RouterNotifier extends ChangeNotifier {
     }
 
     // ── Onboarding guard (students only) ───────────────────────────────────
+    // Teachers and principals never go through onboarding — kick them out
+    // immediately if they somehow land on those screens.
+    if (isLoggedIn && role != null && role != 'student' &&
+        (loc == AppRoutes.onboarding || loc == AppRoutes.climateIdentity)) {
+      return _homeForRole(role);
+    }
+
     if (isLoggedIn &&
+        role == 'student' &&
         loc != AppRoutes.onboarding &&
         loc != AppRoutes.climateIdentity) {
       final onboardingDone = _ref.read(onboardingStatusProvider);

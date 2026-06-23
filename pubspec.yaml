@@ -45,6 +45,11 @@ dependencies:
   isar_flutter_libs: ^3.1.0+1
   google_fonts: ^6.2.1
   fl_chart: ^0.69.0
+  url_launcher: ^6.3.1
+  youtube_player_iframe: ^5.1.1
+  image_picker: ^1.1.2
+  file_picker: ^8.1.0
+  csv: ^6.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

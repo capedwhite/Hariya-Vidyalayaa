@@ -205,7 +205,7 @@ class LandingPt3Screen extends StatelessWidget {
                   child: SizedBox(
                     height: 60,
                     child: ElevatedButton(
-                      onPressed: () => context.go(AppRoutes.roleSelect),
+                      onPressed: () => context.go(AppRoutes.login),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primary,
                         foregroundColor: Colors.white,
