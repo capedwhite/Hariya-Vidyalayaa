@@ -45,19 +45,13 @@ class StudentClassScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: _TotalImpactCard(),
+                child: _ClassTransportPieCard(),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                 child: _MotivationalBanner(),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: _AchievementsCard(),
               ),
             ),
             SliverToBoxAdapter(
@@ -74,12 +68,14 @@ class StudentClassScreen extends ConsumerWidget {
   }
 }
 
+// ── Header ────────────────────────────────────────────────────────────────────
+
 class _ClassHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(appTranslationsProvider);
-    final classListAsync = ref.watch(classLeaderboardProvider);
-    final studentCount   = classListAsync.valueOrNull?.length ?? 0;
+    final participationAsync = ref.watch(classParticipationProvider);
+    final participation = participationAsync.valueOrNull ?? ClassParticipation.empty;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -91,14 +87,16 @@ class _ClassHeader extends ConsumerWidget {
               children: [
                 Text(
                   t.classTitle,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkSlate,
                   ),
                 ),
                 Text(
-                  studentCount > 0 ? '$studentCount Students' : 'Your Class',
+                  participation.totalStudents > 0
+                      ? '${participation.totalStudents} Students'
+                      : 'Your Class',
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppTheme.gray400,
@@ -115,12 +113,12 @@ class _ClassHeader extends ConsumerWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppTheme.borderMint),
             ),
-            child: Row(
+            child: const Row(
               children: [
-                const Icon(Icons.local_fire_department_rounded,
+                Icon(Icons.local_fire_department_rounded,
                     color: AppTheme.primary, size: 16),
-                const SizedBox(width: 4),
-                const Text(
+                SizedBox(width: 4),
+                Text(
                   'This Week',
                   style: TextStyle(
                     fontSize: 12,
@@ -137,17 +135,24 @@ class _ClassHeader extends ConsumerWidget {
   }
 }
 
+// ── Stats row ─────────────────────────────────────────────────────────────────
+
 class _ClassStatsRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(appTranslationsProvider);
-    final statsAsync = ref.watch(classStatsProvider);
-    final stats = statsAsync.valueOrNull ?? ClassStatsData.empty;
+    final statsAsync         = ref.watch(classStatsProvider);
+    final participationAsync = ref.watch(classParticipationProvider);
+
+    final stats         = statsAsync.valueOrNull ?? ClassStatsData.empty;
+    final participation = participationAsync.valueOrNull ?? ClassParticipation.empty;
+
     final rankStr = stats.classRank == 0 ? '—' : '#${stats.classRank}';
-    final pctStr  = stats.totalStudents == 0
-        ? '—'
-        : '${(stats.participationRate * 100).round()}%';
+    final pctStr  = participation.totalStudents == 0
+        ? '0%'
+        : '${(participation.rate * 100).round()}%';
     final co2Str  = '${stats.weekCo2.toStringAsFixed(1)} kg';
+
     return Row(
       children: [
         _StatChip(
@@ -175,7 +180,7 @@ class _ClassStatsRow extends ConsumerWidget {
   }
 }
 
-class _StatChip extends ConsumerWidget {
+class _StatChip extends StatelessWidget {
   final String label;
   final String value;
   final IconData icon;
@@ -187,7 +192,7 @@ class _StatChip extends ConsumerWidget {
       required this.color});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -217,7 +222,7 @@ class _StatChip extends ConsumerWidget {
             ),
             Text(
               label,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.gray400,
@@ -232,17 +237,23 @@ class _StatChip extends ConsumerWidget {
   }
 }
 
+// ── Carbon card (green hero) ──────────────────────────────────────────────────
+
 class _ClassCarbonCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(appTranslationsProvider);
-    final statsAsync = ref.watch(classStatsProvider);
-    final stats = statsAsync.valueOrNull ?? ClassStatsData.empty;
+    final statsAsync         = ref.watch(classStatsProvider);
+    final participationAsync = ref.watch(classParticipationProvider);
+
+    final stats         = statsAsync.valueOrNull ?? ClassStatsData.empty;
+    final participation = participationAsync.valueOrNull ?? ClassParticipation.empty;
+
     final co2Str = '${stats.weekCo2.toStringAsFixed(1)} kg';
-    final pctStr = stats.totalStudents == 0
-        ? '—'
-        : '${(stats.participationRate * 100).round()}%';
-    final pctVal = stats.participationRate.clamp(0.0, 1.0);
+    final pctStr = participation.totalStudents == 0
+        ? '0%'
+        : '${(participation.rate * 100).round()}%';
+    final pctVal = participation.rate.clamp(0.0, 1.0);
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -262,7 +273,7 @@ class _ClassCarbonCard extends ConsumerWidget {
         children: [
           Text(
             t.classCarbonImpact,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.white70,
@@ -309,7 +320,7 @@ class _ClassCarbonCard extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '$pctStr class participation today',
+            '$pctStr of class has checked in (cumulative)',
             style: const TextStyle(fontSize: 11, color: Colors.white70),
           ),
         ],
@@ -318,20 +329,22 @@ class _ClassCarbonCard extends ConsumerWidget {
   }
 }
 
+// ── Leaderboard card (with weekly metrics panel at top) ───────────────────────
+
 class _LeaderboardCard extends ConsumerStatefulWidget {
   @override
   ConsumerState<_LeaderboardCard> createState() => _LeaderboardCardState();
 }
 
 class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
-  bool _schoolScope = false; // false = class, true = school
+  bool _schoolScope = false;
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(appTranslationsProvider);
-    final profile     = ref.watch(currentUserProfileProvider).valueOrNull;
-    final myId        = profile?['id'] as String? ?? '';
-    final myUsername  = (profile?['display_name'] ?? profile?['username'] ?? '') as String;
+    final t         = ref.watch(appTranslationsProvider);
+    final profile   = ref.watch(currentUserProfileProvider).valueOrNull;
+    final myId      = profile?['id'] as String? ?? '';
+    final myUsername = (profile?['display_name'] ?? profile?['username'] ?? '') as String;
 
     final listAsync = _schoolScope
         ? ref.watch(schoolLeaderboardProvider)
@@ -353,21 +366,20 @@ class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Header + toggle ───────────────────────────────────────────────
+          // ── Title + scope toggle ──────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Row(
               children: [
                 Text(
                   t.classLeaderboard,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkSlate,
                   ),
                 ),
                 const Spacer(),
-                // Scope toggle pill
                 Container(
                   decoration: BoxDecoration(
                     color: AppTheme.gray200,
@@ -392,9 +404,13 @@ class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
               ],
             ),
           ),
+
+          // ── Weekly metrics panel (class scope only) ───────────────────────
+          if (!_schoolScope) const _ClassWeeklyMetricsPanel(),
+
           const SizedBox(height: 8),
 
-          // ── List ──────────────────────────────────────────────────────────
+          // ── Student rows ──────────────────────────────────────────────────
           listAsync.when(
             loading: () => const Padding(
               padding: EdgeInsets.all(24),
@@ -439,19 +455,167 @@ class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
   }
 }
 
-class _ScopeBtn extends ConsumerWidget {
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-  const _ScopeBtn({required this.label, required this.active, required this.onTap});
+// ── Weekly metrics panel ──────────────────────────────────────────────────────
+
+class _ClassWeeklyMetricsPanel extends ConsumerWidget {
+  const _ClassWeeklyMetricsPanel();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final metricsAsync = ref.watch(classWeeklyMetricsProvider);
+    final m = metricsAsync.valueOrNull ?? ClassWeeklyMetrics.empty;
+    final goalProgress = m.weeklyGoalKg > 0
+        ? (m.co2SavedKg / m.weeklyGoalKg).clamp(0.0, 1.0)
+        : 0.0;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 4 stat tiles
+          Row(
+            children: [
+              _MetricTile(
+                icon: Icons.eco_rounded,
+                color: AppTheme.emerald,
+                value: '${m.co2SavedKg.toStringAsFixed(1)} kg',
+                label: 'CO₂ saved\nthis week',
+              ),
+              const SizedBox(width: 8),
+              _MetricTile(
+                icon: Icons.directions_walk_rounded,
+                color: AppTheme.primary,
+                value: '${m.greenTrips}',
+                label: 'Green trips\nthis week',
+              ),
+              const SizedBox(width: 8),
+              _MetricTile(
+                icon: Icons.quiz_rounded,
+                color: AppTheme.infoBlue,
+                value: '${m.quizzesPassed}',
+                label: 'Quizzes\npassed',
+              ),
+              const SizedBox(width: 8),
+              _MetricTile(
+                icon: Icons.park_rounded,
+                color: const Color(0xFF16A34A),
+                value: m.treesEquivalent.toStringAsFixed(1),
+                label: 'Trees\nequivalent',
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // Weekly CO2 goal progress bar
+          Row(
+            children: [
+              const Icon(Icons.flag_rounded, color: AppTheme.emerald, size: 14),
+              const SizedBox(width: 4),
+              Text(
+                'Weekly goal: ${m.co2SavedKg.toStringAsFixed(1)} / ${m.weeklyGoalKg.toStringAsFixed(0)} kg saved',
+                style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.darkSlate),
+              ),
+              const Spacer(),
+              Text(
+                '${(goalProgress * 100).round()}%',
+                style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.emerald),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: goalProgress,
+              minHeight: 8,
+              backgroundColor: AppTheme.gray200,
+              valueColor:
+                  const AlwaysStoppedAnimation(AppTheme.emerald),
+            ),
+          ),
+          const Divider(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetricTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String value;
+  final String label;
+  const _MetricTile(
+      {required this.icon,
+      required this.color,
+      required this.value,
+      required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: color.withValues(alpha: 0.18)),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(height: 4),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: color,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 8,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.gray400,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Scope toggle button ───────────────────────────────────────────────────────
+
+class _ScopeBtn extends StatelessWidget {
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+  const _ScopeBtn(
+      {required this.label, required this.active, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
           color: active ? AppTheme.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(99),
@@ -469,7 +633,9 @@ class _ScopeBtn extends ConsumerWidget {
   }
 }
 
-class _LeaderRow extends ConsumerWidget {
+// ── Leaderboard row ───────────────────────────────────────────────────────────
+
+class _LeaderRow extends StatelessWidget {
   final String name;
   final int xp;
   final int rank;
@@ -488,7 +654,7 @@ class _LeaderRow extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -542,16 +708,35 @@ class _LeaderRow extends ConsumerWidget {
   }
 }
 
-class _AchievementsCard extends ConsumerWidget {
-  static const _badges = [
-    ('class_50pct', 'Halfway There', Icons.group_rounded, AppTheme.infoBlue),
-    ('streak_7', 'Week Warriors', Icons.local_fire_department_rounded,
-        AppTheme.primary),
-  ];
+// ── Class transport mode pie chart ────────────────────────────────────────────
 
+const _kTransportColors = <String, Color>{
+  'walking':          Color(0xFF16A34A),
+  'cycling':          Color(0xFF0EA5E9),
+  'microbus':         Color(0xFFF59E0B),
+  'bus':              Color(0xFF8B5CF6),
+  'private_vehicle':  Color(0xFFEF4444),
+  'motorbike':        Color(0xFFEC4899),
+  'unknown':          Color(0xFF9CA3AF),
+};
+
+const _kTransportLabels = <String, String>{
+  'walking':         'Walk',
+  'cycling':         'Cycle',
+  'microbus':        'Microbus',
+  'bus':             'Bus',
+  'private_vehicle': 'Car',
+  'motorbike':       'Motorbike',
+  'unknown':         'Other',
+};
+
+class _ClassTransportPieCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final breakdownAsync = ref.watch(classTransportBreakdownProvider);
+    final breakdown      = breakdownAsync.valueOrNull ?? {};
+    final total          = breakdown.values.fold(0, (s, v) => s + v);
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -569,82 +754,8 @@ class _AchievementsCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            t.classAchievements,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.darkSlate,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: _badges.map((b) {
-              return Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: b.$4.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(16),
-                    border:
-                        Border.all(color: b.$4.withValues(alpha: 0.2)),
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(b.$3, color: b.$4, size: 28),
-                      const SizedBox(height: 8),
-                      Text(
-                        b.$2,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: b.$4,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Active Challenge Card ─────────────────────────────────────────────────────
-
-// ── Total Impact Pie Chart ────────────────────────────────────────────────────
-
-class _TotalImpactCard extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final breakdown = ref.watch(myImpactBreakdownProvider).valueOrNull
-        ?? Co2Breakdown.empty;
-    final total = breakdown.total;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.borderLight),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
           const Text(
-            'My Total Impact',
+            'Class Transport Modes',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
@@ -653,16 +764,19 @@ class _TotalImpactCard extends ConsumerWidget {
           ),
           const SizedBox(height: 2),
           const Text(
-            'All-time CO₂ breakdown by category',
+            'How your class gets to school — all check-ins',
             style: TextStyle(fontSize: 11, color: AppTheme.gray400),
           ),
           const SizedBox(height: 16),
-          if (total == 0)
+          if (breakdownAsync.isLoading)
+            const Center(
+                child: CircularProgressIndicator(color: AppTheme.primary))
+          else if (total == 0)
             const Center(
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
+                padding: EdgeInsets.symmetric(vertical: 20),
                 child: Text(
-                  'Complete your first daily check-in\nto see your impact',
+                  'No check-ins yet.\nBe the first to check in!',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: AppTheme.gray400),
                 ),
@@ -678,26 +792,16 @@ class _TotalImpactCard extends ConsumerWidget {
                     PieChartData(
                       sectionsSpace: 2,
                       centerSpaceRadius: 30,
-                      sections: [
-                        PieChartSectionData(
-                          value: breakdown.transport,
-                          color: AppTheme.primary,
+                      sections: breakdown.entries.map((e) {
+                        final color = _kTransportColors[e.key] ??
+                            const Color(0xFF9CA3AF);
+                        return PieChartSectionData(
+                          value: e.value.toDouble(),
+                          color: color,
                           title: '',
                           radius: 30,
-                        ),
-                        PieChartSectionData(
-                          value: breakdown.food,
-                          color: AppTheme.emerald,
-                          title: '',
-                          radius: 30,
-                        ),
-                        PieChartSectionData(
-                          value: breakdown.waste,
-                          color: const Color(0xFFE85008),
-                          title: '',
-                          radius: 30,
-                        ),
-                      ],
+                        );
+                      }).toList(),
                     ),
                   ),
                 ),
@@ -706,48 +810,44 @@ class _TotalImpactCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _LegendRow(
-                        color: AppTheme.primary,
-                        label: 'Transport',
-                        value: breakdown.transport,
-                        total: total,
-                      ),
-                      const SizedBox(height: 10),
-                      _LegendRow(
-                        color: AppTheme.emerald,
-                        label: 'Food',
-                        value: breakdown.food,
-                        total: total,
-                      ),
-                      const SizedBox(height: 10),
-                      _LegendRow(
-                        color: const Color(0xFFE85008),
-                        label: 'Waste',
-                        value: breakdown.waste,
-                        total: total,
-                      ),
-                      const Divider(height: 18),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Total',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.darkSlate,
-                            ),
+                      ...breakdown.entries.map((e) {
+                        final color = _kTransportColors[e.key] ??
+                            const Color(0xFF9CA3AF);
+                        final label =
+                            _kTransportLabels[e.key] ?? e.key;
+                        final pct = total > 0
+                            ? (e.value / total * 100).round()
+                            : 0;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                    color: color,
+                                    shape: BoxShape.circle),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(label,
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppTheme.darkSlate)),
+                              ),
+                              Text(
+                                '$pct% (${e.value})',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: color,
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            '${total.toStringAsFixed(1)} kg CO₂',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.darkSlate,
-                            ),
-                          ),
-                        ],
-                      ),
+                        );
+                      }),
                     ],
                   ),
                 ),
@@ -759,47 +859,7 @@ class _TotalImpactCard extends ConsumerWidget {
   }
 }
 
-class _LegendRow extends ConsumerWidget {
-  final Color color;
-  final String label;
-  final double value;
-  final double total;
-  const _LegendRow({
-    required this.color,
-    required this.label,
-    required this.value,
-    required this.total,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pct = total > 0 ? (value / total * 100).round() : 0;
-    return Row(
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(label,
-              style: const TextStyle(fontSize: 12, color: AppTheme.darkSlate)),
-        ),
-        Text(
-          '$pct%',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: color,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ── Motivational Banner ───────────────────────────────────────────────────────
+// ── Motivational banner ───────────────────────────────────────────────────────
 
 class _MotivationalBanner extends ConsumerWidget {
   static const _messages = [
@@ -812,9 +872,9 @@ class _MotivationalBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stats = ref.watch(classStatsProvider).valueOrNull
-        ?? ClassStatsData.empty;
-    final pct = (stats.participationRate * 100).round();
+    final participation = ref.watch(classParticipationProvider).valueOrNull
+        ?? ClassParticipation.empty;
+    final pct = (participation.rate * 100).round();
 
     String heading;
     if (pct >= 100) {
@@ -827,8 +887,9 @@ class _MotivationalBanner extends ConsumerWidget {
       heading = 'Every check-in helps the planet!';
     }
 
-    final msgIdx = DateTime.now().difference(DateTime(DateTime.now().year, 1, 1)).inDays
-        % _messages.length;
+    final msgIdx =
+        DateTime.now().difference(DateTime(DateTime.now().year, 1, 1)).inDays %
+            _messages.length;
 
     return Container(
       width: double.infinity,
@@ -870,13 +931,16 @@ class _MotivationalBanner extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(99),
             ),
             child: Text(
-              '$pct% class participation today',
+              participation.totalStudents == 0
+                  ? '0% class has checked in'
+                  : '$pct% of class has checked in',
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -890,16 +954,15 @@ class _MotivationalBanner extends ConsumerWidget {
   }
 }
 
-// ── Class Challenges Section ──────────────────────────────────────────────────
+// ── Class challenges section ──────────────────────────────────────────────────
 
 class _ClassChallengesSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile    = ref.watch(currentUserProfileProvider).valueOrNull;
     final classId    = profile?['class_id'] as String? ?? '';
-    final challenges = ref.watch(studentChallengesProvider).valueOrNull ?? [];
-
-    if (challenges.isEmpty) return const SizedBox.shrink();
+    final async      = ref.watch(studentChallengesProvider);
+    final challenges = async.valueOrNull ?? [];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -927,16 +990,57 @@ class _ClassChallengesSection extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        ...challenges.map((c) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _ChallengeSubmissionCard(challenge: c, classId: classId),
-            )),
+        if (async.isLoading)
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 20),
+              child: CircularProgressIndicator(color: AppTheme.primary),
+            ),
+          )
+        else if (challenges.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppTheme.borderLight),
+            ),
+            child: Column(
+              children: [
+                Icon(Icons.assignment_outlined,
+                    color: AppTheme.gray300, size: 40),
+                const SizedBox(height: 12),
+                const Text(
+                  'No challenges added by teacher yet',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.gray400,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Check back later — your teacher will add eco-challenges here.',
+                  style: TextStyle(fontSize: 12, color: AppTheme.gray400),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          )
+        else
+          ...challenges.map((c) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _ChallengeSubmissionCard(
+                    challenge: c, classId: classId),
+              )),
       ],
     );
   }
 }
 
-// ── Individual challenge card with submission status + top 3 ──────────────────
+// ── Individual challenge submission card ──────────────────────────────────────
 
 class _ChallengeSubmissionCard extends ConsumerWidget {
   final Map<String, dynamic> challenge;
@@ -953,581 +1057,244 @@ class _ChallengeSubmissionCard extends ConsumerWidget {
 
     final submissions    = ref.watch(challengeSubmissionsProvider(challengeId)).valueOrNull ?? [];
     final hasSubmitted   = ref.watch(hasSubmittedProvider(challengeId)).valueOrNull ?? false;
-    final totalStudents  = (ref.watch(classStatsProvider).valueOrNull ?? ClassStatsData.empty).totalStudents;
+    final totalStudents  =
+        (ref.watch(classParticipationProvider).valueOrNull ?? ClassParticipation.empty)
+            .totalStudents;
     final submittedCount = submissions.length;
-    final submitRate     = totalStudents > 0 ? submittedCount / totalStudents : 0.0;
+    final submitRate     =
+        totalStudents > 0 ? submittedCount / totalStudents : 0.0;
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: hasSubmitted ? AppTheme.primary : AppTheme.borderLight,
-          width: hasSubmitted ? 1.5 : 1,
-        ),
+            color: hasSubmitted
+                ? AppTheme.borderMint
+                : AppTheme.borderLight),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Title row ──────────────────────────────────────────────────────
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppTheme.bgMint,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.flag_rounded,
-                    color: AppTheme.primary, size: 18),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.darkSlate,
-                  ),
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.rankGold.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  '+$xpReward XP',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.rankGold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          if (description != null && description.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              description,
-              style: const TextStyle(
-                  fontSize: 12, color: AppTheme.gray400, height: 1.4),
-            ),
-          ],
-
-          const SizedBox(height: 14),
-
-          // ── Submission progress bar ────────────────────────────────────────
-          Row(
-            children: [
-              const Icon(Icons.people_alt_rounded,
-                  size: 14, color: AppTheme.gray400),
-              const SizedBox(width: 6),
-              Text(
-                '$submittedCount / ${totalStudents > 0 ? totalStudents : '?'} submitted',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.darkSlate,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: submitRate.clamp(0.0, 1.0),
-              backgroundColor: AppTheme.gray200,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
-              minHeight: 7,
-            ),
-          ),
-
-          // ── Top 3 submitters with photos ──────────────────────────────────
-          if (submissions.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            const Text(
-              'FIRST TO SUBMIT',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.gray400,
-                letterSpacing: 1,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: List.generate(
-                submissions.take(3).length,
-                (i) {
-                  final s        = submissions[i];
-                  final name     = (s['display_name'] ?? s['username'] ?? '?') as String;
-                  final photoUrl = s['proof_url'] as String?;
-                  const medals   = ['🥇', '🥈', '🥉'];
-                  return Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(right: i < 2 ? 8 : 0),
-                      child: GestureDetector(
-                        onTap: photoUrl != null
-                            ? () => _showPhotoDialog(context, photoUrl, name)
-                            : null,
-                        child: Column(
-                          children: [
-                            Stack(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: photoUrl != null
-                                      ? Image.network(
-                                          photoUrl,
-                                          width: double.infinity,
-                                          height: 72,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, _, _) =>
-                                              _top3Placeholder(),
-                                        )
-                                      : _top3Placeholder(),
-                                ),
-                                Positioned(
-                                  top: 4,
-                                  left: 4,
-                                  child: Text(medals[i],
-                                      style:
-                                          const TextStyle(fontSize: 18)),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              name,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.darkSlate,
-                              ),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 14),
-
-          // ── Submit button / done badge ─────────────────────────────────────
-          SizedBox(
-            width: double.infinity,
-            child: hasSubmitted
-                ? Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppTheme.bgMint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.check_circle_rounded,
-                            color: AppTheme.primary, size: 18),
-                        SizedBox(width: 6),
-                        Text(
-                          'Submitted!',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : ElevatedButton(
-                    onPressed: () => showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) => _SubmitProofSheet(
-                        challenge: challenge,
-                        classId: classId,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      'Submit Proof',
-                      style: TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static Widget _top3Placeholder() => Container(
-        width: double.infinity,
-        height: 72,
-        decoration: BoxDecoration(
-          color: AppTheme.bgTint1,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Icon(Icons.image_outlined,
-            color: AppTheme.gray300, size: 26),
-      );
-
-  static void _showPhotoDialog(
-      BuildContext context, String url, String name) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(16),
-        child: Stack(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.network(
-                url,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const Center(
-                  child: Text('Could not load photo',
-                      style: TextStyle(color: Colors.white)),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: const BoxDecoration(
-                      color: Colors.black54, shape: BoxShape.circle),
-                  child: const Icon(Icons.close,
-                      color: Colors.white, size: 18),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 8,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    name,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Submit proof bottom sheet ─────────────────────────────────────────────────
-
-class _SubmitProofSheet extends ConsumerStatefulWidget {
-  final Map<String, dynamic> challenge;
-  final String classId;
-  const _SubmitProofSheet({required this.challenge, required this.classId});
-
-  @override
-  ConsumerState<_SubmitProofSheet> createState() => _SubmitProofSheetState();
-}
-
-class _SubmitProofSheetState extends ConsumerState<_SubmitProofSheet> {
-  final _descCtrl = TextEditingController();
-  File? _imageFile;
-  bool _submitting = false;
-
-  @override
-  void dispose() {
-    _descCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final picked =
-        await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
-    if (picked != null && mounted) {
-      setState(() => _imageFile = File(picked.path));
-    }
-  }
-
-  Future<void> _submit() async {
-    if (_descCtrl.text.trim().isEmpty) return;
-    final challengeId = widget.challenge['id'] as String;
-    final xpReward    = (widget.challenge['xp_reward'] as num?)?.toInt() ?? 50;
-
-    setState(() => _submitting = true);
-    try {
-      final isTopThree = await ref.read(submitProofProvider.notifier).submit(
-            challengeId: challengeId,
-            classId:     widget.classId,
-            description: _descCtrl.text.trim(),
-            imageFile:   _imageFile,
-            xpReward:    xpReward,
-          );
-      if (!mounted) return;
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(isTopThree
-            ? 'Submitted! You\'re in the top 3 — +${xpReward + 10} XP!'
-            : 'Submitted! +$xpReward XP earned!'),
-        backgroundColor: AppTheme.primary,
-        behavior: SnackBarBehavior.floating,
-      ));
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _submitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Submit failed: ${e.toString()}'),
-        backgroundColor: Colors.red.shade700,
-        behavior: SnackBarBehavior.floating,
-      ));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bottom    = MediaQuery.of(context).viewInsets.bottom;
-    final title     = widget.challenge['title'] as String? ?? 'Challenge';
-    final canSubmit = _descCtrl.text.trim().isNotEmpty;
-
-    return Container(
-      margin: EdgeInsets.only(bottom: bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Handle
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppTheme.gray200,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Challenge name
-            Row(
+          // Card header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Row(
               children: [
-                const Icon(Icons.flag_rounded,
-                    color: AppTheme.primary, size: 20),
-                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.bgMint,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.eco_rounded,
+                      color: AppTheme.primary, size: 18),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.darkSlate,
+                        ),
+                      ),
+                      if (description != null)
+                        Text(
+                          description,
+                          style: const TextStyle(
+                              fontSize: 11, color: AppTheme.gray400),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.bgMint,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppTheme.borderMint),
+                  ),
                   child: Text(
-                    title,
+                    '+$xpReward XP',
                     style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.darkSlate,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.primary,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
-            const Text(
-              'Describe what you did and optionally add a photo as proof.',
-              style: TextStyle(fontSize: 12, color: AppTheme.gray400),
-            ),
-            const SizedBox(height: 20),
-
-            // Description field
-            const Text(
-              'WHAT DID YOU DO?',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.gray400,
-                letterSpacing: 1,
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _descCtrl,
-              maxLines: 4,
-              onChanged: (_) => setState(() {}),
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText:
-                    'e.g. I walked to school today and brought a reusable bag…',
-                filled: true,
-                fillColor: AppTheme.bgTint1,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide:
-                      const BorderSide(color: AppTheme.borderLight),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide:
-                      const BorderSide(color: AppTheme.borderLight),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                      color: AppTheme.primary, width: 1.5),
-                ),
-                contentPadding: const EdgeInsets.all(14),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Photo picker
-            const Text(
-              'PHOTO PROOF (optional)',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.gray400,
-                letterSpacing: 1,
-              ),
-            ),
-            const SizedBox(height: 6),
-            GestureDetector(
-              onTap: _pickImage,
-              child: _imageFile != null
-                  ? Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.file(
-                            _imageFile!,
-                            height: 160,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: GestureDetector(
-                            onTap: () =>
-                                setState(() => _imageFile = null),
-                            child: Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: const BoxDecoration(
-                                color: Colors.black54,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.close,
-                                  color: Colors.white, size: 16),
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  : Container(
-                      height: 100,
-                      decoration: BoxDecoration(
-                        color: AppTheme.bgTint1,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                            color: AppTheme.borderLight, width: 1.5),
-                      ),
-                      child: const Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.add_photo_alternate_rounded,
-                                color: AppTheme.gray400, size: 28),
-                            SizedBox(height: 4),
-                            Text(
-                              'Tap to add photo',
-                              style: TextStyle(
-                                  fontSize: 12, color: AppTheme.gray400),
-                            ),
-                          ],
-                        ),
+          ),
+          // Class progress bar
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      '$submittedCount of $totalStudents submitted',
+                      style: const TextStyle(
+                          fontSize: 11, color: AppTheme.gray400),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${(submitRate * 100).round()}%',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.primary,
                       ),
                     ),
-            ),
-            const SizedBox(height: 20),
-
-            // Submit button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: canSubmit && !_submitting ? _submit : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppTheme.gray200,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                  elevation: 0,
+                  ],
                 ),
-                child: _submitting
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                            color: Colors.white, strokeWidth: 2),
-                      )
-                    : const Text(
-                        'Submit Proof',
-                        style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w700),
-                      ),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: submitRate,
+                    minHeight: 6,
+                    backgroundColor: AppTheme.gray200,
+                    valueColor:
+                        const AlwaysStoppedAnimation(AppTheme.primary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Submit button
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: _SubmitButton(
+                challengeId: challengeId,
+                classId: classId,
+                hasSubmitted: hasSubmitted,
+                xpReward: xpReward),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SubmitButton extends ConsumerStatefulWidget {
+  final String challengeId;
+  final String classId;
+  final bool hasSubmitted;
+  final int xpReward;
+  const _SubmitButton(
+      {required this.challengeId,
+      required this.classId,
+      required this.hasSubmitted,
+      required this.xpReward});
+
+  @override
+  ConsumerState<_SubmitButton> createState() => _SubmitButtonState();
+}
+
+class _SubmitButtonState extends ConsumerState<_SubmitButton> {
+  File? _photo;
+  bool _submitting = false;
+
+  Future<void> _pickAndSubmit() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery);
+    if (picked == null) return;
+    setState(() {
+      _photo = File(picked.path);
+      _submitting = true;
+    });
+    try {
+      await ref.read(submitProofProvider.notifier).submit(
+            classId: widget.classId,
+            challengeId: widget.challengeId,
+            description: 'Eco-challenge completed',
+            imageFile: _photo,
+            xpReward: widget.xpReward,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Submitted! Awaiting teacher approval.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.hasSubmitted) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: AppTheme.bgMint,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppTheme.borderMint),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.check_circle_rounded,
+                color: AppTheme.primary, size: 16),
+            SizedBox(width: 6),
+            Text(
+              'Submitted — awaiting review',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.primary,
               ),
             ),
           ],
+        ),
+      );
+    }
+
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: _submitting ? null : _pickAndSubmit,
+        icon: _submitting
+            ? const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: Colors.white),
+              )
+            : const Icon(Icons.camera_alt_rounded, size: 16),
+        label: Text(_submitting ? 'Submitting…' : 'Submit with Photo'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppTheme.primary,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12)),
+          textStyle: const TextStyle(
+              fontSize: 13, fontWeight: FontWeight.w700),
         ),
       ),
     );

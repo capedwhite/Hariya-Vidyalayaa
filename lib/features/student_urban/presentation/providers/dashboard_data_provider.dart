@@ -412,6 +412,150 @@ final classStatsProvider =
 String _dateStrLocal(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+// ── Cumulative class participation ────────────────────────────────────────────
+// Run once in Supabase SQL editor:
+//
+//   CREATE OR REPLACE FUNCTION get_class_cumulative_participation(p_class_id UUID)
+//   RETURNS TABLE(checked_in_students BIGINT, total_students BIGINT)
+//   LANGUAGE sql STABLE SECURITY DEFINER AS $$
+//     SELECT
+//       (SELECT COUNT(DISTINCT user_id) FROM daily_logs  WHERE class_id = p_class_id) AS checked_in_students,
+//       (SELECT COUNT(*)                FROM user_profiles WHERE class_id = p_class_id AND role = 'student') AS total_students;
+//   $$;
+class ClassParticipation {
+  final int checkedInStudents;
+  final int totalStudents;
+  const ClassParticipation(
+      {required this.checkedInStudents, required this.totalStudents});
+  double get rate =>
+      totalStudents > 0 ? checkedInStudents / totalStudents : 0.0;
+  static const empty =
+      ClassParticipation(checkedInStudents: 0, totalStudents: 0);
+}
+
+final classParticipationProvider =
+    FutureProvider.autoDispose<ClassParticipation>((ref) async {
+  final profile = await ref.watch(currentUserProfileProvider.future);
+  final classId = profile?['class_id'] as String? ?? '';
+  if (classId.isEmpty) return ClassParticipation.empty;
+  try {
+    final rows = await Supabase.instance.client
+        .rpc('get_class_cumulative_participation', params: {'p_class_id': classId});
+    final row = (rows as List).first as Map<String, dynamic>;
+    return ClassParticipation(
+      checkedInStudents: (row['checked_in_students'] as int?) ?? 0,
+      totalStudents: (row['total_students'] as int?) ?? 0,
+    );
+  } catch (_) {
+    return ClassParticipation.empty;
+  }
+});
+
+// ── Class weekly metrics (CO2 saved, green trips, quizzes passed) ─────────────
+// Run once in Supabase SQL editor:
+//
+//   ALTER TABLE classes ADD COLUMN IF NOT EXISTS weekly_co2_goal NUMERIC DEFAULT 100;
+//
+//   CREATE OR REPLACE FUNCTION get_class_weekly_metrics(p_class_id UUID, p_week_start DATE)
+//   RETURNS TABLE(co2_saved_kg NUMERIC, green_trips BIGINT,
+//                 quizzes_passed BIGINT, total_co2_kg NUMERIC, weekly_goal_kg NUMERIC)
+//   LANGUAGE plpgsql STABLE SECURITY DEFINER AS $$
+//   BEGIN
+//     RETURN QUERY
+//     SELECT
+//       GREATEST(COALESCE(SUM(CASE WHEN dl.total_co2_kg < 3.0 THEN 3.0 - dl.total_co2_kg ELSE 0 END), 0), 0) AS co2_saved_kg,
+//       COUNT(*) FILTER (WHERE dl.transport_type IN ('walking','cycling'))                                    AS green_trips,
+//       (SELECT COUNT(*) FROM quiz_attempts qa
+//        JOIN user_profiles up ON qa.user_id = up.id
+//        WHERE up.class_id = p_class_id AND qa.is_correct = true)::BIGINT                                    AS quizzes_passed,
+//       COALESCE(SUM(dl.total_co2_kg), 0)                                                                    AS total_co2_kg,
+//       COALESCE((SELECT weekly_co2_goal FROM classes WHERE id = p_class_id), 100.0)                         AS weekly_goal_kg
+//     FROM daily_logs dl
+//     WHERE dl.class_id = p_class_id AND dl.log_date >= p_week_start;
+//   END;
+//   $$;
+class ClassWeeklyMetrics {
+  final double co2SavedKg;
+  final int greenTrips;
+  final int quizzesPassed;
+  final double totalCo2Kg;
+  final double weeklyGoalKg;
+  double get treesEquivalent => co2SavedKg / 21;
+  const ClassWeeklyMetrics({
+    required this.co2SavedKg,
+    required this.greenTrips,
+    required this.quizzesPassed,
+    required this.totalCo2Kg,
+    required this.weeklyGoalKg,
+  });
+  static const empty = ClassWeeklyMetrics(
+    co2SavedKg: 0,
+    greenTrips: 0,
+    quizzesPassed: 0,
+    totalCo2Kg: 0,
+    weeklyGoalKg: 100,
+  );
+}
+
+final classWeeklyMetricsProvider =
+    FutureProvider.autoDispose<ClassWeeklyMetrics>((ref) async {
+  final profile = await ref.watch(currentUserProfileProvider.future);
+  final classId = profile?['class_id'] as String? ?? '';
+  if (classId.isEmpty) return ClassWeeklyMetrics.empty;
+
+  final now = DateTime.now();
+  final monday = now.subtract(Duration(days: now.weekday - 1));
+  final weekStart =
+      _dateStrLocal(DateTime(monday.year, monday.month, monday.day));
+
+  try {
+    final rows = await Supabase.instance.client.rpc(
+        'get_class_weekly_metrics',
+        params: {'p_class_id': classId, 'p_week_start': weekStart});
+    final row = (rows as List).first as Map<String, dynamic>;
+    return ClassWeeklyMetrics(
+      co2SavedKg:    (row['co2_saved_kg']    as num?)?.toDouble() ?? 0,
+      greenTrips:    (row['green_trips']     as int?)             ?? 0,
+      quizzesPassed: (row['quizzes_passed']  as int?)             ?? 0,
+      totalCo2Kg:    (row['total_co2_kg']    as num?)?.toDouble() ?? 0,
+      weeklyGoalKg:  (row['weekly_goal_kg']  as num?)?.toDouble() ?? 100,
+    );
+  } catch (_) {
+    return ClassWeeklyMetrics.empty;
+  }
+});
+
+// ── Class transport-mode breakdown (all time, for pie chart) ──────────────────
+// Run once in Supabase SQL editor:
+//
+//   CREATE OR REPLACE FUNCTION get_class_transport_breakdown(p_class_id UUID)
+//   RETURNS TABLE(transport_type TEXT, trip_count BIGINT)
+//   LANGUAGE sql STABLE SECURITY DEFINER AS $$
+//     SELECT COALESCE(transport_type,'unknown') AS transport_type, COUNT(*) AS trip_count
+//     FROM daily_logs
+//     WHERE class_id = p_class_id AND transport_type IS NOT NULL
+//     GROUP BY transport_type ORDER BY trip_count DESC;
+//   $$;
+
+final classTransportBreakdownProvider =
+    FutureProvider.autoDispose<Map<String, int>>((ref) async {
+  final profile = await ref.watch(currentUserProfileProvider.future);
+  final classId = profile?['class_id'] as String? ?? '';
+  if (classId.isEmpty) return {};
+  try {
+    final rows = await Supabase.instance.client
+        .rpc('get_class_transport_breakdown', params: {'p_class_id': classId});
+    final result = <String, int>{};
+    for (final row in rows as List) {
+      result[row['transport_type'] as String] =
+          (row['trip_count'] as int?) ?? 0;
+    }
+    return result;
+  } catch (_) {
+    return {};
+  }
+});
+
 List<AiSuggestion> _deriveSuggestions(
     List<IsarDailyLog> logs, int greenDays, int meatDays) {
   if (logs.isEmpty) {

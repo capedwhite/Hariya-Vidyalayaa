@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/router/app_router.dart';
 import '../providers/class_challenge_provider.dart';
-import '../providers/task_submissions_provider.dart';
 import '../providers/teacher_dashboard_provider.dart';
 import '_teacher_bottom_nav.dart';
 
@@ -75,14 +72,6 @@ class _TeacherStudentsScreenState
                         horizontal: 16, vertical: 12),
                   ),
                 ),
-              ),
-            ),
-
-            // ── Task verify banner ───────────────────────────────────────────
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: _TaskVerifyBanner(),
               ),
             ),
 
@@ -1040,54 +1029,3 @@ class _StudentRow extends StatelessWidget {
   }
 }
 
-class _TaskVerifyBanner extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(pendingTaskCountProvider);
-    return GestureDetector(
-      onTap: () => context.push(AppRoutes.teacherTaskVerify),
-      child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: count > 0 ? AppTheme.bgOrange : AppTheme.bgMint,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: count > 0 ? AppTheme.borderOrange : AppTheme.borderLight,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.task_alt_rounded,
-              color:
-                  count > 0 ? const Color(0xFFD97706) : AppTheme.primary,
-              size: 20,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                count > 0
-                    ? '$count task${count == 1 ? '' : 's'} waiting for review'
-                    : 'No pending task submissions',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: count > 0
-                      ? const Color(0xFFD97706)
-                      : AppTheme.primary,
-                ),
-              ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color:
-                  count > 0 ? const Color(0xFFD97706) : AppTheme.primary,
-              size: 20,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
