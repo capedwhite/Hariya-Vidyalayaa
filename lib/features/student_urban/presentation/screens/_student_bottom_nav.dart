@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 
-class StudentBottomNav extends StatelessWidget {
+class StudentBottomNav extends ConsumerWidget {
   final int currentIndex;
   const StudentBottomNav({super.key, required this.currentIndex});
 
@@ -17,14 +18,6 @@ class StudentBottomNav extends StatelessWidget {
     AppRoutes.studentLearn,
   ];
 
-  static const _labels = [
-    S.navHome,
-    S.navCheckIn,
-    S.navAnalysis,
-    S.navClass,
-    S.navLearn,
-  ];
-
   static const _icons = [
     Icons.home_rounded,
     Icons.check_circle_outline_rounded,
@@ -34,7 +27,18 @@ class StudentBottomNav extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t    = ref.watch(appTranslationsProvider);
+    final lang = ref.watch(languageProvider);
+
+    final labels = [
+      t.navHome,
+      t.navCheckIn,
+      t.navAnalysis,
+      t.navClass,
+      t.navLearn,
+    ];
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -53,14 +57,20 @@ class StudentBottomNav extends StatelessWidget {
           height: 64,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(5, (i) => _NavItem(
-              icon: _icons[i],
-              label: _labels[i],
-              selected: currentIndex == i,
-              onTap: () {
-                if (currentIndex != i) context.go(_routes[i]);
-              },
-            )),
+            children: [
+              ...List.generate(5, (i) => _NavItem(
+                icon: _icons[i],
+                label: labels[i],
+                selected: currentIndex == i,
+                onTap: () {
+                  if (currentIndex != i) context.go(_routes[i]);
+                },
+              )),
+              _LangToggle(
+                lang: lang,
+                onToggle: () => ref.read(languageProvider.notifier).toggle(),
+              ),
+            ],
           ),
         ),
       ),
@@ -89,19 +99,74 @@ class _NavItem extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 64,
+        width: 54,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 4),
+            Icon(icon, color: color, size: 22),
+            const SizedBox(height: 3),
             Text(
               label,
               style: TextStyle(
-                fontSize: 9,
+                fontSize: 8,
                 fontWeight: FontWeight.w700,
                 color: color,
-                letterSpacing: 0.6,
+                letterSpacing: 0.4,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LangToggle extends StatelessWidget {
+  final String lang;
+  final VoidCallback onToggle;
+  const _LangToggle({required this.lang, required this.onToggle});
+
+  @override
+  Widget build(BuildContext context) {
+    final isNe   = lang == 'ne';
+    final label  = isNe ? 'EN' : 'ने';
+    final bgColor = isNe ? AppTheme.primary : AppTheme.bgMint;
+    final fgColor = isNe ? Colors.white : AppTheme.primary;
+
+    return GestureDetector(
+      onTap: onToggle,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 46,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppTheme.primary, width: 1.2),
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: fgColor,
+                ),
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              'LANG',
+              style: const TextStyle(
+                fontSize: 7,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.slate400,
+                letterSpacing: 0.4,
               ),
             ),
           ],

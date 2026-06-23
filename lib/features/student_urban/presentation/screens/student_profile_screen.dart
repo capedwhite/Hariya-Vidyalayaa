@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../features/auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
@@ -150,13 +150,13 @@ class _ProfileBody extends ConsumerWidget {
   }
 }
 
-class _HeroStat extends StatelessWidget {
+class _HeroStat extends ConsumerWidget {
   final String label;
   final String value;
   const _HeroStat({required this.label, required this.value});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
         Text(
@@ -181,7 +181,7 @@ class _HeroStat extends StatelessWidget {
 }
 
 // ── My Journey card ───────────────────────────────────────────────────────────
-class _JourneyCard extends StatelessWidget {
+class _JourneyCard extends ConsumerWidget {
   final int xp;
   const _JourneyCard({required this.xp});
 
@@ -204,7 +204,8 @@ class _JourneyCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final ci     = _ci;
     final isMax  = ci == 4;
     final nextMin = isMax ? null : _mins[ci + 1];
@@ -230,8 +231,8 @@ class _JourneyCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            S.profileMyJourney,
+          Text(
+            t.profileMyJourney,
             style: TextStyle(
                 fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.darkSlate),
           ),
@@ -363,8 +364,8 @@ class _JourneyCard extends StatelessWidget {
           // ── XP to next level ─────────────────────────────────────────────
           Center(
             child: isMax
-                ? const Text(
-                    S.profileMaxLevel,
+                ? Text(
+                    t.profileMaxLevel,
                     style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -383,7 +384,7 @@ class _JourneyCard extends StatelessWidget {
                             color: AppTheme.primary,
                           ),
                         ),
-                        const TextSpan(text: S.profileXpToReach),
+                        TextSpan(text: t.profileXpToReach),
                         TextSpan(
                           text: ' ${_names[ci + 1]}',
                           style: const TextStyle(fontWeight: FontWeight.w700),
@@ -497,12 +498,12 @@ class _BadgesCard extends ConsumerWidget {
   }
 }
 
-class _ProfileInfoCard extends StatelessWidget {
+class _ProfileInfoCard extends ConsumerWidget {
   final Map<String, dynamic>? profile;
   const _ProfileInfoCard({required this.profile});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -556,7 +557,7 @@ class _ProfileInfoCard extends StatelessWidget {
   }
 }
 
-class _InfoRow extends StatelessWidget {
+class _InfoRow extends ConsumerWidget {
   final IconData icon;
   final String label;
   final String value;
@@ -564,7 +565,7 @@ class _InfoRow extends StatelessWidget {
       {required this.icon, required this.label, required this.value});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -658,7 +659,7 @@ class _ActionsCard extends ConsumerWidget {
   }
 }
 
-class _ActionTile extends StatelessWidget {
+class _ActionTile extends ConsumerWidget {
   final IconData icon;
   final String label;
   final String? trailing;
@@ -672,7 +673,7 @@ class _ActionTile extends StatelessWidget {
       required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = color ?? AppTheme.darkSlate;
     return ListTile(
       leading: Icon(icon, color: c, size: 22),

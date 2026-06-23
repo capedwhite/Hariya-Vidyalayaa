@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../providers/auth_provider.dart';
 
@@ -70,6 +70,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = ref.watch(appTranslationsProvider);
     final authState = ref.watch(authNotifierProvider);
 
     return Scaffold(
@@ -158,7 +159,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         if (_needsClassCode) ...[
                           _LoginInput(
                             controller: _classCodeCtrl,
-                            label: S.loginClassCodeHint,
+                            label: t.loginClassCodeHint,
                             icon: Icons.qr_code_rounded,
                             textCapitalization: TextCapitalization.characters,
                             validator: (v) =>
@@ -170,7 +171,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         // Username
                         _LoginInput(
                           controller: _nameCtrl,
-                          label: S.loginNameHint,
+                          label: t.loginNameHint,
                           icon: Icons.person_outline_rounded,
                           validator: (v) =>
                               (v == null || v.trim().isEmpty) ? 'Required' : null,
@@ -180,7 +181,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         // PIN
                         _LoginInput(
                           controller: _pinCtrl,
-                          label: S.loginPinHint,
+                          label: t.loginPinHint,
                           icon: Icons.lock_outline_rounded,
                           keyboardType: TextInputType.number,
                           obscureText: true,
@@ -218,7 +219,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text(
-                                        S.loginButton,
+                                        t.loginButton,
                                         style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
@@ -288,7 +289,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   children: [
                     Text(
-                      S.loginWhyJoin,
+                      t.loginWhyJoin,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -296,13 +297,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Row(
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _WhyItem(icon: Icons.star_rounded,        label: S.loginWhyXp),
-                        _WhyItem(icon: Icons.bar_chart_rounded,   label: S.loginWhyTrack),
-                        _WhyItem(icon: Icons.emoji_events_rounded,label: S.loginWhyCompete),
-                        _WhyItem(icon: Icons.loop_rounded,        label: S.loginWhyHabits),
+                        _WhyItem(icon: Icons.star_rounded,        label: t.loginWhyXp),
+                        _WhyItem(icon: Icons.bar_chart_rounded,   label: t.loginWhyTrack),
+                        _WhyItem(icon: Icons.emoji_events_rounded,label: t.loginWhyCompete),
+                        _WhyItem(icon: Icons.loop_rounded,        label: t.loginWhyHabits),
                       ],
                     ),
                   ],
@@ -348,13 +349,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 }
 
 // ── Role toggle ────────────────────────────────────────────────────────────────
-class _RoleToggle extends StatelessWidget {
+class _RoleToggle extends ConsumerWidget {
   final _Role selected;
   final ValueChanged<_Role> onChanged;
   const _RoleToggle({required this.selected, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -426,7 +427,7 @@ class _RoleToggle extends StatelessWidget {
 }
 
 // ── Text field ─────────────────────────────────────────────────────────────────
-class _LoginInput extends StatelessWidget {
+class _LoginInput extends ConsumerWidget {
   final TextEditingController controller;
   final String label;
   final IconData icon;
@@ -448,7 +449,7 @@ class _LoginInput extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
@@ -488,13 +489,13 @@ class _LoginInput extends StatelessWidget {
 }
 
 // ── Why join item ──────────────────────────────────────────────────────────────
-class _WhyItem extends StatelessWidget {
+class _WhyItem extends ConsumerWidget {
   final IconData icon;
   final String label;
   const _WhyItem({required this.icon, required this.label});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
         Container(

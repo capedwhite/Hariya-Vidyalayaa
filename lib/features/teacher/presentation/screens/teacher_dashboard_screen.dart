@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../features/auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
@@ -53,7 +53,7 @@ class TeacherDashboardScreen extends ConsumerWidget {
 
 // ── Main body ─────────────────────────────────────────────────────────────────
 
-class _DashboardBody extends StatelessWidget {
+class _DashboardBody extends ConsumerWidget {
   final String name;
   final String className;
   final TeacherDashboardData? data;
@@ -69,7 +69,7 @@ class _DashboardBody extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return SafeArea(
       bottom: false,
       child: CustomScrollView(
@@ -135,6 +135,7 @@ class _TeacherHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 56, 20, 24),
       child: Row(
@@ -144,7 +145,7 @@ class _TeacherHeader extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  S.teacherWelcome,
+                  t.teacherWelcome,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -258,6 +259,7 @@ class _ClassCodeCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final codeAsync = ref.watch(teacherClassCodeProvider);
     final classCode = codeAsync.valueOrNull ?? '—';
     final isLoading = codeAsync.isLoading;
@@ -278,8 +280,8 @@ class _ClassCodeCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            S.teacherClassCode,
+          Text(
+            t.teacherClassCode,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -333,14 +335,14 @@ class _ClassCodeCard extends ConsumerWidget {
   }
 }
 
-class _CodeBtn extends StatelessWidget {
+class _CodeBtn extends ConsumerWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   const _CodeBtn({required this.icon, required this.label, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -371,13 +373,14 @@ class _CodeBtn extends StatelessWidget {
 
 // ── Stats Grid ────────────────────────────────────────────────────────────────
 
-class _StatsGrid extends StatelessWidget {
+class _StatsGrid extends ConsumerWidget {
   final TeacherDashboardData? data;
   final bool isLoading;
   const _StatsGrid({required this.data, required this.isLoading});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final pct = data == null
         ? '—'
         : '${(data!.participationRate * 100).round()}%';
@@ -401,21 +404,21 @@ class _StatsGrid extends StatelessWidget {
       children: [
         _StatCard(
           icon: Icons.people_rounded,
-          label: S.teacherStudents,
+          label: t.teacherStudents,
           value: isLoading ? '—' : '${data?.totalStudents ?? 0}',
           sub: 'in your class',
           color: AppTheme.infoBlue,
         ),
         _StatCard(
           icon: Icons.check_circle_rounded,
-          label: S.teacherParticipation,
+          label: t.teacherParticipation,
           value: isLoading ? '—' : pct,
           sub: isLoading ? '' : checkedIn,
           color: AppTheme.primary,
         ),
         _StatCard(
           icon: Icons.eco_rounded,
-          label: S.teacherCo2Saved,
+          label: t.teacherCo2Saved,
           value: isLoading ? '—' : co2Week,
           sub: 'this week',
           color: AppTheme.emerald,
@@ -432,7 +435,7 @@ class _StatsGrid extends StatelessWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
+class _StatCard extends ConsumerWidget {
   final IconData icon;
   final String label;
   final String value;
@@ -447,7 +450,7 @@ class _StatCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -508,13 +511,14 @@ class _StatCard extends StatelessWidget {
 
 // ── Participation Card ─────────────────────────────────────────────────────────
 
-class _ParticipationCard extends StatelessWidget {
+class _ParticipationCard extends ConsumerWidget {
   final TeacherDashboardData? data;
   final bool isLoading;
   const _ParticipationCard({required this.data, required this.isLoading});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final checked = data?.checkedInToday ?? 0;
     final total   = data?.totalStudents  ?? 0;
     final rate    = data?.participationRate ?? 0.0;
@@ -539,8 +543,8 @@ class _ParticipationCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
-                S.teacherParticipation,
+              Text(
+                t.teacherParticipation,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -585,12 +589,12 @@ class _ParticipationCard extends StatelessWidget {
 
 // ── Not Checked In Card ────────────────────────────────────────────────────────
 
-class _NotCheckedInCard extends StatelessWidget {
+class _NotCheckedInCard extends ConsumerWidget {
   final List<Map<String, dynamic>> students;
   const _NotCheckedInCard({required this.students});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // Show at most 5; add a "+N more" label if there are more
     final shown = students.take(5).toList();
     final extra = students.length - shown.length;
@@ -683,7 +687,7 @@ class _NotCheckedInCard extends StatelessWidget {
 
 // ── Top Students Card ─────────────────────────────────────────────────────────
 
-class _TopStudentsCard extends StatelessWidget {
+class _TopStudentsCard extends ConsumerWidget {
   final List<Map<String, dynamic>> students;
   final List<Map<String, dynamic>> allStudents;
   final bool isLoading;
@@ -839,7 +843,8 @@ class _TopStudentsCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -859,9 +864,9 @@ class _TopStudentsCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  S.teacherTopStudents,
+                  t.teacherTopStudents,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,

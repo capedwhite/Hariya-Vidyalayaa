@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 
-class ClimateIdentityScreen extends StatelessWidget {
+class ClimateIdentityScreen extends ConsumerWidget {
   const ClimateIdentityScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Scaffold(
       backgroundColor: const Color(0xFFF4FBF8),
       body: SafeArea(
@@ -20,7 +22,7 @@ class ClimateIdentityScreen extends StatelessWidget {
             children: [
               const SizedBox(height: 40),
               Text(
-                S.climateIdentityTitle,
+                t.climateIdentityTitle,
                 style: Theme.of(context).textTheme.headlineMedium!.copyWith(
                       color: AppTheme.darkTeal,
                       fontWeight: FontWeight.w800,
@@ -29,7 +31,7 @@ class ClimateIdentityScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                S.climateIdentitySubtitle,
+                t.climateIdentitySubtitle,
                 style: Theme.of(context)
                     .textTheme
                     .bodyMedium!
@@ -77,8 +79,8 @@ class ClimateIdentityScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const Text(
-                      S.climateIdentityBadge,
+                    Text(
+                      t.climateIdentityBadge,
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w800,
@@ -88,7 +90,7 @@ class ClimateIdentityScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      S.climateIdentityDesc,
+                      t.climateIdentityDesc,
                       style: const TextStyle(
                         fontSize: 14,
                         color: Colors.white70,
@@ -108,8 +110,8 @@ class ClimateIdentityScreen extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.25),
                         ),
                       ),
-                      child: const Text(
-                        S.climateIdentityXp,
+                      child: Text(
+                        t.climateIdentityXp,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -168,8 +170,8 @@ class ClimateIdentityScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  child: const Text(
-                    S.climateIdentityButton,
+                  child: Text(
+                    t.climateIdentityButton,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -186,7 +188,7 @@ class ClimateIdentityScreen extends StatelessWidget {
   }
 }
 
-class _LevelRow extends StatelessWidget {
+class _LevelRow extends ConsumerWidget {
   final int xp;
   final String level;
   final bool active;
@@ -194,7 +196,7 @@ class _LevelRow extends StatelessWidget {
   const _LevelRow({required this.xp, required this.level, this.active = false});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(

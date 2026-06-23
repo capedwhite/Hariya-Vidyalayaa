@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../providers/check_in_provider.dart';
@@ -65,12 +65,6 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
     context.go(AppRoutes.studentResult);
   }
 
-  static const _categories = [
-    S.checkInTravel,
-    S.checkInFood,
-    S.checkInWaste,
-    S.checkInEnergy,
-  ];
   static const _catKeys = ['travel', 'food', 'waste', 'energy'];
   static const _totals  = [2, 3, 2, 4];
   static const _colors  = [_kGreen, _kOrange, _kBlue, _kAmber];
@@ -83,6 +77,8 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
 
   @override
   Widget build(BuildContext context) {
+    final t = ref.watch(appTranslationsProvider);
+    final categories = [t.checkInTravel, t.checkInFood, t.checkInWaste, t.checkInEnergy];
     final alreadyDoneAsync = ref.watch(hasCheckedInTodayProvider);
 
     // Loading — wait before showing the form to avoid a flash of the form
@@ -120,13 +116,13 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
                   Expanded(
                     child: Column(
                       children: [
-                        Text(S.checkInTitle,
+                        Text(t.checkInTitle,
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
                               color: AppTheme.darkSlate,
                             )),
-                        const Text(S.checkInSubtitle,
+                        Text(t.checkInSubtitle,
                             style: TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w700,
@@ -162,16 +158,16 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(S.checkInHero,
-                              style: TextStyle(
+                        children: [
+                          Text(t.checkInHero,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                               )),
-                          SizedBox(height: 4),
-                          Text(S.checkInHeroSub,
-                              style: TextStyle(fontSize: 12, color: Colors.white70)),
+                          const SizedBox(height: 4),
+                          Text(t.checkInHeroSub,
+                              style: const TextStyle(fontSize: 12, color: Colors.white70)),
                         ],
                       ),
                     ),
@@ -182,17 +178,17 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
-                        children: const [
-                          Icon(Icons.emoji_events_rounded, color: Colors.white, size: 28),
-                          SizedBox(height: 4),
-                          Text(S.checkInEarnXp,
-                              style: TextStyle(
+                        children: [
+                          const Icon(Icons.emoji_events_rounded, color: Colors.white, size: 28),
+                          const SizedBox(height: 4),
+                          Text(t.checkInEarnXp,
+                              style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                               )),
-                          Text(S.checkInEarnXpSub,
-                              style: TextStyle(fontSize: 9, color: Colors.white70),
+                          Text(t.checkInEarnXpSub,
+                              style: const TextStyle(fontSize: 9, color: Colors.white70),
                               textAlign: TextAlign.center),
                         ],
                       ),
@@ -211,7 +207,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
                   final active = _tabCtrl.index == i;
                   final done   = state.completedCount(_catKeys[i]);
                   return _CategoryTab(
-                    label:     _categories[i],
+                    label:     categories[i],
                     icon:      _icons[i],
                     completed: done,
                     total:     _totals[i],
@@ -273,7 +269,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          _tabCtrl.index < 3 ? S.checkInNext : S.checkInSubmit,
+                          _tabCtrl.index < 3 ? t.checkInNext : t.checkInSubmit,
                           style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w700),
                         ),
@@ -294,7 +290,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
 }
 
 // ── Category tab indicator ────────────────────────────────────────────────────
-class _CategoryTab extends StatelessWidget {
+class _CategoryTab extends ConsumerWidget {
   final String label;
   final IconData icon;
   final int completed;
@@ -314,7 +310,7 @@ class _CategoryTab extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final done = completed >= total;
     return GestureDetector(
       onTap: onTap,
@@ -379,7 +375,7 @@ class _CategoryTab extends StatelessWidget {
 }
 
 // ── Section card ──────────────────────────────────────────────────────────────
-class _SectionCard extends StatelessWidget {
+class _SectionCard extends ConsumerWidget {
   final String number;
   final String title;
   final String subtitle;
@@ -401,7 +397,7 @@ class _SectionCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Container(
@@ -522,7 +518,7 @@ class _Q extends StatelessWidget {
 }
 
 // ── 2×2 icon grid (single-select) ────────────────────────────────────────────
-class _IconGrid extends StatelessWidget {
+class _IconGrid extends ConsumerWidget {
   final List<(String, IconData, String)> options;
   final String? selected;
   final Color accentColor;
@@ -538,7 +534,7 @@ class _IconGrid extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GridView.count(
       crossAxisCount: columns,
       shrinkWrap: true,
@@ -561,7 +557,7 @@ class _IconGrid extends StatelessWidget {
 }
 
 // ── Icon grid multi-select ────────────────────────────────────────────────────
-class _MultiIconGrid extends StatelessWidget {
+class _MultiIconGrid extends ConsumerWidget {
   final List<(String, IconData, String)> options;
   final Set<String> selected;
   final Color accentColor;
@@ -577,7 +573,7 @@ class _MultiIconGrid extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GridView.count(
       crossAxisCount: columns,
       shrinkWrap: true,
@@ -600,7 +596,7 @@ class _MultiIconGrid extends StatelessWidget {
   }
 }
 
-class _GridCell extends StatelessWidget {
+class _GridCell extends ConsumerWidget {
   final String label;
   final IconData icon;
   final bool active;
@@ -618,7 +614,7 @@ class _GridCell extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -652,7 +648,7 @@ class _GridCell extends StatelessWidget {
 }
 
 // ── Yes/No row ────────────────────────────────────────────────────────────────
-class _YesNo extends StatelessWidget {
+class _YesNo extends ConsumerWidget {
   final bool? value;
   final Color accentColor;
   final ValueChanged<bool> onChanged;
@@ -660,11 +656,12 @@ class _YesNo extends StatelessWidget {
   const _YesNo({required this.value, required this.accentColor, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Row(
       children: [
         _YesNoBtn(
-          label: S.checkInYes,
+          label: t.checkInYes,
           icon: Icons.check_circle_rounded,
           selected: value == true,
           color: accentColor,
@@ -672,7 +669,7 @@ class _YesNo extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         _YesNoBtn(
-          label: S.checkInNo,
+          label: t.checkInNo,
           icon: Icons.cancel_rounded,
           selected: value == false,
           color: AppTheme.gray400,
@@ -683,7 +680,7 @@ class _YesNo extends StatelessWidget {
   }
 }
 
-class _YesNoBtn extends StatelessWidget {
+class _YesNoBtn extends ConsumerWidget {
   final String label;
   final IconData icon;
   final bool selected;
@@ -699,7 +696,7 @@ class _YesNoBtn extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
@@ -733,23 +730,23 @@ class _YesNoBtn extends StatelessWidget {
 }
 
 // ── Travel transport grid ─────────────────────────────────────────────────────
-class _TransportGrid extends StatelessWidget {
+class _TransportGrid extends ConsumerWidget {
   final String? selected;
   final ValueChanged<String> onSelect;
 
   const _TransportGrid({required this.selected, required this.onSelect});
 
-  static const _options = [
-    (S.checkInWalk,      Icons.directions_walk_rounded,     'walking'),
-    (S.checkInBicycle,   Icons.directions_bike_rounded,     'cycling'),
-    (S.checkInTempo,     Icons.electric_rickshaw_rounded,   'microbus'),
-    (S.checkInBus,       Icons.directions_bus_rounded,      'bus'),
-    (S.checkInMotorbike, Icons.two_wheeler_rounded,         'motorbike'),
-    (S.checkInCar,       Icons.directions_car_rounded,      'private_vehicle'),
-  ];
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
+    final options = [
+      (t.checkInWalk,      Icons.directions_walk_rounded,     'walking'),
+      (t.checkInBicycle,   Icons.directions_bike_rounded,     'cycling'),
+      (t.checkInTempo,     Icons.electric_rickshaw_rounded,   'microbus'),
+      (t.checkInBus,       Icons.directions_bus_rounded,      'bus'),
+      (t.checkInMotorbike, Icons.two_wheeler_rounded,         'motorbike'),
+      (t.checkInCar,       Icons.directions_car_rounded,      'private_vehicle'),
+    ];
     return GridView.count(
       crossAxisCount: 3,
       shrinkWrap: true,
@@ -757,7 +754,7 @@ class _TransportGrid extends StatelessWidget {
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
       childAspectRatio: 1.1,
-      children: _options.map((opt) {
+      children: options.map((opt) {
         final active = selected == opt.$3;
         return _GridCell(
           label: opt.$1,
@@ -782,6 +779,7 @@ class _TravelPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final n = ref.read(checkInProvider.notifier);
     final done = state.completedCount('travel');
     return _SectionCard(
@@ -793,10 +791,10 @@ class _TravelPage extends ConsumerWidget {
       headerBg: AppTheme.bgMint,
       icon: Icons.directions_walk_rounded,
       children: [
-        _Q(number: 1, text: S.checkInQ1Travel, color: _kGreen),
+        _Q(number: 1, text: t.checkInQ1Travel, color: _kGreen),
         _TransportGrid(selected: state.transportTo, onSelect: n.selectTransportTo),
         const SizedBox(height: 20),
-        _Q(number: 2, text: S.checkInQ2Travel, color: _kGreen),
+        _Q(number: 2, text: t.checkInQ2Travel, color: _kGreen),
         _TransportGrid(selected: state.transportHome, onSelect: n.selectTransportHome),
       ],
     );
@@ -810,28 +808,29 @@ class _FoodPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final n = ref.read(checkInProvider.notifier);
     final done = state.completedCount('food');
 
-    const lunchOpts = [
-      (S.checkInFoodHomeCook, Icons.soup_kitchen_rounded,     'home_cooked'),
-      (S.checkInFoodCanteen,  Icons.restaurant_menu_rounded,  'canteen'),
-      (S.checkInFoodPackaged, Icons.fastfood_rounded,         'packaged'),
-      (S.checkInFoodSkipped,  Icons.remove_circle_outline_rounded, 'skipped'),
+    final lunchOpts = [
+      (t.checkInFoodHomeCook, Icons.soup_kitchen_rounded,     'home_cooked'),
+      (t.checkInFoodCanteen,  Icons.restaurant_menu_rounded,  'canteen'),
+      (t.checkInFoodPackaged, Icons.fastfood_rounded,         'packaged'),
+      (t.checkInFoodSkipped,  Icons.remove_circle_outline_rounded, 'skipped'),
     ];
 
-    const includesOpts = [
-      (S.checkInFoodChicken, Icons.set_meal_rounded,    'chicken_meat'),
-      (S.checkInFoodEgg,     Icons.egg_alt_rounded,     'egg'),
-      (S.checkInFoodDairy,   Icons.local_drink_rounded, 'dairy'),
-      (S.checkInFoodVeg,     Icons.grass_rounded,       'just_veg'),
+    final includesOpts = [
+      (t.checkInFoodChicken, Icons.set_meal_rounded,    'chicken_meat'),
+      (t.checkInFoodEgg,     Icons.egg_alt_rounded,     'egg'),
+      (t.checkInFoodDairy,   Icons.local_drink_rounded, 'dairy'),
+      (t.checkInFoodVeg,     Icons.grass_rounded,       'just_veg'),
     ];
 
-    const wasteOpts = [
-      (S.checkInFoodFinished, Icons.done_all_rounded,        'finished_all'),
-      (S.checkInFoodSmallBit, Icons.pie_chart_rounded,       'small_bit'),
-      (S.checkInFoodQuiteBit, Icons.pie_chart_outline_rounded,'quite_a_bit'),
-      (S.checkInFoodALot,     Icons.no_food_rounded,         'a_lot'),
+    final wasteOpts = [
+      (t.checkInFoodFinished, Icons.done_all_rounded,        'finished_all'),
+      (t.checkInFoodSmallBit, Icons.pie_chart_rounded,       'small_bit'),
+      (t.checkInFoodQuiteBit, Icons.pie_chart_outline_rounded,'quite_a_bit'),
+      (t.checkInFoodALot,     Icons.no_food_rounded,         'a_lot'),
     ];
 
     return _SectionCard(
@@ -844,7 +843,7 @@ class _FoodPage extends ConsumerWidget {
       icon: Icons.restaurant_rounded,
       children: [
         // Q3 — lunch type
-        _Q(number: 3, text: S.checkInQ1Food, color: _kOrange),
+        _Q(number: 3, text: t.checkInQ1Food, color: _kOrange),
         _IconGrid(
           options: lunchOpts,
           selected: state.lunchType,
@@ -854,7 +853,7 @@ class _FoodPage extends ConsumerWidget {
         const SizedBox(height: 18),
 
         // Q5 — meal includes (multi-select)
-        _Q(number: 5, text: S.checkInQ2Food, color: _kOrange),
+        _Q(number: 5, text: t.checkInQ2Food, color: _kOrange),
         _MultiIconGrid(
           options: includesOpts,
           selected: state.mealIncludes,
@@ -864,7 +863,7 @@ class _FoodPage extends ConsumerWidget {
         const SizedBox(height: 18),
 
         // Q6 — food waste
-        _Q(number: 6, text: S.checkInQ3Food, color: _kOrange),
+        _Q(number: 6, text: t.checkInQ3Food, color: _kOrange),
         _IconGrid(
           options: wasteOpts,
           selected: state.foodWaste,
@@ -874,7 +873,7 @@ class _FoodPage extends ConsumerWidget {
         const SizedBox(height: 18),
 
         // Q7 — reusable bottle
-        _Q(number: 7, text: S.checkInQ4Food, color: _kOrange),
+        _Q(number: 7, text: t.checkInQ4Food, color: _kOrange),
         _YesNo(
           value: state.usedReusableBottle,
           accentColor: _kOrange,
@@ -892,31 +891,32 @@ class _WastePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final n = ref.read(checkInProvider.notifier);
     final done = state.completedCount('waste');
 
-    const plasticOpts = [
-      (S.checkInWasteSnackPkt,      Icons.fastfood_rounded,          'snack_packet'),
-      (S.checkInWastePlasticBottle, Icons.water_drop_rounded,        'plastic_bottle'),
-      (S.checkInWasteCutlery,       Icons.restaurant_rounded,        'cutlery'),
+    final plasticOpts = [
+      (t.checkInWasteSnackPkt,      Icons.fastfood_rounded,          'snack_packet'),
+      (t.checkInWastePlasticBottle, Icons.water_drop_rounded,        'plastic_bottle'),
+      (t.checkInWasteCutlery,       Icons.restaurant_rounded,        'cutlery'),
     ];
 
-    const paperOpts = [
-      (S.checkInWasteTissues,  Icons.receipt_long_rounded, 'tissues'),
-      (S.checkInWasteSheets,   Icons.description_rounded,  'sheets'),
-      (S.checkInWastePaperCup, Icons.coffee_rounded,       'paper_cup'),
+    final paperOpts = [
+      (t.checkInWasteTissues,  Icons.receipt_long_rounded, 'tissues'),
+      (t.checkInWasteSheets,   Icons.description_rounded,  'sheets'),
+      (t.checkInWastePaperCup, Icons.coffee_rounded,       'paper_cup'),
     ];
 
-    const plasticLevelOpts = [
-      (S.checkInWasteNone,   Icons.block_rounded,         'none'),
-      (S.checkInWasteLittle, Icons.compress_rounded,      'a_little'),
-      (S.checkInWasteLot,    Icons.density_large_rounded, 'a_lot'),
+    final plasticLevelOpts = [
+      (t.checkInWasteNone,   Icons.block_rounded,         'none'),
+      (t.checkInWasteLittle, Icons.compress_rounded,      'a_little'),
+      (t.checkInWasteLot,    Icons.density_large_rounded, 'a_lot'),
     ];
 
-    const disposalOpts = [
-      (S.checkInWasteSortedBin,  Icons.delete_rounded,    'sorted_bin'),
-      (S.checkInWasteMixedBin,   Icons.recycling_rounded, 'mixed_bin'),
-      (S.checkInWasteLeftAround, Icons.warning_rounded,   'left_around'),
+    final disposalOpts = [
+      (t.checkInWasteSortedBin,  Icons.delete_rounded,    'sorted_bin'),
+      (t.checkInWasteMixedBin,   Icons.recycling_rounded, 'mixed_bin'),
+      (t.checkInWasteLeftAround, Icons.warning_rounded,   'left_around'),
     ];
 
     return _SectionCard(
@@ -929,7 +929,7 @@ class _WastePage extends ConsumerWidget {
       icon: Icons.delete_sweep_rounded,
       children: [
         // Q8 — plastic items (multi-select)
-        _Q(number: 8, text: S.checkInQ1Waste, color: _kBlue),
+        _Q(number: 8, text: t.checkInQ1Waste, color: _kBlue),
         _MultiIconGrid(
           options: plasticOpts,
           selected: state.plasticItems,
@@ -940,7 +940,7 @@ class _WastePage extends ConsumerWidget {
         const SizedBox(height: 18),
 
         // Q9 — paper items (multi-select)
-        _Q(number: 9, text: S.checkInQ2Waste, color: _kBlue),
+        _Q(number: 9, text: t.checkInQ2Waste, color: _kBlue),
         _MultiIconGrid(
           options: paperOpts,
           selected: state.paperItems,
@@ -951,7 +951,7 @@ class _WastePage extends ConsumerWidget {
         const SizedBox(height: 18),
 
         // Q10 — refilled bottle
-        _Q(number: 10, text: S.checkInQ3Waste, color: _kBlue),
+        _Q(number: 10, text: t.checkInQ3Waste, color: _kBlue),
         _YesNo(
           value: state.refilledBottle,
           accentColor: _kBlue,
@@ -960,7 +960,7 @@ class _WastePage extends ConsumerWidget {
         const SizedBox(height: 18),
 
         // Q11 — how much thrown away
-        _Q(number: 11, text: S.checkInQ4Waste, color: _kBlue),
+        _Q(number: 11, text: t.checkInQ4Waste, color: _kBlue),
         _IconGrid(
           options: plasticLevelOpts,
           selected: state.plasticWasteLevel,
@@ -971,7 +971,7 @@ class _WastePage extends ConsumerWidget {
         const SizedBox(height: 18),
 
         // Q12 — disposal method
-        _Q(number: 12, text: S.checkInQ5Waste, color: _kBlue),
+        _Q(number: 12, text: t.checkInQ5Waste, color: _kBlue),
         _IconGrid(
           options: disposalOpts,
           selected: state.wasteDisposal,
@@ -991,6 +991,7 @@ class _EnergyPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final n    = ref.read(checkInProvider.notifier);
     final done = state.completedCount('energy');
 
@@ -1005,8 +1006,8 @@ class _EnergyPage extends ConsumerWidget {
       children: [
         _EnergyQuestion(
           number: 13,
-          question: S.checkInQ13Energy,
-          followUpLabel: S.checkInEnergyFollowUpPlural,
+          question: t.checkInQ13Energy,
+          followUpLabel: t.checkInEnergyFollowUpPlural,
           mainAnswer: state.lightsLeft,
           followUpAnswer: state.lightsTurnedOff,
           onMain: n.setLightsLeft,
@@ -1015,8 +1016,8 @@ class _EnergyPage extends ConsumerWidget {
         const SizedBox(height: 20),
         _EnergyQuestion(
           number: 14,
-          question: S.checkInQ14Energy,
-          followUpLabel: S.checkInEnergyFollowUpPlural,
+          question: t.checkInQ14Energy,
+          followUpLabel: t.checkInEnergyFollowUpPlural,
           mainAnswer: state.fansLeft,
           followUpAnswer: state.fansTurnedOff,
           onMain: n.setFansLeft,
@@ -1025,8 +1026,8 @@ class _EnergyPage extends ConsumerWidget {
         const SizedBox(height: 20),
         _EnergyQuestion(
           number: 15,
-          question: S.checkInQ15Energy,
-          followUpLabel: S.checkInEnergyFollowUpSingular,
+          question: t.checkInQ15Energy,
+          followUpLabel: t.checkInEnergyFollowUpSingular,
           mainAnswer: state.projectorLeft,
           followUpAnswer: state.projectorTurnedOff,
           onMain: n.setProjectorLeft,
@@ -1035,8 +1036,8 @@ class _EnergyPage extends ConsumerWidget {
         const SizedBox(height: 20),
         _EnergyQuestion(
           number: 16,
-          question: S.checkInQ16Energy,
-          followUpLabel: S.checkInEnergyFollowUpSingular,
+          question: t.checkInQ16Energy,
+          followUpLabel: t.checkInEnergyFollowUpSingular,
           mainAnswer: state.tapLeft,
           followUpAnswer: state.tapTurnedOff,
           onMain: n.setTapLeft,
@@ -1048,7 +1049,7 @@ class _EnergyPage extends ConsumerWidget {
 }
 
 // ── Energy question: 3-option picker + conditional follow-up ──────────────────
-class _EnergyQuestion extends StatelessWidget {
+class _EnergyQuestion extends ConsumerWidget {
   final int number;
   final String question;
   final String followUpLabel;
@@ -1068,7 +1069,8 @@ class _EnergyQuestion extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1076,7 +1078,7 @@ class _EnergyQuestion extends StatelessWidget {
         Row(
           children: [
             _TripleOptionCard(
-              label: S.checkInYes,
+              label: t.checkInYes,
               icon: Icons.check_rounded,
               value: 'yes',
               selectedValue: mainAnswer,
@@ -1085,7 +1087,7 @@ class _EnergyQuestion extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             _TripleOptionCard(
-              label: S.checkInNo,
+              label: t.checkInNo,
               icon: Icons.close_rounded,
               value: 'no',
               selectedValue: mainAnswer,
@@ -1094,7 +1096,7 @@ class _EnergyQuestion extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             _TripleOptionCard(
-              label: S.checkInEnergyDidntNotice,
+              label: t.checkInEnergyDidntNotice,
               icon: Icons.visibility_off_outlined,
               value: 'didnt_notice',
               selectedValue: mainAnswer,
@@ -1116,11 +1118,11 @@ class _EnergyQuestion extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              _FollowUpChip(label: S.checkInEnergyYesDid,     value: 'yes_i_did',    selected: followUpAnswer, onTap: onFollowUp),
+              _FollowUpChip(label: t.checkInEnergyYesDid,     value: 'yes_i_did',    selected: followUpAnswer, onTap: onFollowUp),
               const SizedBox(width: 6),
-              _FollowUpChip(label: S.checkInEnergyStayedOn,   value: 'stayed_on',    selected: followUpAnswer, onTap: onFollowUp),
+              _FollowUpChip(label: t.checkInEnergyStayedOn,   value: 'stayed_on',    selected: followUpAnswer, onTap: onFollowUp),
               const SizedBox(width: 6),
-              _FollowUpChip(label: S.checkInEnergySomeoneDid, value: 'someone_else', selected: followUpAnswer, onTap: onFollowUp),
+              _FollowUpChip(label: t.checkInEnergySomeoneDid, value: 'someone_else', selected: followUpAnswer, onTap: onFollowUp),
             ],
           ),
         ],
@@ -1130,7 +1132,7 @@ class _EnergyQuestion extends StatelessWidget {
 }
 
 // ── Three-way option card (Yes / No / Didn't Notice) ─────────────────────────
-class _TripleOptionCard extends StatelessWidget {
+class _TripleOptionCard extends ConsumerWidget {
   final String label;
   final IconData icon;
   final String value;
@@ -1148,7 +1150,7 @@ class _TripleOptionCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final active = selectedValue == value;
     return Expanded(
       child: GestureDetector(
@@ -1187,7 +1189,7 @@ class _TripleOptionCard extends StatelessWidget {
 }
 
 // ── Follow-up chip ────────────────────────────────────────────────────────────
-class _FollowUpChip extends StatelessWidget {
+class _FollowUpChip extends ConsumerWidget {
   final String label;
   final String value;
   final String? selected;
@@ -1201,7 +1203,7 @@ class _FollowUpChip extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final active = selected == value;
     return Expanded(
       child: GestureDetector(
@@ -1233,13 +1235,13 @@ class _FollowUpChip extends StatelessWidget {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-class _CircleBtn extends StatelessWidget {
+class _CircleBtn extends ConsumerWidget {
   final IconData icon;
   final VoidCallback onTap;
   const _CircleBtn({required this.icon, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1262,12 +1264,12 @@ class _CircleBtn extends StatelessWidget {
   }
 }
 
-class _StreakBadge extends StatelessWidget {
+class _StreakBadge extends ConsumerWidget {
   final int streak;
   const _StreakBadge({required this.streak});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -1301,12 +1303,12 @@ class _StreakBadge extends StatelessWidget {
 
 // ── Already-done-today screen ─────────────────────────────────────────────────
 
-class _DoneForTodayScreen extends StatelessWidget {
+class _DoneForTodayScreen extends ConsumerWidget {
   final VoidCallback onGoToDashboard;
   const _DoneForTodayScreen({required this.onGoToDashboard});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: const Color(0xFFF4FBF8),
       body: SafeArea(

@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/app_translations.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../features/carbon_engine/carbon_calculator.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
@@ -85,13 +86,14 @@ class StudentAnalysisScreen extends ConsumerWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // Header: back button | title + subtitle | streak chip
 // ─────────────────────────────────────────────────────────────────────────────
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   final int streak;
   final VoidCallback onBack;
   const _Header({required this.streak, required this.onBack});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
@@ -117,12 +119,12 @@ class _Header extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                const Text(
-                  S.aiAnalysisTitle,
+                Text(
+                  t.aiAnalysisTitle,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.darkSlate),
                 ),
-                const Text(
-                  S.aiAnalysisSubtitle,
+                Text(
+                  t.aiAnalysisSubtitle,
                   style: TextStyle(fontSize: 11, color: AppTheme.gray400),
                 ),
               ],
@@ -159,13 +161,14 @@ class _Header extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // Greeting banner (green gradient card)
 // ─────────────────────────────────────────────────────────────────────────────
-class _GreetingBanner extends StatelessWidget {
+class _GreetingBanner extends ConsumerWidget {
   final String name;
   final int weekXp;
   const _GreetingBanner({required this.name, required this.weekXp});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -194,8 +197,8 @@ class _GreetingBanner extends StatelessWidget {
                 RichText(
                   text: TextSpan(
                     children: [
-                      const TextSpan(
-                        text: S.aiGreetingPrefix,
+                      TextSpan(
+                        text: t.aiGreetingPrefix,
                         style: TextStyle(
                             fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
                       ),
@@ -208,8 +211,8 @@ class _GreetingBanner extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  S.aiGreetingSubtext,
+                Text(
+                  t.aiGreetingSubtext,
                   style: TextStyle(fontSize: 12, color: Colors.white70, height: 1.4),
                 ),
               ],
@@ -226,8 +229,8 @@ class _GreetingBanner extends StatelessWidget {
             ),
             child: Column(
               children: [
-                const Text(
-                  S.aiGreetingXpLabel,
+                Text(
+                  t.aiGreetingXpLabel,
                   style: TextStyle(
                       fontSize: 8, fontWeight: FontWeight.w700,
                       color: Colors.white70, letterSpacing: 0.6),
@@ -248,8 +251,8 @@ class _GreetingBanner extends StatelessWidget {
                 const SizedBox(height: 6),
                 SizedBox(
                   width: 108,
-                  child: const Text(
-                    S.aiGreetingXpCaption,
+                  child: Text(
+                    t.aiGreetingXpCaption,
                     style: TextStyle(fontSize: 9, color: Colors.white70, height: 1.3),
                     textAlign: TextAlign.center,
                   ),
@@ -266,16 +269,16 @@ class _GreetingBanner extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // Weekly Impact Overview (white card, 4 stats + data-banner)
 // ─────────────────────────────────────────────────────────────────────────────
-class _WeeklyImpactCard extends StatelessWidget {
+class _WeeklyImpactCard extends ConsumerWidget {
   final WeeklyAnalysisData? analysis;
   const _WeeklyImpactCard({required this.analysis});
 
-  String _changeCaption() {
+  String _changeCaption(AppTranslations t) {
     final pct = analysis?.co2ChangePercent ?? 0;
-    if (pct == 0) return S.aiChangeNone;
+    if (pct == 0) return t.aiChangeNone;
     return pct > 0
-        ? '+${pct.abs().toStringAsFixed(0)}% ${S.aiChangeUp}'
-        : '-${pct.abs().toStringAsFixed(0)}% ${S.aiChangeDown}';
+        ? '+${pct.abs().toStringAsFixed(0)}% ${t.aiChangeUp}'
+        : '-${pct.abs().toStringAsFixed(0)}% ${t.aiChangeDown}';
   }
 
   Color _changeColor() {
@@ -285,7 +288,8 @@ class _WeeklyImpactCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final a          = analysis;
     final daysLeft   = (7 - (a?.daysCheckedIn ?? 0)).clamp(0, 7);
 
@@ -296,9 +300,9 @@ class _WeeklyImpactCard extends StatelessWidget {
           // Title row
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  S.aiWeeklyTitle,
+                  t.aiWeeklyTitle,
                   style: TextStyle(
                       fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.darkSlate),
                 ),
@@ -315,40 +319,40 @@ class _WeeklyImpactCard extends StatelessWidget {
                 icon: Icons.eco_rounded,
                 iconColor: AppTheme.emerald,
                 iconBg: AppTheme.bgMint,
-                label: S.aiStatCarbonLabel,
+                label: t.aiStatCarbonLabel,
                 value: a != null ? a.co2SavedKg.toStringAsFixed(1) : '--',
-                unit: S.aiStatCarbonUnit,
-                caption: _changeCaption(),
+                unit: t.aiStatCarbonUnit,
+                caption: _changeCaption(t),
                 captionColor: _changeColor(),
               ),
               _StatItem(
                 icon: Icons.bolt_rounded,
                 iconColor: const Color(0xFFD97706),
                 iconBg: const Color(0xFFFFFBEB),
-                label: S.aiStatEnergyLabel,
+                label: t.aiStatEnergyLabel,
                 value: a != null ? a.energySavedKwh.toStringAsFixed(1) : '--',
-                unit: S.aiStatEnergyUnit,
-                caption: S.aiStatEnergyCap,
+                unit: t.aiStatEnergyUnit,
+                caption: t.aiStatEnergyCap,
                 captionColor: const Color(0xFFD97706),
               ),
               _StatItem(
                 icon: Icons.water_drop_rounded,
                 iconColor: AppTheme.infoBlue,
                 iconBg: AppTheme.bgBlue,
-                label: S.aiStatWaterLabel,
+                label: t.aiStatWaterLabel,
                 value: '--',
-                unit: S.aiStatWaterUnit,
-                caption: S.aiStatWaterCap,
+                unit: t.aiStatWaterUnit,
+                caption: t.aiStatWaterCap,
                 captionColor: AppTheme.gray400,
               ),
               _StatItem(
                 icon: Icons.delete_sweep_rounded,
                 iconColor: AppTheme.gray400,
                 iconBg: const Color(0xFFF3F4F6),
-                label: S.aiStatWasteLabel,
+                label: t.aiStatWasteLabel,
                 value: a != null ? a.wasteAvoidedKgCo2.toStringAsFixed(1) : '--',
-                unit: S.aiStatWasteUnit,
-                caption: S.aiStatWasteCap,
+                unit: t.aiStatWasteUnit,
+                caption: t.aiStatWasteCap,
                 captionColor: AppTheme.gray400,
               ),
             ],
@@ -369,7 +373,7 @@ class _WeeklyImpactCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '${S.aiDataBannerPrefix}$daysLeft${S.aiDataBannerSuffix}',
+                      '${t.aiDataBannerPrefix}$daysLeft${t.aiDataBannerSuffix}',
                       style: const TextStyle(
                           fontSize: 11, color: AppTheme.primary, fontWeight: FontWeight.w500),
                     ),
@@ -384,7 +388,7 @@ class _WeeklyImpactCard extends StatelessWidget {
   }
 }
 
-class _StatItem extends StatelessWidget {
+class _StatItem extends ConsumerWidget {
   final IconData icon;
   final Color iconColor;
   final Color iconBg;
@@ -405,7 +409,7 @@ class _StatItem extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
         Container(
@@ -435,12 +439,13 @@ class _StatItem extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // Real World Impact (white card, 4 equivalent rows)
 // ─────────────────────────────────────────────────────────────────────────────
-class _RealWorldImpactCard extends StatelessWidget {
+class _RealWorldImpactCard extends ConsumerWidget {
   final WeeklyAnalysisData? analysis;
   const _RealWorldImpactCard({required this.analysis});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final co2 = analysis?.co2SavedKg ?? 0.0;
     final kwh = analysis?.energySavedKwh ?? 0.0;
 
@@ -455,43 +460,43 @@ class _RealWorldImpactCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(S.aiRealWorldTitle,
+          Text(t.aiRealWorldTitle,
               style: TextStyle(
                   fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.darkSlate)),
           const SizedBox(height: 4),
-          const Text(S.aiRealWorldSubtitle,
+          Text(t.aiRealWorldSubtitle,
               style: TextStyle(fontSize: 12, color: AppTheme.gray400)),
           const SizedBox(height: 16),
           _ImpactRow(
             emoji: '📱',
             iconBg: AppTheme.bgBlue,
-            prefix: S.aiPhonePrefix,
-            bold: S.aiPhoneBold,
-            suffix: ' ($phoneCharges${S.aiPhoneSuffix})',
+            prefix: t.aiPhonePrefix,
+            bold: t.aiPhoneBold,
+            suffix: ' ($phoneCharges${t.aiPhoneSuffix})',
           ),
           const SizedBox(height: 14),
           _ImpactRow(
             emoji: '💡',
             iconBg: const Color(0xFFFFFBEB),
-            prefix: S.aiLedPrefix,
-            bold: S.aiLedBold,
-            suffix: ' for $ledHours${S.aiLedSuffix}',
+            prefix: t.aiLedPrefix,
+            bold: t.aiLedBold,
+            suffix: ' for $ledHours${t.aiLedSuffix}',
           ),
           const SizedBox(height: 14),
           _ImpactRow(
             emoji: '🌳',
             iconBg: AppTheme.bgMint,
-            prefix: S.aiTreePrefix,
-            bold: S.aiTreeBold,
-            suffix: ' ($treeWeeks wk${S.aiTreeSuffix})',
+            prefix: t.aiTreePrefix,
+            bold: t.aiTreeBold,
+            suffix: ' ($treeWeeks wk${t.aiTreeSuffix})',
           ),
           const SizedBox(height: 14),
           _ImpactRow(
             emoji: '🚗',
             iconBg: const Color(0xFFF3F4F6),
-            prefix: S.aiCarPrefix,
-            bold: '$carKm ${S.aiCarBold}',
-            suffix: S.aiCarSuffix,
+            prefix: t.aiCarPrefix,
+            bold: '$carKm ${t.aiCarBold}',
+            suffix: t.aiCarSuffix,
           ),
         ],
       ),
@@ -499,7 +504,7 @@ class _RealWorldImpactCard extends StatelessWidget {
   }
 }
 
-class _ImpactRow extends StatelessWidget {
+class _ImpactRow extends ConsumerWidget {
   final String emoji;
   final Color iconBg;
   final String prefix;
@@ -514,7 +519,7 @@ class _ImpactRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -548,12 +553,13 @@ class _ImpactRow extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // Rank card (split two-tone)
 // ─────────────────────────────────────────────────────────────────────────────
-class _RankCard extends StatelessWidget {
+class _RankCard extends ConsumerWidget {
   final WeeklyAnalysisData? analysis;
   const _RankCard({required this.analysis});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final a            = analysis;
     final pct          = a?.classPercentileBetter ?? 0;
     final rank         = a?.classRank ?? 1;
@@ -574,8 +580,8 @@ class _RankCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      S.aiRankBetterPrefix,
+                    Text(
+                      t.aiRankBetterPrefix,
                       style: TextStyle(fontSize: 12, color: AppTheme.gray400),
                     ),
                     Text(
@@ -584,8 +590,8 @@ class _RankCard extends StatelessWidget {
                           fontSize: 38, fontWeight: FontWeight.w900,
                           color: Color(0xFFD97706), height: 1.1),
                     ),
-                    const Text(
-                      S.aiRankBetterSuffix,
+                    Text(
+                      t.aiRankBetterSuffix,
                       style: TextStyle(fontSize: 12, color: AppTheme.gray400),
                     ),
                   ],
@@ -601,8 +607,8 @@ class _RankCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      S.aiRankLabel,
+                    Text(
+                      t.aiRankLabel,
                       style: TextStyle(
                           fontSize: 9, fontWeight: FontWeight.w700,
                           color: AppTheme.gray400, letterSpacing: 1),
@@ -621,7 +627,7 @@ class _RankCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(99),
                       ),
                       child: Text(
-                        '${S.aiRankTopPrefix}$topPct${S.aiRankTopSuffix}',
+                        '${t.aiRankTopPrefix}$topPct${t.aiRankTopSuffix}',
                         style: const TextStyle(
                             fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primary),
                       ),
@@ -646,13 +652,14 @@ class _RankCard extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // AI Insights & Suggestions (white card)
 // ─────────────────────────────────────────────────────────────────────────────
-class _AiInsightsCard extends StatelessWidget {
+class _AiInsightsCard extends ConsumerWidget {
   final WeeklyAnalysisData? analysis;
   const _AiInsightsCard({required this.analysis});
 
   @override
-  Widget build(BuildContext context) {
-    final suggestions = analysis?.suggestions ?? const [
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
+    final suggestions = analysis?.suggestions ?? [
       AiSuggestion(emoji: '🚶', text: 'Complete a check-in to get personalised AI suggestions.'),
     ];
 
@@ -660,7 +667,7 @@ class _AiInsightsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(S.aiInsightsTitle,
+          Text(t.aiInsightsTitle,
               style: TextStyle(
                   fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.darkSlate)),
           const SizedBox(height: 16),
@@ -678,7 +685,7 @@ class _AiInsightsCard extends StatelessWidget {
                         color: AppTheme.primary, size: 24),
                   ),
                   const SizedBox(height: 6),
-                  const Text(S.aiInsightsLabel,
+                  Text(t.aiInsightsLabel,
                       style: TextStyle(
                           fontSize: 9, fontWeight: FontWeight.w700, color: AppTheme.primary)),
                 ],
@@ -723,12 +730,13 @@ class _AiInsightsCard extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // Potential Weekly Impact (light green card)
 // ─────────────────────────────────────────────────────────────────────────────
-class _PotentialImpactCard extends StatelessWidget {
+class _PotentialImpactCard extends ConsumerWidget {
   final WeeklyAnalysisData? analysis;
   const _PotentialImpactCard({required this.analysis});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final co2   = analysis?.potentialCo2SaveKg ?? 0.0;
     final kwh   = analysis?.potentialEnergySaveKwh ?? 0.0;
 
@@ -742,18 +750,18 @@ class _PotentialImpactCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(S.aiPotentialTitle,
+          Text(t.aiPotentialTitle,
               style: TextStyle(
                   fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.darkSlate)),
           const SizedBox(height: 4),
-          const Text(S.aiPotentialSubtitle,
+          Text(t.aiPotentialSubtitle,
               style: TextStyle(fontSize: 12, color: AppTheme.gray400)),
           const SizedBox(height: 16),
           _PotentialRow(
             icon: Icons.eco_rounded,
             iconColor: AppTheme.emerald,
             iconBg: AppTheme.primary.withValues(alpha: 0.12),
-            label: S.aiPotentialCo2,
+            label: t.aiPotentialCo2,
             value: co2 > 0 ? '-${co2.toStringAsFixed(1)} kg' : '--',
           ),
           const SizedBox(height: 10),
@@ -761,7 +769,7 @@ class _PotentialImpactCard extends StatelessWidget {
             icon: Icons.bolt_rounded,
             iconColor: const Color(0xFFD97706),
             iconBg: const Color(0xFFFFFBEB),
-            label: S.aiPotentialEnergy,
+            label: t.aiPotentialEnergy,
             value: kwh > 0 ? '+${kwh.toStringAsFixed(1)} kWh' : '--',
           ),
           const SizedBox(height: 10),
@@ -769,8 +777,8 @@ class _PotentialImpactCard extends StatelessWidget {
             icon: Icons.water_drop_rounded,
             iconColor: AppTheme.infoBlue,
             iconBg: AppTheme.bgBlue,
-            label: S.aiPotentialWater,
-            value: S.aiPotentialNa,
+            label: t.aiPotentialWater,
+            value: t.aiPotentialNa,
           ),
         ],
       ),
@@ -778,7 +786,7 @@ class _PotentialImpactCard extends StatelessWidget {
   }
 }
 
-class _PotentialRow extends StatelessWidget {
+class _PotentialRow extends ConsumerWidget {
   final IconData icon;
   final Color iconColor;
   final Color iconBg;
@@ -793,7 +801,7 @@ class _PotentialRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
         Container(
@@ -818,12 +826,13 @@ class _PotentialRow extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // Closing banner
 // ─────────────────────────────────────────────────────────────────────────────
-class _ClosingBanner extends StatelessWidget {
+class _ClosingBanner extends ConsumerWidget {
   final VoidCallback onTap;
   const _ClosingBanner({required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return _Card(
       child: Column(
         children: [
@@ -837,16 +846,16 @@ class _ClosingBanner extends StatelessWidget {
                 child: const Icon(Icons.public_rounded, color: AppTheme.primary, size: 28),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(S.aiClosingHeading,
+                    Text(t.aiClosingHeading,
                         style: TextStyle(
                             fontSize: 14, fontWeight: FontWeight.w800,
                             color: AppTheme.darkSlate, height: 1.4)),
                     SizedBox(height: 6),
-                    Text(S.aiClosingSubtext,
+                    Text(t.aiClosingSubtext,
                         style: TextStyle(
                             fontSize: 12, color: AppTheme.gray400, height: 1.4)),
                   ],
@@ -867,15 +876,15 @@ class _ClosingBanner extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14)),
                 elevation: 0,
               ),
-              child: const Text(
-                S.aiClosingButton,
+              child: Text(
+                t.aiClosingButton,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            S.aiClosingCaption,
+          Text(
+            t.aiClosingCaption,
             style: TextStyle(
                 fontSize: 11, fontWeight: FontWeight.w700,
                 color: AppTheme.gray400, letterSpacing: 1.2),
@@ -889,12 +898,12 @@ class _ClosingBanner extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared card container
 // ─────────────────────────────────────────────────────────────────────────────
-class _Card extends StatelessWidget {
+class _Card extends ConsumerWidget {
   final Widget child;
   const _Card({required this.child});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(

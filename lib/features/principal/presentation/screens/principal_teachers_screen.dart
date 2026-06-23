@@ -502,35 +502,25 @@ class _AddTeacherSheetState extends State<_AddTeacherSheet> {
         classId = result.id;
       }
 
-      // 2. Create teacher auth account + profile via edge function
+      // 2. Create teacher + assign class in one edge function call (service role
+      //    handles the user_profiles.class_id update — Flutter client can't do it).
+      final createBody = <String, dynamic>{
+        'display_name': displayName,
+        'username': username,
+        'pin': pin,
+        'school_id': schoolId,
+      };
+      if (classId != null) createBody['class_id'] = classId;
+
       final response = await supabase.functions.invoke(
         'create-teacher',
-        body: {
-          'display_name': displayName,
-          'username': username,
-          'pin': pin,
-          'school_id': schoolId,
-        },
+        body: createBody,
       );
 
       final data =
           (response.data as Map?)?.cast<String, dynamic>() ?? {};
       if (response.status != 200) {
         throw Exception(data['error'] ?? 'Failed to create teacher');
-      }
-
-      final teacherId = data['id'] as String;
-
-      // 3. Assign to class
-      if (classId != null) {
-        await Future.wait([
-          supabase
-              .from('classes')
-              .update({'teacher_id': teacherId}).eq('id', classId),
-          supabase
-              .from('user_profiles')
-              .update({'class_id': classId}).eq('id', teacherId),
-        ]);
       }
 
       widget.onSuccess();
@@ -690,16 +680,16 @@ class _EditTeacherSheetState extends State<_EditTeacherSheet> {
 
     try {
       final newName = _displayNameCtrl.text.trim();
-      if (newName.isNotEmpty && newName != widget.teacher.displayName) {
-        await updateTeacherDisplayName(widget.teacher.id, newName);
-      }
-      if (_selectedClassId != widget.teacher.classId) {
-        await reassignTeacher(
-          widget.teacher.id,
-          widget.teacher.classId,
-          _selectedClassId,
-        );
-      }
+      final nameChanged =
+          newName.isNotEmpty && newName != widget.teacher.displayName;
+      final classChanged = _selectedClassId != widget.teacher.classId;
+
+      await updateTeacherFields(
+        widget.teacher.id,
+        displayName: nameChanged ? newName : null,
+        updateClass: classChanged,
+        newClassId: classChanged ? _selectedClassId : null,
+      );
       widget.onSuccess();
       if (mounted) Navigator.of(context).pop();
     } catch (e) {

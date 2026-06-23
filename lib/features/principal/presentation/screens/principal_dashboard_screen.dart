@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -109,6 +109,7 @@ class _PrincipalHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 56, 20, 24),
       child: Row(
@@ -139,8 +140,8 @@ class _PrincipalHeader extends ConsumerWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppTheme.borderMint),
             ),
-            child: const Text(
-              S.principalTitle,
+            child: Text(
+              t.principalTitle,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -171,13 +172,14 @@ class _PrincipalHeader extends ConsumerWidget {
   }
 }
 
-class _SchoolHeroCard extends StatelessWidget {
+class _SchoolHeroCard extends ConsumerWidget {
   final PrincipalDashboardData data;
   final bool isLoading;
   const _SchoolHeroCard({required this.data, this.isLoading = false});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -198,8 +200,8 @@ class _SchoolHeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            S.principalSchoolCo2,
+          Text(
+            t.principalSchoolCo2,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -261,12 +263,12 @@ class _SchoolHeroCard extends StatelessWidget {
   }
 }
 
-class _HeroChip extends StatelessWidget {
+class _HeroChip extends ConsumerWidget {
   final String label;
   const _HeroChip({required this.label});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -286,7 +288,7 @@ class _HeroChip extends StatelessWidget {
   }
 }
 
-class _SchoolStatsGrid extends StatelessWidget {
+class _SchoolStatsGrid extends ConsumerWidget {
   final PrincipalDashboardData data;
   final bool isLoading;
   const _SchoolStatsGrid({required this.data, this.isLoading = false});
@@ -294,7 +296,7 @@ class _SchoolStatsGrid extends StatelessWidget {
   String _pct(double v) => '${(v * 100).round()}%';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
@@ -334,7 +336,7 @@ class _SchoolStatsGrid extends StatelessWidget {
   }
 }
 
-class _PrincipalStatCard extends StatelessWidget {
+class _PrincipalStatCard extends ConsumerWidget {
   final IconData icon;
   final String label;
   final String value;
@@ -347,7 +349,7 @@ class _PrincipalStatCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -390,7 +392,7 @@ class _PrincipalStatCard extends StatelessWidget {
   }
 }
 
-class _TopClassesCard extends StatelessWidget {
+class _TopClassesCard extends ConsumerWidget {
   final PrincipalDashboardData data;
   final bool isLoading;
   const _TopClassesCard({required this.data, this.isLoading = false});
@@ -405,7 +407,8 @@ class _TopClassesCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final classes = data.classes.take(5).toList();
 
     return Container(
@@ -425,8 +428,8 @@ class _TopClassesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            S.principalTopClasses,
+          Text(
+            t.principalTopClasses,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
@@ -519,7 +522,7 @@ class _TopClassesCard extends StatelessWidget {
   }
 }
 
-class _OverallParticipationCard extends StatelessWidget {
+class _OverallParticipationCard extends ConsumerWidget {
   final PrincipalDashboardData data;
   final bool isLoading;
   const _OverallParticipationCard({
@@ -528,7 +531,8 @@ class _OverallParticipationCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final pct = data.participationRate;
     final pctStr = '${(pct * 100).round()}%';
 
@@ -549,8 +553,8 @@ class _OverallParticipationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            S.principalParticipation,
+          Text(
+            t.principalParticipation,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,

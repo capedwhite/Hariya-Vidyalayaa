@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../providers/dashboard_data_provider.dart';
 import '../providers/student_challenge_provider.dart';
@@ -77,6 +77,7 @@ class StudentClassScreen extends ConsumerWidget {
 class _ClassHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final classListAsync = ref.watch(classLeaderboardProvider);
     final studentCount   = classListAsync.valueOrNull?.length ?? 0;
 
@@ -88,8 +89,8 @@ class _ClassHeader extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  S.classTitle,
+                Text(
+                  t.classTitle,
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
@@ -139,6 +140,7 @@ class _ClassHeader extends ConsumerWidget {
 class _ClassStatsRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final statsAsync = ref.watch(classStatsProvider);
     final stats = statsAsync.valueOrNull ?? ClassStatsData.empty;
     final rankStr = stats.classRank == 0 ? '—' : '#${stats.classRank}';
@@ -149,21 +151,21 @@ class _ClassStatsRow extends ConsumerWidget {
     return Row(
       children: [
         _StatChip(
-          label: S.classRank,
+          label: t.classRank,
           value: rankStr,
           icon: Icons.emoji_events_rounded,
           color: AppTheme.rankGold,
         ),
         const SizedBox(width: 10),
         _StatChip(
-          label: S.classCheckInRate,
+          label: t.classCheckInRate,
           value: pctStr,
           icon: Icons.check_circle_rounded,
           color: AppTheme.primary,
         ),
         const SizedBox(width: 10),
         _StatChip(
-          label: S.classCo2Saved,
+          label: t.classCo2Saved,
           value: co2Str,
           icon: Icons.eco_rounded,
           color: AppTheme.emerald,
@@ -173,7 +175,7 @@ class _ClassStatsRow extends ConsumerWidget {
   }
 }
 
-class _StatChip extends StatelessWidget {
+class _StatChip extends ConsumerWidget {
   final String label;
   final String value;
   final IconData icon;
@@ -185,7 +187,7 @@ class _StatChip extends StatelessWidget {
       required this.color});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -233,6 +235,7 @@ class _StatChip extends StatelessWidget {
 class _ClassCarbonCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final statsAsync = ref.watch(classStatsProvider);
     final stats = statsAsync.valueOrNull ?? ClassStatsData.empty;
     final co2Str = '${stats.weekCo2.toStringAsFixed(1)} kg';
@@ -257,8 +260,8 @@ class _ClassCarbonCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            S.classCarbonImpact,
+          Text(
+            t.classCarbonImpact,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -325,6 +328,7 @@ class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
 
   @override
   Widget build(BuildContext context) {
+    final t = ref.watch(appTranslationsProvider);
     final profile     = ref.watch(currentUserProfileProvider).valueOrNull;
     final myId        = profile?['id'] as String? ?? '';
     final myUsername  = (profile?['display_name'] ?? profile?['username'] ?? '') as String;
@@ -354,8 +358,8 @@ class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Row(
               children: [
-                const Text(
-                  S.classLeaderboard,
+                Text(
+                  t.classLeaderboard,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -435,14 +439,14 @@ class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
   }
 }
 
-class _ScopeBtn extends StatelessWidget {
+class _ScopeBtn extends ConsumerWidget {
   final String label;
   final bool active;
   final VoidCallback onTap;
   const _ScopeBtn({required this.label, required this.active, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -465,7 +469,7 @@ class _ScopeBtn extends StatelessWidget {
   }
 }
 
-class _LeaderRow extends StatelessWidget {
+class _LeaderRow extends ConsumerWidget {
   final String name;
   final int xp;
   final int rank;
@@ -484,7 +488,7 @@ class _LeaderRow extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -538,7 +542,7 @@ class _LeaderRow extends StatelessWidget {
   }
 }
 
-class _AchievementsCard extends StatelessWidget {
+class _AchievementsCard extends ConsumerWidget {
   static const _badges = [
     ('class_50pct', 'Halfway There', Icons.group_rounded, AppTheme.infoBlue),
     ('streak_7', 'Week Warriors', Icons.local_fire_department_rounded,
@@ -546,7 +550,8 @@ class _AchievementsCard extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -564,8 +569,8 @@ class _AchievementsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            S.classAchievements,
+          Text(
+            t.classAchievements,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
@@ -754,7 +759,7 @@ class _TotalImpactCard extends ConsumerWidget {
   }
 }
 
-class _LegendRow extends StatelessWidget {
+class _LegendRow extends ConsumerWidget {
   final Color color;
   final String label;
   final double value;
@@ -767,7 +772,7 @@ class _LegendRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final pct = total > 0 ? (value / total * 100).round() : 0;
     return Row(
       children: [

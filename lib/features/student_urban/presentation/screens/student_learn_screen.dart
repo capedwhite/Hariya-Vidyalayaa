@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../providers/content_provider.dart';
 import '_student_bottom_nav.dart';
@@ -34,6 +34,7 @@ class _StudentLearnScreenState extends ConsumerState<StudentLearnScreen>
 
   @override
   Widget build(BuildContext context) {
+    final t = ref.watch(appTranslationsProvider);
     return Scaffold(
       backgroundColor: const Color(0xFFF4FBF8),
       body: SafeArea(
@@ -45,8 +46,8 @@ class _StudentLearnScreenState extends ConsumerState<StudentLearnScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    S.learnTitle,
+                  Text(
+                    t.learnTitle,
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
@@ -80,9 +81,9 @@ class _StudentLearnScreenState extends ConsumerState<StudentLearnScreen>
                   unselectedLabelColor: AppTheme.gray400,
                   labelStyle: const TextStyle(
                       fontSize: 13, fontWeight: FontWeight.w700),
-                  tabs: const [
-                    Tab(text: S.learnVideos),
-                    Tab(text: S.learnQuizzes),
+                  tabs: [
+                    Tab(text: t.learnVideos),
+                    Tab(text: t.learnQuizzes),
                     Tab(text: 'Challenges'),
                   ],
                 ),
@@ -283,7 +284,7 @@ class _VideosTabState extends ConsumerState<_VideosTab> {
   }
 }
 
-class _FilterChip extends StatelessWidget {
+class _FilterChip extends ConsumerWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -291,7 +292,7 @@ class _FilterChip extends StatelessWidget {
       {required this.label, required this.selected, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -326,7 +327,7 @@ class _FilterChip extends StatelessWidget {
   }
 }
 
-class _VideoCard extends StatelessWidget {
+class _VideoCard extends ConsumerWidget {
   final Map<String, dynamic> video;
   final bool watched;
   const _VideoCard({required this.video, required this.watched});
@@ -340,7 +341,7 @@ class _VideoCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final title       = video['title_en']        as String? ?? 'Untitled';
     final description = video['description_en']  as String?;
     final thumbUrl    = video['thumbnail_url']   as String?;
@@ -554,7 +555,7 @@ class _QuizzesTab extends ConsumerWidget {
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (_, i) {
             final g    = groups[i];
-            final topic = g['topic'] as String;
+            final topic = g['title'] as String? ?? 'Quiz';
             final count = g['count'] as int;
             // Done if the student has at least one attempt for a quiz in this group
             // (We approximate this client-side — quiz screen shows exact state)
@@ -571,7 +572,7 @@ class _QuizzesTab extends ConsumerWidget {
   }
 }
 
-class _QuizGroupCard extends StatelessWidget {
+class _QuizGroupCard extends ConsumerWidget {
   final String topic;
   final String? videoId;
   final int count;
@@ -584,7 +585,7 @@ class _QuizGroupCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: () => context.push(AppRoutes.studentQuiz, extra: groupExtra),
       child: Container(
@@ -662,11 +663,11 @@ class _QuizGroupCard extends StatelessWidget {
 
 // ── Eco Challenges (redirects to Classroom tab) ───────────────────────────────
 
-class _ChallengesTab extends StatelessWidget {
+class _ChallengesTab extends ConsumerWidget {
   const _ChallengesTab();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),

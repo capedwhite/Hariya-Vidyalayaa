@@ -203,7 +203,17 @@ class BulkUploadNotifier extends StateNotifier<BulkUploadState> {
       );
 
       try {
-        // 1. Create auth account + user_profile via edge function
+        // 1. Find or create the class first so we have the ID ready
+        final classResult = await ensureClass(
+          supabase,
+          row.className,
+          schoolId,
+        );
+
+        // 2. Create teacher + assign to class in one edge function call.
+        //    The edge function runs with service role and sets both
+        //    user_profiles.class_id and classes.teacher_id — Flutter client
+        //    can't update user_profiles rows it doesn't own (RLS).
         final response = await supabase.functions.invoke(
           'create-teacher',
           body: {
@@ -211,6 +221,7 @@ class BulkUploadNotifier extends StateNotifier<BulkUploadState> {
             'username': row.username,
             'pin': row.pin,
             'school_id': schoolId,
+            'class_id': classResult.id,
           },
         );
 
@@ -228,33 +239,12 @@ class BulkUploadNotifier extends StateNotifier<BulkUploadState> {
           continue;
         }
 
-        final teacherId = data['id'] as String;
-
-        // 2. Ensure class exists — creates it automatically if missing
-        final classResult = await ensureClass(
-          supabase,
-          row.className,
-          schoolId,
-        );
-
-        // 3. Assign teacher to class — update both tables
-        await Future.wait([
-          supabase
-              .from('classes')
-              .update({'teacher_id': teacherId})
-              .eq('id', classResult.id),
-          supabase
-              .from('user_profiles')
-              .update({'class_id': classResult.id})
-              .eq('id', teacherId),
-        ]);
-
         results.add(TeacherUploadResult(
           row: row,
           success: true,
           classFound: true,
           classCreated: classResult.created,
-          teacherId: teacherId,
+          teacherId: data['id'] as String,
         ));
       } catch (e) {
         results.add(TeacherUploadResult(

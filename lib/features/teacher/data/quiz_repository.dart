@@ -10,10 +10,12 @@ class QuizRepository {
 
   QuizRepository({required this._client, required this._isDemo});
 
-  /// Saves AI-generated questions with status = 'pending_review'.
+  /// Inserts teacher-approved questions directly into the quizzes table.
+  /// Review is fully client-side; questions are live as soon as they're inserted.
+  /// Columns match the actual DB schema — no topic/status/explanation columns exist.
   Future<void> saveDraftQuestions({
     required List<QuizQuestion> questions,
-    required String topic,
+    required String topic,   // kept in signature so caller doesn't break
     required String schoolId,
     required String teacherId,
     String? videoId,
@@ -22,7 +24,6 @@ class QuizRepository {
     final rows = questions.map((q) => {
       'school_id':      schoolId,
       'created_by':     teacherId,
-      'topic':          topic,
       'video_id':       videoId,
       'question_en':    q.editedQuestion,
       'option_a_en':    q.editedOptionA,
@@ -30,64 +31,37 @@ class QuizRepository {
       'option_c_en':    q.editedOptionC,
       'option_d_en':    q.editedOptionD,
       'correct_option': q.editedCorrectOption,
-      'explanation':    q.explanation,
-      'status':         'pending_review',
       'xp_reward':      5,
     }).toList();
     await _client.from('quizzes').insert(rows);
   }
 
-  /// Updates a single question's status (approved / rejected).
-  Future<void> updateQuestionStatus(String quizId, String status) async {
-    if (_isDemo) return;
-    await _client.from('quizzes').update({'status': status}).eq('id', quizId);
-  }
-
-  /// Publishes all pending_review questions for a topic+teacher.
-  /// saveDraftQuestions writes 'pending_review'; teacher reviews locally
-  /// then hits Publish — this flips them directly to 'published'.
+  /// No-op — questions are live on insert; there is no status column in the schema.
   Future<void> publishQuestions({
     required String topic,
     required String teacherId,
-  }) async {
-    if (_isDemo) return;
-    await _client
-        .from('quizzes')
-        .update({'status': 'published'})
-        .eq('topic', topic)
-        .eq('created_by', teacherId)
-        .eq('status', 'pending_review');
-  }
+  }) async {}
 
-  /// Fetches pending-review questions for the teacher (grouped by topic).
+  /// No-op — teacher review is fully client-side in QuizCreationState.
   Future<List<Map<String, dynamic>>> fetchPendingQuestions(String teacherId) async {
-    if (_isDemo) return [];
-    final rows = await _client
-        .from('quizzes')
-        .select()
-        .eq('created_by', teacherId)
-        .eq('status', 'pending_review')
-        .order('created_at', ascending: true);
-    return List<Map<String, dynamic>>.from(rows);
+    return [];
   }
 
-  /// Distinct quiz groups (topic + video) with published questions for a school.
+  /// Distinct quiz groups (by video_id) for a school.
   Future<List<Map<String, dynamic>>> fetchPublishedQuizGroups(String schoolId) async {
     if (_isDemo) return _demoGroups;
-    // Fetch all published questions, then group client-side
     final rows = await _client
         .from('quizzes')
-        .select('topic, video_id, id')
-        .eq('school_id', schoolId)
-        .eq('status', 'published');
+        .select('video_id, id')
+        .eq('school_id', schoolId);
 
     final groups = <String, Map<String, dynamic>>{};
     for (final r in rows as List) {
-      final key = '${r['topic']}||${r['video_id'] ?? ''}';
+      final videoId = r['video_id'] as String?;
+      final key = videoId ?? '__no_video__';
       if (!groups.containsKey(key)) {
         groups[key] = {
-          'topic':    r['topic'],
-          'video_id': r['video_id'],
+          'video_id': videoId,
           'count':    0,
         };
       }
@@ -96,19 +70,17 @@ class QuizRepository {
     return groups.values.toList();
   }
 
-  /// All published questions for a specific topic (and optional video).
+  /// All questions for a school, optionally filtered by video_id.
   Future<List<Map<String, dynamic>>> fetchQuestionsForQuiz({
     required String schoolId,
-    required String topic,
+    String? topic,    // ignored — no topic column in schema
     String? videoId,
   }) async {
     if (_isDemo) return _demoQuestions;
     var query = _client
         .from('quizzes')
         .select()
-        .eq('school_id', schoolId)
-        .eq('topic', topic)
-        .eq('status', 'published');
+        .eq('school_id', schoolId);
     if (videoId != null) {
       query = query.eq('video_id', videoId);
     }

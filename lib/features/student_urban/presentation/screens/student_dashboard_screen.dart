@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../carbon_engine/carbon_calculator.dart';
 import '../../../../shared/providers/realtime_xp_provider.dart';
@@ -33,7 +33,7 @@ class StudentDashboardScreen extends ConsumerWidget {
   }
 }
 
-class _DashboardBody extends StatelessWidget {
+class _DashboardBody extends ConsumerWidget {
   final Map<String, dynamic>? profile;
   const _DashboardBody({required this.profile});
 
@@ -44,7 +44,7 @@ class _DashboardBody extends StatelessWidget {
   String get level       => profile?['climate_level'] ?? 'New Warrior';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return CustomScrollView(
       slivers: [
         // ── App bar / header ─────────────────────────────────────────────
@@ -95,13 +95,13 @@ class _DashboardBody extends StatelessWidget {
 }
 
 // ── Header ────────────────────────────────────────────────────────────────────
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   final String name;
   final String level;
   const _Header({required this.name, required this.level});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 56, 20, 20),
       color: const Color(0xFFF8FAFC),
@@ -184,14 +184,15 @@ class _Header extends StatelessWidget {
 }
 
 // ── Impact overview card ──────────────────────────────────────────────────────
-class _ImpactCard extends StatelessWidget {
+class _ImpactCard extends ConsumerWidget {
   final int xp;
   final int streak;
   final String level;
   const _ImpactCard({required this.xp, required this.streak, required this.level});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -208,8 +209,8 @@ class _ImpactCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            S.dashboardImpact,
+          Text(
+            t.dashboardImpact,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -220,10 +221,10 @@ class _ImpactCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              _ImpactStat(label: S.dashboardCo2Saved, value: '0.0 kg'),
-              _ImpactStat(label: S.dashboardXp, value: '$xp'),
-              _ImpactStat(label: S.dashboardStreak, value: '$streak days'),
-              _ImpactStat(label: S.dashboardBadge, value: level),
+              _ImpactStat(label: t.dashboardCo2Saved, value: '0.0 kg'),
+              _ImpactStat(label: t.dashboardXp, value: '$xp'),
+              _ImpactStat(label: t.dashboardStreak, value: '$streak days'),
+              _ImpactStat(label: t.dashboardBadge, value: level),
             ],
           ),
         ],
@@ -232,13 +233,13 @@ class _ImpactCard extends StatelessWidget {
   }
 }
 
-class _ImpactStat extends StatelessWidget {
+class _ImpactStat extends ConsumerWidget {
   final String label;
   final String value;
   const _ImpactStat({required this.label, required this.value});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,40 +270,41 @@ class _ImpactStat extends StatelessWidget {
 }
 
 // ── Quick actions ─────────────────────────────────────────────────────────────
-class _QuickActions extends StatelessWidget {
+class _QuickActions extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(S.dashboardQuickActions),
+        _SectionTitle(t.dashboardQuickActions),
         const SizedBox(height: 12),
         Row(
           children: [
             _ActionBtn(
               icon: Icons.check_circle_outline_rounded,
-              label: S.dashboardCheckIn,
+              label: t.dashboardCheckIn,
               color: AppTheme.primary,
               onTap: () => context.go(AppRoutes.studentCheckIn),
             ),
             const SizedBox(width: 10),
             _ActionBtn(
               icon: Icons.quiz_outlined,
-              label: S.dashboardQuiz,
+              label: t.dashboardQuiz,
               color: AppTheme.infoBlue,
               onTap: () => context.go(AppRoutes.studentLearn),
             ),
             const SizedBox(width: 10),
             _ActionBtn(
               icon: Icons.emoji_events_outlined,
-              label: S.dashboardRanking,
+              label: t.dashboardRanking,
               color: AppTheme.gold,
               onTap: () => context.go(AppRoutes.studentClass),
             ),
             const SizedBox(width: 10),
             _ActionBtn(
               icon: Icons.person_outline_rounded,
-              label: S.dashboardProfile,
+              label: t.dashboardProfile,
               color: AppTheme.emerald,
               onTap: () => context.go(AppRoutes.studentProfile),
             ),
@@ -313,7 +315,7 @@ class _QuickActions extends StatelessWidget {
   }
 }
 
-class _ActionBtn extends StatelessWidget {
+class _ActionBtn extends ConsumerWidget {
   final IconData icon;
   final String label;
   final Color color;
@@ -325,7 +327,7 @@ class _ActionBtn extends StatelessWidget {
       required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
@@ -371,6 +373,7 @@ class _SustainabilityScore extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final logsAsync = ref.watch(weekLogsProvider);
 
     return logsAsync.when(
@@ -405,7 +408,7 @@ class _SustainabilityScore extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _SectionTitle(S.dashboardScore),
+              _SectionTitle(t.dashboardScore),
               const SizedBox(height: 4),
               Text(
                 n == 0 ? 'Complete a check-in to see your scores' : 'Based on last $n check-ins',
@@ -425,14 +428,14 @@ class _SustainabilityScore extends ConsumerWidget {
   }
 }
 
-class _ScoreBar extends StatelessWidget {
+class _ScoreBar extends ConsumerWidget {
   final String label;
   final double value;
   final Color color;
   const _ScoreBar({required this.label, required this.value, required this.color});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
         SizedBox(
@@ -479,6 +482,7 @@ class _WeeklyChart extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final logsAsync = ref.watch(weekLogsProvider);
 
     return logsAsync.when(
@@ -527,7 +531,7 @@ class _WeeklyChart extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: _SectionTitle(S.dashboardWeekly)),
+                  Expanded(child: _SectionTitle(t.dashboardWeekly)),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
@@ -664,13 +668,13 @@ class _WeeklyChart extends ConsumerWidget {
   }
 }
 
-class _ChartLegend extends StatelessWidget {
+class _ChartLegend extends ConsumerWidget {
   final Color color;
   final String label;
   const _ChartLegend({required this.color, required this.label});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -684,11 +688,12 @@ class _ChartLegend extends StatelessWidget {
 }
 
 // ── Today's challenge ─────────────────────────────────────────────────────────
-class _TodayChallenge extends StatelessWidget {
+class _TodayChallenge extends ConsumerWidget {
   const _TodayChallenge();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -722,8 +727,8 @@ class _TodayChallenge extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      S.dashboardChallenge,
+                    Text(
+                      t.dashboardChallenge,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -759,8 +764,8 @@ class _TodayChallenge extends StatelessWidget {
                   color: AppTheme.primary,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
-                  S.dashboardChallengeXp,
+                child: Text(
+                  t.dashboardChallengeXp,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -784,17 +789,17 @@ class _TodayChallenge extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14)),
                 elevation: 0,
               ),
-              child: const Text(
-                S.dashboardStartNow,
+              child: Text(
+                t.dashboardStartNow,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
             ),
           ),
           const SizedBox(height: 10),
           // XP earn hint below button
-          const Center(
+          Center(
             child: Text(
-              '${S.dashboardChallengeEarn} ${S.dashboardChallengeXp} by completing today\'s check-in',
+              '${t.dashboardChallengeEarn} ${t.dashboardChallengeXp} by completing today\'s check-in',
               style: TextStyle(
                 fontSize: 11,
                 color: AppTheme.primary,

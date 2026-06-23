@@ -35,19 +35,17 @@ class _StudentQuizScreenState extends ConsumerState<StudentQuizScreen> {
   }
 
   Future<void> _loadQuestions() async {
-    final topic   = widget.quizGroup['topic']    as String;
     final videoId = widget.quizGroup['video_id'] as String?;
 
     final profile  = await ref.read(currentUserProfileProvider.future);
     final schoolId = profile?['school_id'] as String? ?? '';
 
     try {
+      // No topic or status columns in the quizzes table — filter by video_id only
       var query = Supabase.instance.client
           .from('quizzes')
           .select()
-          .eq('school_id', schoolId)
-          .eq('topic', topic)
-          .eq('status', 'published');
+          .eq('school_id', schoolId);
       if (videoId != null) {
         query = query.eq('video_id', videoId);
       }

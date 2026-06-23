@@ -105,56 +105,27 @@ final schoolClassesProvider =
 
 // ── Mutation helpers ──────────────────────────────────────────────────────────
 
-Future<void> updateTeacherDisplayName(
-  String teacherId,
-  String displayName,
-) async {
-  await Supabase.instance.client
-      .from('user_profiles')
-      .update({'display_name': displayName}).eq('id', teacherId);
-}
-
-/// Reassigns [teacherId] from [oldClassId] to [newClassId] (or unassigns if null).
-/// Keeps classes.teacher_id and user_profiles.class_id consistent.
-Future<void> reassignTeacher(
-  String teacherId,
-  String? oldClassId,
+/// Updates a teacher's display name and/or class assignment.
+/// Routes through the update-teacher edge function (service role) because
+/// RLS on user_profiles only allows a user to update their own row.
+Future<void> updateTeacherFields(
+  String teacherId, {
+  String? displayName,
+  bool updateClass = false,
   String? newClassId,
-) async {
-  final db = Supabase.instance.client;
+}) async {
+  final body = <String, dynamic>{'teacher_id': teacherId};
+  if (displayName != null) body['display_name'] = displayName;
+  // Explicitly include new_class_id (even as null = unassign) when updateClass is true
+  if (updateClass) body['new_class_id'] = newClassId;
 
-  if (oldClassId != null) {
-    await db
-        .from('classes')
-        .update({'teacher_id': null}).eq('id', oldClassId);
-  }
-
-  if (newClassId != null) {
-    // If the target class already has a different teacher, unlink them first.
-    final existing = await db
-        .from('classes')
-        .select('teacher_id')
-        .eq('id', newClassId)
-        .maybeSingle();
-    final prevTeacherId = existing?['teacher_id'] as String?;
-    if (prevTeacherId != null && prevTeacherId != teacherId) {
-      await db
-          .from('user_profiles')
-          .update({'class_id': null}).eq('id', prevTeacherId);
-    }
-
-    await Future.wait([
-      db
-          .from('classes')
-          .update({'teacher_id': teacherId}).eq('id', newClassId),
-      db
-          .from('user_profiles')
-          .update({'class_id': newClassId}).eq('id', teacherId),
-    ]);
-  } else {
-    await db
-        .from('user_profiles')
-        .update({'class_id': null}).eq('id', teacherId);
+  final response = await Supabase.instance.client.functions.invoke(
+    'update-teacher',
+    body: body,
+  );
+  if (response.status != 200) {
+    final data = (response.data as Map?)?.cast<String, dynamic>() ?? {};
+    throw Exception(data['error'] ?? 'Failed to update teacher (${response.status})');
   }
 }
 

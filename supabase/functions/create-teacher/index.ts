@@ -21,7 +21,7 @@ serve(async (req: Request) => {
 
   try {
     const body = await req.json().catch(() => ({}));
-    const { display_name, username, pin, school_id } = body;
+    const { display_name, username, pin, school_id, class_id } = body;
 
     if (!display_name || !username || !pin || !school_id) {
       return json(
@@ -67,7 +67,7 @@ serve(async (req: Request) => {
       display_name,
       role: "teacher",
       school_id,
-      class_id: null,
+      class_id: class_id ?? null,
       onboarding_complete: true,
       climate_level: "New Warrior",
     });
@@ -76,6 +76,14 @@ serve(async (req: Request) => {
       // Roll back the auth user so we don't leave orphaned records
       await supabaseAdmin.auth.admin.deleteUser(userId);
       return json({ error: profileError.message }, 400);
+    }
+
+    // Link class if provided — update classes.teacher_id via service role
+    if (class_id) {
+      await supabaseAdmin
+        .from("classes")
+        .update({ teacher_id: userId })
+        .eq("id", class_id);
     }
 
     return json({ id: userId, username }, 200);

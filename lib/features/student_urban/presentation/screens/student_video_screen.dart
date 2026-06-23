@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../shared/providers/user_profile_provider.dart';
+import '../../../../core/router/app_router.dart';
 import '../providers/content_provider.dart';
 
 class StudentVideoScreen extends ConsumerStatefulWidget {
@@ -25,12 +25,11 @@ class _StudentVideoScreenState extends ConsumerState<StudentVideoScreen> {
   YoutubePlayerController? _ytController;
   StreamSubscription<YoutubePlayerValue>? _playerSub;
 
-  String get _videoId  => widget.video['id']              as String? ?? '';
-  String get _title    => widget.video['title_en']         as String? ?? 'Video';
-  String get _url      => widget.video['video_url']        as String? ?? '';
-  int    get _xpReward => widget.video['xp_reward']        as int?    ?? 20;
-  String get _desc     => widget.video['description_en']   as String? ?? '';
-  int?   get _durSec   => widget.video['duration_seconds'] as int?;
+  String get _videoId => widget.video['id']            as String? ?? '';
+  String get _title   => widget.video['title_en']       as String? ?? 'Video';
+  String get _url     => widget.video['video_url']      as String? ?? '';
+  String get _desc    => widget.video['description_en'] as String? ?? '';
+  int?   get _durSec  => widget.video['duration_seconds'] as int?;
 
   static String? _extractYoutubeId(String url) {
     final short = RegExp(r'youtu\.be/([a-zA-Z0-9_-]+)').firstMatch(url);
@@ -69,7 +68,7 @@ class _StudentVideoScreenState extends ConsumerState<StudentVideoScreen> {
         }
         if (value.playerState == PlayerState.ended &&
             !_finished && !_marking && mounted) {
-          _markWatched();
+          _markWatchedAndGoToQuiz();
         }
       });
     }
@@ -101,84 +100,23 @@ class _StudentVideoScreenState extends ConsumerState<StudentVideoScreen> {
     }
   }
 
-  Future<void> _markWatched() async {
-    if (_marking || _finished) return;
+  Future<void> _markWatchedAndGoToQuiz() async {
+    if (_marking) return;
     setState(() => _marking = true);
     try {
-      final awarded = await ref
+      await ref
           .read(markVideoWatchedProvider.notifier)
-          .markWatched(videoId: _videoId, xpReward: _xpReward);
+          .markWatched(videoId: _videoId);
       if (!mounted) return;
-      setState(() {
-        _marking  = false;
-        _finished = true;
-      });
-      await _showCompletionDialog(xpAwarded: awarded ? _xpReward : null);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _marking = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      setState(() { _marking = false; _finished = true; });
+    } catch (_) {
+      if (mounted) setState(() => _marking = false);
     }
-  }
-
-  Future<void> _showCompletionDialog({required int? xpAwarded}) async {
-    final profile   = await ref.read(currentUserProfileProvider.future);
-    final totalXp   = profile?['total_xp'] as int? ?? 0;
-    final nextLevel = _nextLevelName(totalXp);
-    final progress  = _progressToNext(totalXp);
-    final xpForNext = _xpForNextLevel(totalXp);
     if (!mounted) return;
-    await showGeneralDialog(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.75),
-      transitionDuration: const Duration(milliseconds: 350),
-      transitionBuilder: (_, anim, _, child) => FadeTransition(
-        opacity: anim,
-        child: ScaleTransition(
-          scale: Tween(begin: 0.92, end: 1.0)
-              .animate(CurvedAnimation(parent: anim, curve: Curves.easeOutBack)),
-          child: child,
-        ),
-      ),
-      pageBuilder: (ctx, _, _) => _CompletionDialog(
-        xpAwarded:      xpAwarded,
-        totalXp:        totalXp,
-        nextLevel:      nextLevel,
-        progress:       progress,
-        xpForNext:      xpForNext,
-        onKeepLearning: () {
-          Navigator.of(ctx).pop();
-          if (mounted) context.pop();
-        },
-        onKeepItUp: () => Navigator.of(ctx).pop(),
-      ),
-    );
-  }
-
-  static String _nextLevelName(int xp) {
-    if (xp >= 700)  return 'Legend';
-    if (xp >= 300)  return 'Climate Champion';
-    if (xp >= 100)  return 'Green Guardian';
-    return 'Eco Explorer';
-  }
-
-  static double _progressToNext(int xp) {
-    if (xp >= 1500) return 1.0;
-    if (xp >= 700)  return (xp - 700)  / (1500 - 700);
-    if (xp >= 300)  return (xp - 300)  / (700  - 300);
-    if (xp >= 100)  return (xp - 100)  / (300  - 100);
-    return xp / 100.0;
-  }
-
-  static int _xpForNextLevel(int xp) {
-    if (xp >= 1500) return 0;
-    if (xp >= 700)  return 1500 - xp;
-    if (xp >= 300)  return 700  - xp;
-    if (xp >= 100)  return 300  - xp;
-    return 100 - xp;
+    context.push(AppRoutes.studentQuiz, extra: {
+      'video_id': _videoId,
+      'title':    _title,
+    });
   }
 
   // ── Sub-widgets ───────────────────────────────────────────────────────────────
@@ -241,21 +179,21 @@ class _StudentVideoScreenState extends ConsumerState<StudentVideoScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppTheme.bgMint,
+                    color: AppTheme.bgBlue,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Row(
+                  child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.star_rounded,
-                          color: AppTheme.gold, size: 16),
-                      const SizedBox(width: 4),
+                      Icon(Icons.quiz_rounded,
+                          color: AppTheme.infoBlue, size: 16),
+                      SizedBox(width: 4),
                       Text(
-                        '+$_xpReward XP',
-                        style: const TextStyle(
+                        'Quiz',
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.primary,
+                          color: AppTheme.infoBlue,
                         ),
                       ),
                     ],
@@ -353,93 +291,42 @@ class _StudentVideoScreenState extends ConsumerState<StudentVideoScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ── Already watched — XP blocked ──────────────────────────────────
-            if (alreadyWatched && !_finished) ...[
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppTheme.bgMint,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.borderMint),
+            SizedBox(
+              height: 56,
+              child: ElevatedButton.icon(
+                onPressed: _marking
+                    ? null
+                    : () {
+                        if (alreadyWatched || _finished) {
+                          context.push(AppRoutes.studentQuiz, extra: {
+                            'video_id': _videoId,
+                            'title':    _title,
+                          });
+                        } else {
+                          _markWatchedAndGoToQuiz();
+                        }
+                      },
+                icon: _marking
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Icon(Icons.quiz_rounded, size: 20),
+                label: Text(
+                  _marking ? 'Saving...' : 'Take the Quiz to earn XP',
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w700),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        color: AppTheme.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.check_rounded,
-                          color: Colors.white, size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'XP Already Earned',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.primary,
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'You already earned XP for this video. You can rewatch but no new XP is awarded.',
-                            style: TextStyle(
-                                fontSize: 11,
-                                color: AppTheme.textMuted,
-                                height: 1.4),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
                 ),
               ),
-            ] else ...[
-              // ── Normal CTA button ─────────────────────────────────────────────
-              SizedBox(
-                height: 56,
-                child: ElevatedButton.icon(
-                  onPressed: (_marking || _finished) ? null : _markWatched,
-                  icon: _marking
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
-                      : Icon(
-                          _finished
-                              ? Icons.check_circle_rounded
-                              : Icons.done_all_rounded,
-                          size: 20,
-                        ),
-                  label: Text(
-                    _finished
-                        ? 'XP Earned!'
-                        : 'I Already Watched It  (+$_xpReward XP)',
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        _finished ? AppTheme.emerald : AppTheme.primary,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        _finished ? AppTheme.emerald : AppTheme.gray200,
-                    disabledForegroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
-                  ),
-                ),
-              ),
-            ],
+            ),
             const SizedBox(height: 8),
             Center(
               child: TextButton.icon(
@@ -532,303 +419,4 @@ class _StudentVideoScreenState extends ConsumerState<StudentVideoScreen> {
       ),
     );
   }
-}
-
-// ── Completion Dialog ─────────────────────────────────────────────────────────
-
-class _CompletionDialog extends StatelessWidget {
-  final int? xpAwarded;
-  final int totalXp;
-  final String nextLevel;
-  final double progress;
-  final int xpForNext;
-  final VoidCallback onKeepLearning;
-  final VoidCallback onKeepItUp;
-
-  const _CompletionDialog({
-    required this.xpAwarded,
-    required this.totalXp,
-    required this.nextLevel,
-    required this.progress,
-    required this.xpForNext,
-    required this.onKeepLearning,
-    required this.onKeepItUp,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          ..._confetti(),
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
-              child: Column(
-                children: [
-                  const Text(
-                    'Yay, you did it!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      color: AppTheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'You Completed the Video',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.textMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text('⭐', style: TextStyle(fontSize: 36)),
-                      const SizedBox(width: 8),
-                      Text(
-                        xpAwarded != null
-                            ? '+$xpAwarded XP'
-                            : '$totalXp XP total',
-                        style: const TextStyle(
-                          fontSize: 44,
-                          fontWeight: FontWeight.w900,
-                          color: AppTheme.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppTheme.borderMint, width: 2),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 80,
-                          height: 80,
-                          decoration: const BoxDecoration(
-                            color: AppTheme.bgMint,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Center(
-                            child: Text('🌍', style: TextStyle(fontSize: 40)),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Awesome work!',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppTheme.primary,
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                'Every small step you take creates a big impact!',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppTheme.primary,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: AppTheme.bgMint,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          xpForNext > 0
-                              ? "You're so close to your next level!"
-                              : "You've reached the highest level!",
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Container(
-                              width: 52,
-                              height: 52,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                    color: AppTheme.borderMint, width: 2),
-                              ),
-                              child: const Center(
-                                child:
-                                    Text('🏆', style: TextStyle(fontSize: 26)),
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        nextLevel,
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppTheme.primary,
-                                        ),
-                                      ),
-                                      if (xpForNext > 0)
-                                        Text(
-                                          '$xpForNext XP to go',
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            color: AppTheme.primaryDark,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(99),
-                                    child: LinearProgressIndicator(
-                                      value: progress.clamp(0.0, 1.0),
-                                      minHeight: 10,
-                                      backgroundColor: Colors.white,
-                                      valueColor:
-                                          const AlwaysStoppedAnimation(
-                                              AppTheme.primary),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 46,
-                          child: OutlinedButton(
-                            onPressed: onKeepItUp,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppTheme.primary,
-                              side: const BorderSide(
-                                  color: AppTheme.primary, width: 1.5),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14)),
-                            ),
-                            child: const Text('Keep it up!',
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 58,
-                    child: ElevatedButton(
-                      onPressed: onKeepLearning,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18)),
-                        elevation: 4,
-                        shadowColor:
-                            AppTheme.primary.withValues(alpha: 0.35),
-                      ),
-                      child: const Text(
-                        'Keep Learning',
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _confetti() {
-    const dots = [
-      (_ConfettiDot(color: Color(0xFFF87171), size: 10, shape: BoxShape.rectangle), 0.05, 0.08),
-      (_ConfettiDot(color: Color(0xFF60A5FA), size: 9,  shape: BoxShape.circle),    0.15, 0.04),
-      (_ConfettiDot(color: Color(0xFFFACC15), size: 11, shape: BoxShape.rectangle), 0.82, 0.06),
-      (_ConfettiDot(color: Color(0xFFA78BFA), size: 8,  shape: BoxShape.circle),    0.90, 0.12),
-      (_ConfettiDot(color: Color(0xFF34D399), size: 9,  shape: BoxShape.rectangle), 0.08, 0.25),
-      (_ConfettiDot(color: Color(0xFFF97316), size: 8,  shape: BoxShape.circle),    0.88, 0.30),
-      (_ConfettiDot(color: Color(0xFFF87171), size: 10, shape: BoxShape.circle),    0.70, 0.05),
-      (_ConfettiDot(color: Color(0xFF60A5FA), size: 8,  shape: BoxShape.rectangle), 0.30, 0.03),
-    ];
-    return dots
-        .map((d) => Positioned(
-              left: MediaQueryData.fromView(WidgetsBinding
-                          .instance.platformDispatcher.views.first)
-                      .size
-                      .width *
-                  d.$2,
-              top: MediaQueryData.fromView(WidgetsBinding
-                          .instance.platformDispatcher.views.first)
-                      .size
-                      .height *
-                  d.$3,
-              child: Transform.rotate(angle: 0.6, child: d.$1),
-            ))
-        .toList();
-  }
-}
-
-class _ConfettiDot extends StatelessWidget {
-  final Color color;
-  final double size;
-  final BoxShape shape;
-  const _ConfettiDot(
-      {required this.color, required this.size, required this.shape});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(color: color, shape: shape),
-      );
 }

@@ -39,15 +39,16 @@ class TeacherDashboardData {
 //
 // Kept separate from teacherDashboardProvider so that realtime participation
 // updates don't cause the class-code card to flash back to a loading state.
-final teacherClassCodeProvider = FutureProvider<String>((ref) async {
-  final profile = await ref.read(currentUserProfileProvider.future);
-  final classId = profile?['class_id'] as String? ?? '';
-  if (classId.isEmpty) return '—';
+// Queries classes.teacher_id directly — does not depend on user_profiles.class_id.
+final teacherClassCodeProvider = FutureProvider.autoDispose<String>((ref) async {
+  final profile = await ref.watch(currentUserProfileProvider.future);
+  final teacherId = profile?['id'] as String?;
+  if (teacherId == null) return '—';
 
   final row = await Supabase.instance.client
       .from('classes')
       .select('class_code')
-      .eq('id', classId)
+      .eq('teacher_id', teacherId)
       .maybeSingle();
   return row?['class_code'] as String? ?? '—';
 });

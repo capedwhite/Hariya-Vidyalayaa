@@ -57,14 +57,13 @@ class QuizQuestion {
 }
 
 class GeminiService {
-  static const _model = 'gemini-1.5-flash';
+  static const _model = 'gemini-2.5-flash';
   static const _apiKey = Env.geminiApiKey;
   static const _geminiUrl =
-      'https://generativelanguage.googleapis.com/v1/models/$_model:generateContent?key=$_apiKey';
+      'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent?key=$_apiKey';
 
-  // Supabase edge function URL for transcript fetching
-  static const _transcriptFunctionUrl =
-      'https://zbtlknqllozktiijvdtl.supabase.co/functions/v1/get-transcript';
+  static const _supadataUrl =
+      'https://api.supadata.ai/v1/youtube/transcript';
 
   static const _systemInstruction =
       'You are an educational quiz creator for a school climate and sustainability '
@@ -132,8 +131,8 @@ JSON structure:
     String videoTitle,
   ) async {
     try {
-      // Step 1: Fetch transcript from edge function
-      final transcript = await _fetchTranscriptFromEdgeFunction(videoUrl);
+      // Step 1: Fetch transcript from Supadata
+      final transcript = await _fetchTranscriptFromSupadata(videoUrl);
 
       // Step 2: Generate quiz questions from transcript using Gemini
       return await _callGemini(
@@ -154,71 +153,51 @@ JSON structure:
     }
   }
 
-  /// Fetches the video transcript from Supabase edge function.
-  static Future<String> _fetchTranscriptFromEdgeFunction(
-    String videoUrl,
-  ) async {
+  /// Fetches the YouTube video transcript from Supadata API.
+  /// Response shape: { "content": [{ "text": "..." }, ...] }
+  static Future<String> _fetchTranscriptFromSupadata(String videoUrl) async {
     final client = HttpClient();
     try {
-      // Log the URL being called
-      print('[GeminiService] Calling transcript edge function at: $_transcriptFunctionUrl');
-      print('[GeminiService] Request body: ${jsonEncode({'url': videoUrl})}');
+      final uri = Uri.parse(
+        '$_supadataUrl?url=${Uri.encodeComponent(videoUrl)}',
+      );
+      final request = await client.getUrl(uri);
+      request.headers
+        ..set(HttpHeaders.acceptHeader, 'application/json')
+        ..set('x-api-key', Env.supadataApiKey);
 
-      try {
-        final request = await client.postUrl(Uri.parse(_transcriptFunctionUrl));
-        request.headers
-          ..set(HttpHeaders.contentTypeHeader, 'application/json')
-          ..set(HttpHeaders.acceptHeader, 'application/json')
-          ..set('Authorization', 'Bearer ${Env.supabaseAnonKey}')
-          ..set('apikey', Env.supabaseAnonKey);
-        request.write(jsonEncode({'url': videoUrl}));
+      final response = await request.close();
+      final responseBody = await response.transform(utf8.decoder).join();
 
-        final response = await request.close();
-        final responseBody = await response.transform(utf8.decoder).join();
-
-        print('[GeminiService] Response status: ${response.statusCode}');
-        print('[GeminiService] Response body: $responseBody');
-
-        if (response.statusCode != 200) {
-          final errorJson = jsonDecode(responseBody) as Map<String, dynamic>;
-          final errorMsg = errorJson['error'] as String? ?? 'Unknown error';
-          print('[GeminiService] Edge function returned error: $errorMsg');
-          throw Exception(errorMsg);
-        }
-
-        final data = jsonDecode(responseBody) as Map<String, dynamic>;
-        final transcript = data['transcript'] as String?;
-        if (transcript == null || transcript.isEmpty) {
-          print('[GeminiService] Transcript is null or empty from edge function response');
-          throw Exception('Transcript is empty or missing from response');
-        }
-
-        print('[GeminiService] Successfully fetched transcript (${transcript.length} chars)');
-        return transcript;
-      } on SocketException catch (e) {
-        print('[GeminiService] SocketException: ${e.runtimeType}');
-        print('[GeminiService] Error message: ${e.message}');
-        print('[GeminiService] Error address: ${e.address}');
-        print('[GeminiService] Error port: ${e.port}');
-        print('[GeminiService] OS Error code: ${e.osError?.errorCode}');
-        rethrow;
-      } on HttpException catch (e) {
-        print('[GeminiService] HttpException: ${e.runtimeType}');
-        print('[GeminiService] Error message: ${e.message}');
-        print('[GeminiService] Error uri: ${e.uri}');
-        rethrow;
-      } catch (e) {
-        print('[GeminiService] Unexpected error: ${e.runtimeType}');
-        print('[GeminiService] Error message: $e');
-        rethrow;
+      if (response.statusCode != 200) {
+        throw Exception(
+          'Supadata returned ${response.statusCode}. '
+          'Make sure the video is public and has captions. '
+          'Details: $responseBody',
+        );
       }
-    } catch (e) {
-      print('[GeminiService] Final exception caught: ${e.runtimeType}');
-      print('[GeminiService] Final error message: $e');
-      rethrow;
+
+      final data = jsonDecode(responseBody) as Map<String, dynamic>;
+      final content = data['content'] as List?;
+      if (content == null || content.isEmpty) {
+        throw Exception(
+          'No transcript content returned. '
+          'The video may not have captions enabled.',
+        );
+      }
+
+      final transcript = content
+          .map((e) => (e as Map<String, dynamic>)['text'] as String? ?? '')
+          .where((t) => t.isNotEmpty)
+          .join(' ');
+
+      if (transcript.isEmpty) {
+        throw Exception('Transcript is empty after joining all segments.');
+      }
+
+      return transcript;
     } finally {
       client.close();
-      print('[GeminiService] HttpClient closed');
     }
   }
 

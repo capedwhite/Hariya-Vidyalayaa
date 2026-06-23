@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../../data/auth_repository_impl.dart';
@@ -218,12 +218,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = ref.watch(appTranslationsProvider);
     final steps = [
-      S.onboardingStep1,
-      S.onboardingStep2,
-      S.onboardingStep3,
-      S.onboardingStep4,
-      S.onboardingStep5,
+      t.onboardingStep1,
+      t.onboardingStep2,
+      t.onboardingStep3,
+      t.onboardingStep4,
+      t.onboardingStep5,
     ];
     final stepIcons = [
       Icons.person_outline_rounded,
@@ -266,7 +267,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      S.onboardingTitle,
+                      t.onboardingTitle,
                       style: Theme.of(context)
                           .textTheme
                           .titleLarge!
@@ -291,7 +292,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             color: AppTheme.primary, size: 16),
                         const SizedBox(width: 4),
                         Text(
-                          '0 ${S.onboardingStreak}',
+                          '0 ${t.onboardingStreak}',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -335,7 +336,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 children: [
                   _StepPage(
                     sectionNumber: 1,
-                    sectionTitle: S.onboardingStep1,
+                    sectionTitle: t.onboardingStep1,
                     icon: Icons.person_outline_rounded,
                     totalQuestions: 2,
                     completedCount:
@@ -343,7 +344,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     children: [
                       _DropdownQuestion(
                         questionNumber: 1,
-                        question: S.onboardingGrade,
+                        question: t.onboardingGrade,
                         value: _grade,
                         options: _grades,
                         onChanged: (v) => setState(() => _grade = v),
@@ -351,7 +352,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       const SizedBox(height: 16),
                       _DropdownQuestion(
                         questionNumber: 2,
-                        question: S.onboardingAge,
+                        question: t.onboardingAge,
                         value: _age,
                         options: _ages,
                         onChanged: (v) => setState(() => _age = v),
@@ -360,7 +361,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                   _StepPage(
                     sectionNumber: 2,
-                    sectionTitle: S.onboardingStep2,
+                    sectionTitle: t.onboardingStep2,
                     icon: Icons.directions_walk_rounded,
                     totalQuestions: 2,
                     completedCount: (_distanceKm != null ? 1 : 0) +
@@ -377,7 +378,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       const SizedBox(height: 16),
                       _DropdownQuestion(
                         questionNumber: 2,
-                        question: S.onboardingTransport,
+                        question: t.onboardingTransport,
                         value: _transportPreference,
                         options: _transports,
                         onChanged: (v) =>
@@ -387,7 +388,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                   _StepPage(
                     sectionNumber: 3,
-                    sectionTitle: S.onboardingStep3,
+                    sectionTitle: t.onboardingStep3,
                     icon: Icons.bolt_rounded,
                     totalQuestions: 2,
                     completedCount: (_energyType != null ? 1 : 0) +
@@ -395,7 +396,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     children: [
                       _DropdownQuestion(
                         questionNumber: 1,
-                        question: S.onboardingEnergyType,
+                        question: t.onboardingEnergyType,
                         value: _energyType,
                         options: _energyTypes,
                         onChanged: (v) => setState(() => _energyType = v),
@@ -403,7 +404,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       const SizedBox(height: 16),
                       _DropdownQuestion(
                         questionNumber: 2,
-                        question: S.onboardingCookingFuel,
+                        question: t.onboardingCookingFuel,
                         value: _cookingFuel,
                         options: _fuels,
                         onChanged: (v) => setState(() => _cookingFuel = v),
@@ -412,14 +413,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                   _StepPage(
                     sectionNumber: 4,
-                    sectionTitle: S.onboardingStep4,
+                    sectionTitle: t.onboardingStep4,
                     icon: Icons.eco_rounded,
                     totalQuestions: 2,
                     completedCount: (_waterSource != null ? 1 : 0) + 1,
                     children: [
                       _DropdownQuestion(
                         questionNumber: 1,
-                        question: S.onboardingWaterSource,
+                        question: t.onboardingWaterSource,
                         value: _waterSource,
                         options: _waterSources,
                         onChanged: (v) => setState(() => _waterSource = v),
@@ -427,7 +428,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       const SizedBox(height: 16),
                       _YesNoQuestion(
                         questionNumber: 2,
-                        question: S.onboardingAgriculture,
+                        question: t.onboardingAgriculture,
                         value: _hasAgriculturalLand,
                         onChanged: (v) =>
                             setState(() => _hasAgriculturalLand = v),
@@ -477,8 +478,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         )
                       : Text(
                           _currentStep < 4
-                              ? S.onboardingNext
-                              : S.onboardingFinish,
+                              ? t.onboardingNext
+                              : t.onboardingFinish,
                           style: const TextStyle(
                               fontSize: 15, fontWeight: FontWeight.w700),
                         ),
@@ -493,7 +494,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 }
 
 // ── Step pill indicator ───────────────────────────────────────────────────────
-class _StepPill extends StatelessWidget {
+class _StepPill extends ConsumerWidget {
   final IconData icon;
   final String label;
   final bool active;
@@ -507,7 +508,7 @@ class _StepPill extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final Color iconBg = done
         ? AppTheme.primary
         : active
@@ -550,7 +551,7 @@ class _StepPill extends StatelessWidget {
 }
 
 // ── A single step page wrapper ─────────────────────────────────────────────
-class _StepPage extends StatelessWidget {
+class _StepPage extends ConsumerWidget {
   final int sectionNumber;
   final String sectionTitle;
   final IconData icon;
@@ -568,7 +569,7 @@ class _StepPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
@@ -666,7 +667,7 @@ class _StepPage extends StatelessWidget {
 }
 
 // ── Dropdown question ───────────────────────────────────────────────────────
-class _DropdownQuestion extends StatelessWidget {
+class _DropdownQuestion extends ConsumerWidget {
   final int questionNumber;
   final String question;
   final String? value;
@@ -682,7 +683,7 @@ class _DropdownQuestion extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -756,7 +757,7 @@ class _DropdownQuestion extends StatelessWidget {
 }
 
 // ── Distance question (dropdown + manual input when > 10 km) ────────────────
-class _DistanceQuestion extends StatelessWidget {
+class _DistanceQuestion extends ConsumerWidget {
   final int questionNumber;
   final String? value;
   final List<String> options;
@@ -774,7 +775,8 @@ class _DistanceQuestion extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -801,7 +803,7 @@ class _DistanceQuestion extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                S.onboardingDistance,
+                t.onboardingDistance,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -884,7 +886,7 @@ class _DistanceQuestion extends StatelessWidget {
 }
 
 // ── Yes/No question ─────────────────────────────────────────────────────────
-class _YesNoQuestion extends StatelessWidget {
+class _YesNoQuestion extends ConsumerWidget {
   final int questionNumber;
   final String question;
   final bool value;
@@ -898,7 +900,8 @@ class _YesNoQuestion extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -939,13 +942,13 @@ class _YesNoQuestion extends StatelessWidget {
         Row(
           children: [
             _ToggleBtn(
-              label: S.checkInYes,
+              label: t.checkInYes,
               selected: value,
               onTap: () => onChanged(true),
             ),
             const SizedBox(width: 12),
             _ToggleBtn(
-              label: S.checkInNo,
+              label: t.checkInNo,
               selected: !value,
               onTap: () => onChanged(false),
             ),
@@ -956,7 +959,7 @@ class _YesNoQuestion extends StatelessWidget {
   }
 }
 
-class _ToggleBtn extends StatelessWidget {
+class _ToggleBtn extends ConsumerWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -964,7 +967,7 @@ class _ToggleBtn extends StatelessWidget {
       {required this.label, required this.selected, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -992,7 +995,7 @@ class _ToggleBtn extends StatelessWidget {
 }
 
 // ── Preview page (step 5) ───────────────────────────────────────────────────
-class _PreviewPage extends StatelessWidget {
+class _PreviewPage extends ConsumerWidget {
   final String? grade;
   final String? distanceKm;
   final String? energyType;
@@ -1000,7 +1003,8 @@ class _PreviewPage extends StatelessWidget {
   const _PreviewPage({this.grade, this.distanceKm, this.energyType});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -1030,7 +1034,7 @@ class _PreviewPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  S.climateIdentityDesc,
+                  t.climateIdentityDesc,
                   style: const TextStyle(
                     fontSize: 14,
                     color: Colors.white70,
@@ -1079,7 +1083,7 @@ class _PreviewPage extends StatelessWidget {
   }
 }
 
-class _SummaryRow extends StatelessWidget {
+class _SummaryRow extends ConsumerWidget {
   final IconData icon;
   final String label;
   final String value;
@@ -1087,7 +1091,7 @@ class _SummaryRow extends StatelessWidget {
       {required this.icon, required this.label, required this.value});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

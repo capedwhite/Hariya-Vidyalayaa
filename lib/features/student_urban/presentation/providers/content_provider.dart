@@ -40,7 +40,8 @@ final completedVideoIdsProvider =
 
 // ── Quizzes ───────────────────────────────────────────────────────────────────
 
-/// Quiz groups (distinct topic+video combos) published for the student's school.
+/// Quiz groups (distinct by video_id) for the student's school.
+/// Each group includes the video title so the UI has a label to display.
 final studentQuizGroupsProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
   final profile  = await ref.watch(currentUserProfileProvider.future);
@@ -49,22 +50,48 @@ final studentQuizGroupsProvider =
 
   final rows = await Supabase.instance.client
       .from('quizzes')
-      .select('topic, video_id, id')
-      .eq('school_id', schoolId)
-      .eq('status', 'published');
+      .select('video_id, id')
+      .eq('school_id', schoolId);
 
+  // Group by video_id
   final groups = <String, Map<String, dynamic>>{};
   for (final r in rows as List) {
-    final key = '${r['topic']}||${r['video_id'] ?? ''}';
+    final videoId = r['video_id'] as String?;
+    final key = videoId ?? '__general__';
     if (!groups.containsKey(key)) {
       groups[key] = {
-        'topic':    r['topic'],
-        'video_id': r['video_id'],
+        'video_id': videoId,
+        'title':    'General Quiz',
         'count':    0,
       };
     }
     groups[key]!['count'] = (groups[key]!['count'] as int) + 1;
   }
+
+  // Fetch video titles for groups that have a video_id
+  final videoIds = groups.values
+      .map((g) => g['video_id'] as String?)
+      .where((id) => id != null)
+      .cast<String>()
+      .toList();
+
+  if (videoIds.isNotEmpty) {
+    final videoRows = await Supabase.instance.client
+        .from('videos')
+        .select('id, title_en')
+        .inFilter('id', videoIds);
+
+    final titleMap = <String, String>{
+      for (final v in videoRows as List)
+        v['id'] as String: v['title_en'] as String? ?? 'Video Quiz',
+    };
+
+    for (final g in groups.values) {
+      final vid = g['video_id'] as String?;
+      if (vid != null) g['title'] = titleMap[vid] ?? 'Video Quiz';
+    }
+  }
+
   return groups.values.toList();
 });
 
@@ -92,10 +119,7 @@ class MarkVideoWatchedNotifier extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
 
-  Future<bool> markWatched({
-    required String videoId,
-    required int xpReward,
-  }) async {
+  Future<bool> markWatched({required String videoId}) async {
     final profile = await ref.read(currentUserProfileProvider.future);
     final userId  = profile?['id'] as String? ?? '';
 
@@ -106,30 +130,16 @@ class MarkVideoWatchedNotifier extends AsyncNotifier<void> {
         .eq('user_id', userId)
         .eq('video_id', videoId)
         .limit(1);
-    if ((existing as List).isNotEmpty) return false; // already done, no XP
+    if ((existing as List).isNotEmpty) return false; // already marked
 
     await Supabase.instance.client.from('content_completions').insert({
       'user_id':  userId,
       'video_id': videoId,
     });
 
-    // Award XP atomically — avoids read-then-add race with concurrent XP sources
-    await Supabase.instance.client.rpc('increment_user_xp', params: {
-      'p_user_id': userId,
-      'p_amount':  xpReward,
-    });
-
-    // Log XP event
-    await Supabase.instance.client.from('xp_events').insert({
-      'user_id':      userId,
-      'source':       'video_complete',
-      'xp_awarded':   xpReward,
-      'reference_id': videoId,
-    });
-
-    ref.invalidate(currentUserProfileProvider);
+    // XP is awarded through quiz completion, not video watching
     ref.invalidate(completedVideoIdsProvider);
-    return true; // awarded XP
+    return true;
   }
 }
 
