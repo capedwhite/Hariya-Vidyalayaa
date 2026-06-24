@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
+import '../../../../shared/widgets/lang_toggle.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/principal_dashboard_provider.dart';
 import '../widgets/principal_bottom_nav.dart';
@@ -82,21 +84,21 @@ class _PrincipalHeader extends ConsumerWidget {
   final String name;
   const _PrincipalHeader({required this.name});
 
-  Future<void> _logout(BuildContext context, WidgetRef ref) async {
+  Future<void> _logout(BuildContext context, WidgetRef ref, AppTranslations t) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Log out'),
-        content: const Text('Are you sure you want to log out?'),
+        title: Text(t.commonLogOut),
+        content: Text(t.commonLogOutConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(t.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Log out',
-                style: TextStyle(color: Colors.red)),
+            child: Text(t.commonLogOut,
+                style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -119,8 +121,8 @@ class _PrincipalHeader extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Good morning,',
-                  style: TextStyle(fontSize: 14, color: AppTheme.gray400),
+                  t.commonGoodMorning,
+                  style: const TextStyle(fontSize: 14, color: AppTheme.gray400),
                 ),
                 Text(
                   name,
@@ -149,9 +151,11 @@ class _PrincipalHeader extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
+          const LangToggle(),
+          const SizedBox(width: 8),
           GestureDetector(
-            onTap: () => _logout(context, ref),
+            onTap: () => _logout(context, ref, t),
             child: Container(
               width: 38,
               height: 38,

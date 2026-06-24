@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/lang_toggle.dart';
 
 class LandingScreen extends StatelessWidget {
   const LandingScreen({super.key});
@@ -40,9 +41,18 @@ class LandingScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // ── Language toggle ───────────────────────────────────────────
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: const [LangToggle()],
+                  ),
+                ),
+
                 // ── Logo + brand name ─────────────────────────────────────────
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(32, 20, 32, 0),
+                  padding: const EdgeInsets.fromLTRB(32, 12, 32, 0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,

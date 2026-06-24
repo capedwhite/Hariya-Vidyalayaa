@@ -28,8 +28,7 @@ class StudentBottomNav extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t    = ref.watch(appTranslationsProvider);
-    final lang = ref.watch(languageProvider);
+    final t = ref.watch(appTranslationsProvider);
 
     final labels = [
       t.navHome,
@@ -66,10 +65,6 @@ class StudentBottomNav extends ConsumerWidget {
                   if (currentIndex != i) context.go(_routes[i]);
                 },
               )),
-              _LangToggle(
-                lang: lang,
-                onToggle: () => ref.read(languageProvider.notifier).toggle(),
-              ),
             ],
           ),
         ),
@@ -123,55 +118,3 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-class _LangToggle extends StatelessWidget {
-  final String lang;
-  final VoidCallback onToggle;
-  const _LangToggle({required this.lang, required this.onToggle});
-
-  @override
-  Widget build(BuildContext context) {
-    final isNe   = lang == 'ne';
-    final label  = isNe ? 'EN' : 'ने';
-    final bgColor = isNe ? AppTheme.primary : AppTheme.bgMint;
-    final fgColor = isNe ? Colors.white : AppTheme.primary;
-
-    return GestureDetector(
-      onTap: onToggle,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 46,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppTheme.primary, width: 1.2),
-              ),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: fgColor,
-                ),
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              'LANG',
-              style: const TextStyle(
-                fontSize: 7,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.slate400,
-                letterSpacing: 0.4,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
