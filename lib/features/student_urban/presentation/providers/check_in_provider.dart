@@ -321,8 +321,11 @@ class CheckInNotifier extends Notifier<CheckInState> {
     // 5. Invalidate dashboard + profile providers so UI refreshes immediately
     ref.invalidate(currentUserProfileProvider);
     ref.invalidate(weekLogsProvider);
+    ref.invalidate(prevWeekLogsProvider);
     ref.invalidate(todayLogProvider);
     ref.invalidate(studentBadgesProvider);
+    ref.invalidate(weeklyAnalysisProvider);
+    ref.invalidate(geminiAnalysisProvider);
   }
 
   static String _genId() {
