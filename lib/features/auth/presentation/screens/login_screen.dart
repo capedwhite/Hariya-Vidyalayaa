@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/app_theme.dart';
 import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/lang_toggle.dart';
 import '../providers/auth_provider.dart';
 
 enum _Role { student, teacher, principal }
@@ -79,9 +80,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
+              // Language toggle
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: const [LangToggle()],
+                ),
+              ),
               // Top illustration area
               SizedBox(
-                height: 140,
+                height: 116,
                 child: Center(
                   child: Container(
                     width: 100,

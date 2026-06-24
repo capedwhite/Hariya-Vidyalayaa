@@ -9,6 +9,7 @@ import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../features/auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
+import '../../../../shared/widgets/lang_toggle.dart';
 import '../providers/teacher_dashboard_provider.dart';
 import '_teacher_bottom_nav.dart';
 
@@ -202,25 +203,27 @@ class _TeacherHeader extends ConsumerWidget {
             ),
             child: const Icon(Icons.person_rounded, color: AppTheme.primary, size: 28),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
+          const LangToggle(),
+          const SizedBox(width: 8),
           // Logout button
           GestureDetector(
             onTap: () async {
               final confirmed = await showDialog<bool>(
                 context: context,
                 builder: (_) => AlertDialog(
-                  title: const Text('Log out'),
-                  content: const Text('Are you sure you want to log out?'),
+                  title: Text(t.commonLogOut),
+                  content: Text(t.commonLogOutConfirm),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
+                      child: Text(t.commonCancel),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text(
-                        'Log out',
-                        style: TextStyle(color: Colors.red),
+                      child: Text(
+                        t.commonLogOut,
+                        style: const TextStyle(color: Colors.red),
                       ),
                     ),
                   ],

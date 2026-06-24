@@ -6,6 +6,7 @@ import '../../../../core/app_theme.dart';
 import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../features/auth/presentation/providers/auth_provider.dart';
+import '../../../../shared/widgets/lang_toggle.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../providers/dashboard_data_provider.dart';
 import '_student_bottom_nav.dart';
@@ -59,6 +60,30 @@ class _ProfileBody extends ConsumerWidget {
             ),
             child: Column(
               children: [
+                // Back + language toggle row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    GestureDetector(
+                      onTap: () => context.go(AppRoutes.studentDashboard),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.20),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                    const LangToggle(),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 // Avatar
                 Container(
                   width: 88,
@@ -610,6 +635,8 @@ class _ActionsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext ctx, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -627,26 +654,19 @@ class _ActionsCard extends ConsumerWidget {
         children: [
           _ActionTile(
             icon: Icons.edit_outlined,
-            label: 'Edit Profile',
+            label: t.settingsEditProfile,
             onTap: () {},
           ),
           Divider(height: 1, color: AppTheme.borderLight),
           _ActionTile(
             icon: Icons.notifications_outlined,
-            label: 'Notifications',
-            onTap: () {},
-          ),
-          Divider(height: 1, color: AppTheme.borderLight),
-          _ActionTile(
-            icon: Icons.language_rounded,
-            label: 'Language',
-            trailing: 'English',
+            label: t.settingsNotifications,
             onTap: () {},
           ),
           Divider(height: 1, color: AppTheme.borderLight),
           _ActionTile(
             icon: Icons.logout_rounded,
-            label: 'Sign Out',
+            label: t.settingsSignOut,
             color: const Color(0xFFE85008),
             onTap: () async {
               await ref.read(authNotifierProvider.notifier).logout();
@@ -662,13 +682,11 @@ class _ActionsCard extends ConsumerWidget {
 class _ActionTile extends ConsumerWidget {
   final IconData icon;
   final String label;
-  final String? trailing;
   final Color? color;
   final VoidCallback onTap;
   const _ActionTile(
       {required this.icon,
       required this.label,
-      this.trailing,
       this.color,
       required this.onTap});
 
@@ -685,16 +703,8 @@ class _ActionTile extends ConsumerWidget {
           color: c,
         ),
       ),
-      trailing: trailing != null
-          ? Text(
-              trailing!,
-              style: TextStyle(
-                fontSize: 12,
-                color: AppTheme.gray400,
-              ),
-            )
-          : const Icon(Icons.chevron_right_rounded,
-              color: AppTheme.gray400, size: 20),
+      trailing: const Icon(Icons.chevron_right_rounded,
+          color: AppTheme.gray400, size: 20),
       onTap: onTap,
     );
   }

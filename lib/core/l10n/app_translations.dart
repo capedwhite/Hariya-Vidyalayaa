@@ -290,12 +290,72 @@ class AppTranslations {
   String get aiChangeNone        => _ne ? 'पहिलो साता'                             : S.aiChangeNone;
 
   // ── Common ─────────────────────────────────────────────────────────────────
-  String get commonKg      => _ne ? 'kg'                                 : S.commonKg;
-  String get commonXp      => _ne ? 'XP'                                 : S.commonXp;
-  String get commonDays    => _ne ? 'दिन'                                : S.commonDays;
-  String get commonOk      => _ne ? 'ठीक छ'                             : S.commonOk;
-  String get commonCancel  => _ne ? 'रद्द गर्नुहोस्'                    : S.commonCancel;
-  String get commonError   => _ne ? 'केही गलत भयो। फेरि प्रयास गर्नुहोस्।' : S.commonError;
-  String get commonLoading => _ne ? 'लोड हुँदैछ...'                     : S.commonLoading;
-  String get commonRetry   => _ne ? 'फेरि प्रयास'                       : S.commonRetry;
+  String get commonKg           => _ne ? 'kg'                                       : S.commonKg;
+  String get commonXp           => _ne ? 'XP'                                       : S.commonXp;
+  String get commonDays         => _ne ? 'दिन'                                      : S.commonDays;
+  String get commonOk           => _ne ? 'ठीक छ'                                   : S.commonOk;
+  String get commonCancel       => _ne ? 'रद्द गर्नुहोस्'                          : S.commonCancel;
+  String get commonError        => _ne ? 'केही गलत भयो। फेरि प्रयास गर्नुहोस्।'   : S.commonError;
+  String get commonLoading      => _ne ? 'लोड हुँदैछ...'                            : S.commonLoading;
+  String get commonRetry        => _ne ? 'फेरि प्रयास'                              : S.commonRetry;
+  String get commonLogOut       => _ne ? 'लग आउट'                                  : S.commonLogOut;
+  String get commonLogOutConfirm => _ne ? 'के तपाईं साँच्चै लग आउट गर्न चाहनुहुन्छ?' : S.commonLogOutConfirm;
+  String get commonGoodMorning  => _ne ? 'शुभ प्रभात,'                             : S.commonGoodMorning;
+
+  // ── Onboarding (new single-page flow) ─────────────────────────────────────
+  String get onboardingDistanceQ   => _ne ? 'तपाईंको घर विद्यालयबाट कति टाढा छ?' : S.onboardingDistanceQ;
+  String get onboardingAreaQ       => _ne ? 'तपाईं कस्तो क्षेत्रमा बस्नुहुन्छ?'  : S.onboardingAreaQ;
+  String get onboardingDistanceLt1  => _ne ? '१ किमी भन्दा कम'                    : S.onboardingDistanceLt1;
+  String get onboardingDistance1t3  => _ne ? '१–३ किमी'                           : S.onboardingDistance1t3;
+  String get onboardingDistance3t5  => _ne ? '३–५ किमी'                           : S.onboardingDistance3t5;
+  String get onboardingDistance5t10 => _ne ? '५–१० किमी'                          : S.onboardingDistance5t10;
+  String get onboardingDistanceGt10 => _ne ? '१० किमी भन्दा बढी'                  : S.onboardingDistanceGt10;
+  String get onboardingAreaUrban    => _ne ? 'शहरी'                               : S.onboardingAreaUrban;
+  String get onboardingAreaUrbanSub => _ne ? 'सहरी क्षेत्र'                       : S.onboardingAreaUrbanSub;
+  String get onboardingAreaRural    => _ne ? 'ग्रामीण'                            : S.onboardingAreaRural;
+  String get onboardingAreaRuralSub => _ne ? 'गाउँ / सहर बाहिर'                  : S.onboardingAreaRuralSub;
+  String get onboardingEnterDistance => _ne ? 'दूरी प्रविष्ट गर्नुहोस्'           : S.onboardingEnterDistance;
+  String get onboardingReadyTitle   => _ne ? 'तपाईंको प्रभाव खोजौं'               : S.onboardingReadyTitle;
+  String get onboardingReadyBody    => _ne ? 'तपाईंको इको प्रोफाइल तयार छ! अब आफ्नो पहिलो दैनिक चेक-इन जवाफ दिनुहोस् र हेर्नुहोस् तपाईंका छनोटले ग्रहमा कस्तो असर पार्छ।' : S.onboardingReadyBody;
+  String get onboarding0DayStreak   => _ne ? '० दिन स्ट्रीक'                      : S.onboarding0DayStreak;
+
+  // ── AI Analysis screen ─────────────────────────────────────────────────────
+  String get analysisWeeklyReport  => _ne ? 'साप्ताहिक कार्बन रिपोर्ट'                              : S.analysisWeeklyReport;
+  String get analysisNoData        => _ne ? 'अझै डेटा छैन'                                         : S.analysisNoData;
+  String get analysisNoDataSub     => _ne ? 'हरिया AI ले तपाईंको कार्बन फुटप्रिन्ट विश्लेषण गर्न पहिलो दैनिक चेक-इन पूरा गर्नुहोस्।' : S.analysisNoDataSub;
+  String get analysisStartCheckIn  => _ne ? 'चेक-इन सुरु गर्नुहोस्'                                : S.analysisStartCheckIn;
+  String get analysisLoadError     => _ne ? 'डेटा लोड हुन सकेन। इन्टरनेट जाँच गर्नुहोस्।'        : S.analysisLoadError;
+  String get analysisAnalysisError => _ne ? 'विश्लेषण लोड हुन सकेन।'                              : S.analysisAnalysisError;
+  String get analysisWeeklyImpact  => _ne ? 'साप्ताहिक प्रभाव'                                    : S.analysisWeeklyImpact;
+  String get analysisCo2Produced   => _ne ? 'CO₂ उत्पादन'                                         : S.analysisCo2Produced;
+  String get analysisCo2Saved      => _ne ? 'CO₂ बचत'                                             : S.analysisCo2Saved;
+  String get analysisDaysIn        => _ne ? 'चेक-इन गरिएका दिनहरू'                                : S.analysisDaysIn;
+  String get analysisXpEarned      => _ne ? 'XP कमाइयो'                                           : S.analysisXpEarned;
+  String get analysisSameLastWeek  => _ne ? 'गत साताको समान'                                      : S.analysisSameLastWeek;
+  String get analysisBetterLastWk  => _ne ? '% गत साताभन्दा राम्रो'                               : S.analysisBetterLastWk;
+  String get analysisWorseLastWk   => _ne ? '% गत साताभन्दा खराब'                                 : S.analysisWorseLastWk;
+  String get analysisCo2Breakdown  => _ne ? 'CO₂ विवरण'                                           : S.analysisCo2Breakdown;
+  String get analysisPersonalized  => _ne ? 'व्यक्तिगत सुझावहरू'                                  : S.analysisPersonalized;
+  String get analysisLogMoreDays   => _ne ? 'वास्तविक संसारको बचत हेर्न थप दिन लग गर्नुहोस्।'    : S.analysisLogMoreDays;
+  String get analysisEquivPrefix   => _ne ? 'तपाईंको '                                             : S.analysisEquivPrefix;
+  String get analysisEquivSuffix   => _ne ? ' kg CO₂ यस साता बचत बराबर:'                         : S.analysisEquivSuffix;
+  String get analysisPhoneTitle    => _ne ? 'स्मार्टफोन चार्जहरू'                                  : S.analysisPhoneTitle;
+  String get analysisPhoneSub      => _ne ? 'तपाईंको CO₂ बचतबाट'                                  : S.analysisPhoneSub;
+  String get analysisLedTitle      => _ne ? 'LED बल्ब घण्टाहरू'                                    : S.analysisLedTitle;
+  String get analysisLedSub        => _ne ? 'बचाइएको ऊर्जाबाट १० W बल्ब'                          : S.analysisLedSub;
+  String get analysisTreeTitle     => _ne ? 'रूख-हप्ता अफसेट'                                      : S.analysisTreeTitle;
+  String get analysisTreeSub       => _ne ? 'रूखले CO₂ अवशोषण गर्दै'                              : S.analysisTreeSub;
+  String get analysisCarTitle      => _ne ? 'कार किलोमिटर जोगाइयो'                                : S.analysisCarTitle;
+  String get analysisCarSub        => _ne ? 'समकक्ष सडक उत्सर्जन अफसेट'                          : S.analysisCarSub;
+  String get analysisThinking      => _ne ? 'हरिया AI सोच्दैछ…'                                   : S.analysisThinking;
+  String get analysisWriting       => _ne ? 'हरिया AI तपाईंको सन्देश लेख्दैछ…'                   : S.analysisWriting;
+  String get analysisDayStreak     => _ne ? 'दिन स्ट्रीक'                                         : S.analysisDayStreak;
+
+  // ── Settings / language switcher ───────────────────────────────────────────
+  String get settingsLanguage     => _ne ? 'भाषा'                 : S.settingsLanguage;
+  String get settingsLangEnglish  => _ne ? 'English'              : S.settingsLangEnglish;
+  String get settingsLangNepali   => _ne ? 'नेपाली'               : S.settingsLangNepali;
+  String get settingsEditProfile  => _ne ? 'प्रोफाइल सम्पादन'    : S.settingsEditProfile;
+  String get settingsNotifications => _ne ? 'सूचनाहरू'            : S.settingsNotifications;
+  String get settingsSignOut      => _ne ? 'साइन आउट'             : S.settingsSignOut;
 }

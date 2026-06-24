@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
+import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/lang_toggle.dart';
 import '../../../../features/carbon_engine/carbon_calculator.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../../data/student_gemini_service.dart';
@@ -15,6 +17,7 @@ class StudentAnalysisScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t        = ref.watch(appTranslationsProvider);
     final profile  = ref.watch(currentUserProfileProvider).valueOrNull;
     final logsAsync = ref.watch(weekLogsProvider);
     final streak   = profile?['current_streak'] as int? ?? 0;
@@ -30,9 +33,9 @@ class StudentAnalysisScreen extends ConsumerWidget {
                 loading: () => const Center(
                   child: CircularProgressIndicator(color: AppTheme.primary),
                 ),
-                error: (_, _) => const Center(
-                  child: Text('Could not load data. Check your connection.',
-                      style: TextStyle(color: AppTheme.textMuted)),
+                error: (_, _) => Center(
+                  child: Text(t.analysisLoadError,
+                      style: const TextStyle(color: AppTheme.textMuted)),
                 ),
                 data: (logs) => logs.isEmpty
                     ? _EmptyState(onCheckIn: () => context.go(AppRoutes.studentCheckIn))
@@ -48,13 +51,14 @@ class StudentAnalysisScreen extends ConsumerWidget {
 }
 
 // ── Header ────────────────────────────────────────────────────────────────────
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   final int streak;
   final VoidCallback onBack;
   const _Header({required this.streak, required this.onBack});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
@@ -78,14 +82,16 @@ class _Header extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                const Text('AI Analysis',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
+                Text(t.aiAnalysisTitle,
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate)),
-                const Text('Weekly carbon report',
-                    style: TextStyle(fontSize: 11, color: AppTheme.gray400)),
+                Text(t.analysisWeeklyReport,
+                    style: const TextStyle(fontSize: 11, color: AppTheme.gray400)),
               ],
             ),
           ),
+          const LangToggle(),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
@@ -99,7 +105,7 @@ class _Header extends StatelessWidget {
                 const Icon(Icons.local_fire_department_rounded,
                     color: AppTheme.primary, size: 15),
                 const SizedBox(width: 4),
-                Text('$streak Day Streak',
+                Text('$streak ${t.analysisDayStreak}',
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700,
                         color: AppTheme.primary)),
               ],
@@ -112,12 +118,13 @@ class _Header extends StatelessWidget {
 }
 
 // ── Empty state ───────────────────────────────────────────────────────────────
-class _EmptyState extends StatelessWidget {
+class _EmptyState extends ConsumerWidget {
   final VoidCallback onCheckIn;
   const _EmptyState({required this.onCheckIn});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -131,13 +138,13 @@ class _EmptyState extends StatelessWidget {
               child: const Icon(Icons.eco_rounded, color: AppTheme.primary, size: 40),
             ),
             const SizedBox(height: 24),
-            const Text('No data yet',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800,
+            Text(t.analysisNoData,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800,
                     color: AppTheme.darkSlate)),
             const SizedBox(height: 10),
-            const Text(
-              'Complete your first daily check-in so Hariya AI can analyze your carbon footprint.',
-              style: TextStyle(fontSize: 14, color: AppTheme.textMuted, height: 1.5),
+            Text(
+              t.analysisNoDataSub,
+              style: const TextStyle(fontSize: 14, color: AppTheme.textMuted, height: 1.5),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 28),
@@ -149,8 +156,8 @@ class _EmptyState extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              child: const Text('Start Check-in',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              child: Text(t.analysisStartCheckIn,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             ),
           ],
         ),
@@ -161,20 +168,21 @@ class _EmptyState extends StatelessWidget {
 
 // ── Full analysis body ────────────────────────────────────────────────────────
 class _AnalysisBody extends ConsumerWidget {
-  final List logs; // List<IsarDailyLog>
+  final List logs;
   const _AnalysisBody({required this.logs});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t            = ref.watch(appTranslationsProvider);
     final analysisAsync = ref.watch(weeklyAnalysisProvider);
     final geminiAsync   = ref.watch(geminiAnalysisProvider);
 
     return analysisAsync.when(
       loading: () => const Center(
           child: CircularProgressIndicator(color: AppTheme.primary)),
-      error: (_, _) => const Center(
-          child: Text('Could not load analysis.',
-              style: TextStyle(color: AppTheme.textMuted))),
+      error: (_, _) => Center(
+          child: Text(t.analysisAnalysisError,
+              style: const TextStyle(color: AppTheme.textMuted))),
       data: (analysis) => ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
@@ -192,12 +200,13 @@ class _AnalysisBody extends ConsumerWidget {
 }
 
 // ── Weekly Impact Card ────────────────────────────────────────────────────────
-class _WeeklyImpactCard extends StatelessWidget {
+class _WeeklyImpactCard extends ConsumerWidget {
   final WeeklyAnalysisData analysis;
   const _WeeklyImpactCard({required this.analysis});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     final a = analysis;
     final total     = a.weekTotalCo2Kg;
     final saved     = a.co2SavedKg;
@@ -209,17 +218,16 @@ class _WeeklyImpactCard extends StatelessWidget {
     final pct       = a.co2ChangePercent;
 
     final changeLabel = pct == 0
-        ? 'Same as last week'
+        ? t.analysisSameLastWeek
         : pct > 0
-            ? '${pct.abs().toStringAsFixed(0)}% better than last week'
-            : '${pct.abs().toStringAsFixed(0)}% worse than last week';
+            ? '${pct.abs().toStringAsFixed(0)}${t.analysisBetterLastWk}'
+            : '${pct.abs().toStringAsFixed(0)}${t.analysisWorseLastWk}';
     final changeColor = pct >= 0 ? AppTheme.emerald : const Color(0xFFDC2626);
 
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Title
           Row(
             children: [
               Container(
@@ -230,9 +238,9 @@ class _WeeklyImpactCard extends StatelessWidget {
                     color: AppTheme.primary, size: 18),
               ),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Text('Weekly Impact',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(t.analysisWeeklyImpact,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate)),
               ),
               Container(
@@ -249,11 +257,10 @@ class _WeeklyImpactCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          // 4-stat grid
           Row(
             children: [
               Expanded(child: _StatBox(
-                label: 'CO₂ Produced',
+                label: t.analysisCo2Produced,
                 value: '${total.toStringAsFixed(2)} kg',
                 icon: Icons.co2_rounded,
                 iconColor: const Color(0xFFDC2626),
@@ -261,7 +268,7 @@ class _WeeklyImpactCard extends StatelessWidget {
               )),
               const SizedBox(width: 10),
               Expanded(child: _StatBox(
-                label: 'CO₂ Saved',
+                label: t.analysisCo2Saved,
                 value: '${saved.toStringAsFixed(2)} kg',
                 icon: Icons.eco_rounded,
                 iconColor: AppTheme.emerald,
@@ -273,7 +280,7 @@ class _WeeklyImpactCard extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _StatBox(
-                label: 'Days Checked In',
+                label: t.analysisDaysIn,
                 value: '$days / 7',
                 icon: Icons.calendar_today_rounded,
                 iconColor: AppTheme.infoBlue,
@@ -281,7 +288,7 @@ class _WeeklyImpactCard extends StatelessWidget {
               )),
               const SizedBox(width: 10),
               Expanded(child: _StatBox(
-                label: 'XP Earned',
+                label: t.analysisXpEarned,
                 value: '+$xp XP',
                 icon: Icons.star_rounded,
                 iconColor: const Color(0xFFD97706),
@@ -290,11 +297,10 @@ class _WeeklyImpactCard extends StatelessWidget {
             ],
           ),
 
-          // CO₂ breakdown bar
           if (total > 0) ...[
             const SizedBox(height: 18),
-            const Text('CO₂ Breakdown',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700,
+            Text(t.analysisCo2Breakdown,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700,
                     color: AppTheme.darkSlate)),
             const SizedBox(height: 8),
             _BreakdownBar(
@@ -449,19 +455,19 @@ class _LegendDot extends StatelessWidget {
 }
 
 // ── Real World Impact Card ────────────────────────────────────────────────────
-class _RealWorldImpactCard extends StatelessWidget {
+class _RealWorldImpactCard extends ConsumerWidget {
   final WeeklyAnalysisData analysis;
   const _RealWorldImpactCard({required this.analysis});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t    = ref.watch(appTranslationsProvider);
     final saved = analysis.co2SavedKg;
     final kwh   = analysis.energySavedKwh;
 
-    // All 4 comparisons calculated from real check-in data
     final phoneCharges = (saved / ImpactConstants.kgCo2PerPhoneCharge).round();
     final ledHours     = kwh > 0
-        ? (kwh * 1000 / 10).round()   // 10 W LED
+        ? (kwh * 1000 / 10).round()
         : (saved / ImpactConstants.kgCo2PerLedBulbHour).round();
     final treeWeeks    = (saved / ImpactConstants.kgCo2PerTreeWeek);
     final carKm        = (saved / ImpactConstants.kgCo2PerCarKm);
@@ -490,41 +496,41 @@ class _RealWorldImpactCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             saved <= 0
-                ? 'Log more days to see your real-world savings.'
-                : 'Your ${saved.toStringAsFixed(2)} kg CO₂ saved this week is equivalent to:',
+                ? t.analysisLogMoreDays
+                : '${t.analysisEquivPrefix}${saved.toStringAsFixed(2)}${t.analysisEquivSuffix}',
             style: const TextStyle(fontSize: 12, color: AppTheme.gray400, height: 1.4),
           ),
           const SizedBox(height: 16),
           _ImpactRow(
             emoji: '📱',
             bg: AppTheme.bgBlue,
-            title: 'Smartphone charges',
+            title: t.analysisPhoneTitle,
             value: saved > 0 ? '$phoneCharges charges' : '--',
-            sub: 'powered by your CO₂ savings',
+            sub: t.analysisPhoneSub,
           ),
           const SizedBox(height: 12),
           _ImpactRow(
             emoji: '💡',
             bg: const Color(0xFFFFFBEB),
-            title: 'LED bulb hours',
+            title: t.analysisLedTitle,
             value: saved > 0 ? '$ledHours hours' : '--',
-            sub: '10 W bulb running on saved energy',
+            sub: t.analysisLedSub,
           ),
           const SizedBox(height: 12),
           _ImpactRow(
             emoji: '🌳',
             bg: AppTheme.bgMint,
-            title: 'Tree-weeks offset',
+            title: t.analysisTreeTitle,
             value: saved > 0 ? '${treeWeeks.toStringAsFixed(1)} weeks' : '--',
-            sub: 'of a tree absorbing CO₂',
+            sub: t.analysisTreeSub,
           ),
           const SizedBox(height: 12),
           _ImpactRow(
             emoji: '🚗',
             bg: const Color(0xFFF3F4F6),
-            title: 'Car kilometres avoided',
+            title: t.analysisCarTitle,
             value: saved > 0 ? '${carKm.toStringAsFixed(1)} km' : '--',
-            sub: 'equivalent road emissions offset',
+            sub: t.analysisCarSub,
           ),
         ],
       ),
@@ -577,12 +583,13 @@ class _ImpactRow extends StatelessWidget {
 }
 
 // ── Personalized Suggestions Card ─────────────────────────────────────────────
-class _SuggestionsCard extends StatelessWidget {
+class _SuggestionsCard extends ConsumerWidget {
   final AsyncValue<GeminiStudentAnalysis> geminiAsync;
   const _SuggestionsCard({required this.geminiAsync});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -597,9 +604,9 @@ class _SuggestionsCard extends StatelessWidget {
                     color: Color(0xFFD97706), size: 17),
               ),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Text('Personalized Suggestions',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(t.analysisPersonalized,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate)),
               ),
               _HariyaBadge(),
@@ -607,7 +614,7 @@ class _SuggestionsCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           geminiAsync.when(
-            loading: () => const _LoadingRows(count: 3),
+            loading: () => _LoadingRows(count: 3),
             error: (_, _) => _fallback(),
             data: (g) => g.suggestions.isEmpty ? _fallback() : _ItemList(items: g.suggestions),
           ),
@@ -624,18 +631,15 @@ class _SuggestionsCard extends StatelessWidget {
 }
 
 // ── Motivational Card ─────────────────────────────────────────────────────────
-class _MotivationalCard extends StatelessWidget {
+class _MotivationalCard extends ConsumerWidget {
   final AsyncValue<GeminiStudentAnalysis> geminiAsync;
   const _MotivationalCard({required this.geminiAsync});
 
-  static const _fallbackLines = [
-    'Every check-in is a step toward a greener Nepal. Keep going!',
-    'Small actions today build a better tomorrow for the Himalayas.',
-    'Your choices matter — Nepal\'s future is greener because of you.',
-  ];
+  static const _fallbackLine = 'Every check-in is a step toward a greener Nepal. Keep going!';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -659,20 +663,20 @@ class _MotivationalCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: geminiAsync.when(
-              loading: () => const Text(
-                'Hariya AI is writing your message…',
-                style: TextStyle(fontSize: 13, color: Colors.white70,
+              loading: () => Text(
+                t.analysisWriting,
+                style: const TextStyle(fontSize: 13, color: Colors.white70,
                     fontStyle: FontStyle.italic, height: 1.5),
               ),
-              error: (_, _) => Text(
-                _fallbackLines[0],
-                style: const TextStyle(fontSize: 14, color: Colors.white,
+              error: (_, _) => const Text(
+                _fallbackLine,
+                style: TextStyle(fontSize: 14, color: Colors.white,
                     fontWeight: FontWeight.w600, height: 1.5),
               ),
               data: (g) {
                 final line = g.motivationalLine.isNotEmpty
                     ? g.motivationalLine
-                    : _fallbackLines[0];
+                    : _fallbackLine;
                 return Text(line,
                     style: const TextStyle(fontSize: 14, color: Colors.white,
                         fontWeight: FontWeight.w600, height: 1.5));
@@ -730,12 +734,13 @@ class _ItemList extends StatelessWidget {
   }
 }
 
-class _LoadingRows extends StatelessWidget {
+class _LoadingRows extends ConsumerWidget {
   final int count;
   const _LoadingRows({required this.count});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(appTranslationsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -747,8 +752,8 @@ class _LoadingRows extends StatelessWidget {
                   strokeWidth: 2, color: AppTheme.primary),
             ),
             const SizedBox(width: 8),
-            const Text('Hariya AI is thinking…',
-                style: TextStyle(fontSize: 12, color: AppTheme.textMuted,
+            Text(t.analysisThinking,
+                style: const TextStyle(fontSize: 12, color: AppTheme.textMuted,
                     fontStyle: FontStyle.italic)),
           ],
         ),

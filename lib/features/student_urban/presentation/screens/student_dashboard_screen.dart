@@ -10,6 +10,7 @@ import '../../../carbon_engine/carbon_calculator.dart';
 import '../../../../shared/isar_collections/isar_daily_log.dart';
 import '../../../../shared/providers/realtime_xp_provider.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
+import '../../../../shared/widgets/lang_toggle.dart';
 import '../providers/dashboard_data_provider.dart';
 import '_student_bottom_nav.dart';
 
@@ -178,6 +179,8 @@ class _Header extends ConsumerWidget {
             child: const Icon(Icons.notifications_outlined,
                 color: AppTheme.darkSlate, size: 22),
           ),
+          const SizedBox(width: 8),
+          const LangToggle(),
         ],
       ),
     );

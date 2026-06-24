@@ -301,4 +301,66 @@ abstract class S {
   static const commonError = 'Something went wrong. Please try again.';
   static const commonLoading = 'Loading...';
   static const commonRetry = 'Retry';
+  static const commonLogOut = 'Log out';
+  static const commonLogOutConfirm = 'Are you sure you want to log out?';
+  static const commonGoodMorning = 'Good morning,';
+
+  // Onboarding (new single-page flow)
+  static const onboardingDistanceQ  = 'How far do you live from school?';
+  static const onboardingAreaQ      = 'What area do you live in?';
+  static const onboardingDistanceLt1  = 'Less than 1 km';
+  static const onboardingDistance1t3  = '1–3 km';
+  static const onboardingDistance3t5  = '3–5 km';
+  static const onboardingDistance5t10 = '5–10 km';
+  static const onboardingDistanceGt10 = 'More than 10 km';
+  static const onboardingAreaUrban    = 'Urban';
+  static const onboardingAreaUrbanSub = 'City area';
+  static const onboardingAreaRural    = 'Rural';
+  static const onboardingAreaRuralSub = 'Village / outside city';
+  static const onboardingEnterDistance = 'Enter your distance';
+  static const onboardingReadyTitle = "Let's find your impact";
+  static const onboardingReadyBody  =
+      'Your eco profile is ready! Now answer your first daily check-in to see how your choices affect the planet.';
+  static const onboarding0DayStreak = '0 Day Streak';
+
+  // AI Analysis screen
+  static const analysisWeeklyReport  = 'Weekly carbon report';
+  static const analysisNoData        = 'No data yet';
+  static const analysisNoDataSub     =
+      'Complete your first daily check-in so Hariya AI can analyze your carbon footprint.';
+  static const analysisStartCheckIn  = 'Start Check-in';
+  static const analysisLoadError     = 'Could not load data. Check your connection.';
+  static const analysisAnalysisError = 'Could not load analysis.';
+  static const analysisWeeklyImpact  = 'Weekly Impact';
+  static const analysisCo2Produced   = 'CO₂ Produced';
+  static const analysisCo2Saved      = 'CO₂ Saved';
+  static const analysisDaysIn        = 'Days Checked In';
+  static const analysisXpEarned      = 'XP Earned';
+  static const analysisSameLastWeek  = 'Same as last week';
+  static const analysisBetterLastWk  = '% better than last week';
+  static const analysisWorseLastWk   = '% worse than last week';
+  static const analysisCo2Breakdown  = 'CO₂ Breakdown';
+  static const analysisPersonalized  = 'Personalized Suggestions';
+  static const analysisLogMoreDays   = 'Log more days to see your real-world savings.';
+  static const analysisEquivPrefix   = 'Your ';
+  static const analysisEquivSuffix   = ' kg CO₂ saved this week is equivalent to:';
+  static const analysisPhoneTitle    = 'Smartphone charges';
+  static const analysisPhoneSub      = 'powered by your CO₂ savings';
+  static const analysisLedTitle      = 'LED bulb hours';
+  static const analysisLedSub        = '10 W bulb running on saved energy';
+  static const analysisTreeTitle     = 'Tree-weeks offset';
+  static const analysisTreeSub       = 'of a tree absorbing CO₂';
+  static const analysisCarTitle      = 'Car kilometres avoided';
+  static const analysisCarSub        = 'equivalent road emissions offset';
+  static const analysisThinking      = 'Hariya AI is thinking…';
+  static const analysisWriting       = 'Hariya AI is writing your message…';
+  static const analysisDayStreak     = 'Day Streak';
+
+  // Settings / language switcher
+  static const settingsLanguage    = 'Language';
+  static const settingsLangEnglish = 'English';
+  static const settingsLangNepali  = 'नेपाली';
+  static const settingsEditProfile = 'Edit Profile';
+  static const settingsNotifications = 'Notifications';
+  static const settingsSignOut     = 'Sign Out';
 }
