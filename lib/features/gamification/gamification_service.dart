@@ -100,18 +100,12 @@ class GamificationService {
     bool? usedReusableBottle,
     // Waste
     Set<String> plasticItems = const {},
-    bool? refilledBottle,
     String? plasticWasteLevel,
     String? wasteDisposal,
-    // Energy — school appliances
-    String? lightsLeft,
-    String? lightsTurnedOff,
-    String? fansLeft,
-    String? fansTurnedOff,
-    String? projectorLeft,
-    String? projectorTurnedOff,
-    String? tapLeft,
-    String? tapTurnedOff,
+    // Energy — periods: '1'-'8', 'not_sure', 'not_left_on'
+    String? lightsPeriods,
+    String? fansPeriods,
+    String? projectorPeriods,
   }) {
     int total = xpBase;
     final breakdown = <String, int>{'Check-in': xpBase};
@@ -185,11 +179,6 @@ class GamificationService {
       total += xpNoPlastic; breakdown['No plastic used'] = xpNoPlastic;
     }
 
-    // ── Waste — refilled water ───────────────────────────────────────────────
-    if (refilledBottle == true) {
-      total += xpRefilledBottle; breakdown['Refilled water'] = xpRefilledBottle;
-    }
-
     // ── Waste — plastic waste level ──────────────────────────────────────────
     switch (plasticWasteLevel) {
       case 'none':
@@ -204,20 +193,16 @@ class GamificationService {
     }
 
     // ── Energy — school appliances ───────────────────────────────────────────
-    // +3 XP if nothing was left on; +6 XP if student took action to turn it off
-    void scoreAppliance(String label, String? left, String? turnedOff) {
-      if (left == 'no') {
+    // +3 XP if nothing was left on (period = 'not_left_on')
+    void scoreAppliance(String label, String? periods) {
+      if (periods == 'not_left_on') {
         total += xpNothingWasted;
         breakdown['$label not wasted'] = xpNothingWasted;
-      } else if (left == 'yes' && turnedOff == 'yes_i_did') {
-        total += xpTurnedOffAppliance;
-        breakdown['Turned off $label'] = xpTurnedOffAppliance;
       }
     }
-    scoreAppliance('lights',    lightsLeft,    lightsTurnedOff);
-    scoreAppliance('fans',      fansLeft,      fansTurnedOff);
-    scoreAppliance('projector', projectorLeft, projectorTurnedOff);
-    scoreAppliance('tap',       tapLeft,       tapTurnedOff);
+    scoreAppliance('lights',    lightsPeriods);
+    scoreAppliance('fans',      fansPeriods);
+    scoreAppliance('projector', projectorPeriods);
 
     return CheckInXpResult(total: total, breakdown: breakdown, newStreak: newStreak);
   }

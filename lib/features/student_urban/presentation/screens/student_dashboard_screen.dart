@@ -7,6 +7,7 @@ import '../../../../core/app_theme.dart';
 import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../carbon_engine/carbon_calculator.dart';
+import '../../../../shared/isar_collections/isar_daily_log.dart';
 import '../../../../shared/providers/realtime_xp_provider.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../providers/dashboard_data_provider.dart';
@@ -368,6 +369,42 @@ class _ActionBtn extends ConsumerWidget {
 }
 
 // ── Sustainability score ──────────────────────────────────────────────────────
+
+double _transportLegScore(String mode) {
+  switch (mode) {
+    case 'walking':          return 1.00;
+    case 'cycling':          return 1.00;
+    case 'microbus':         return 0.50;
+    case 'bus':              return 0.50;
+    case 'motorbike':        return 0.25;
+    case 'private_vehicle':  return 0.00;
+    default:                 return 0.00;
+  }
+}
+
+double _dayTransportScore(IsarDailyLog log) {
+  final toScore = _transportLegScore(log.transportMode);
+  final home    = log.transportHome;
+  if (home.isEmpty) return toScore;
+  return (toScore + _transportLegScore(home)) / 2;
+}
+
+double _foodScore(String mealType) {
+  switch (mealType) {
+    case 'vegan':       return 1.0;
+    case 'vegetarian':  return 0.7;
+    default:            return 0.0;
+  }
+}
+
+double _wasteScore(String wasteAction) {
+  switch (wasteAction) {
+    case 'low':    return 1.0;
+    case 'medium': return 0.5;
+    default:       return 0.0;
+  }
+}
+
 class _SustainabilityScore extends ConsumerWidget {
   const _SustainabilityScore();
 
@@ -383,13 +420,13 @@ class _SustainabilityScore extends ConsumerWidget {
         final n = logs.length;
         final transport = n == 0
             ? 0.0
-            : logs.where((l) => l.transportMode == 'walking' || l.transportMode == 'cycling').length / n;
+            : logs.map(_dayTransportScore).reduce((a, b) => a + b) / n;
         final food = n == 0
             ? 0.0
-            : logs.where((l) => l.mealType == 'vegan' || l.mealType == 'vegetarian').length / n;
+            : logs.map((l) => _foodScore(l.mealType)).reduce((a, b) => a + b) / n;
         final waste = n == 0
             ? 0.0
-            : logs.where((l) => l.wasteAction == 'low').length / n;
+            : logs.map((l) => _wasteScore(l.wasteAction)).reduce((a, b) => a + b) / n;
 
         return Container(
           padding: const EdgeInsets.all(20),

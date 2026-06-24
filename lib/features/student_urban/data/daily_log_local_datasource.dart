@@ -13,6 +13,7 @@ class DailyLogLocalDatasource {
     required String userId,
     required String classId,
     required String transportMode,
+    required String transportHome,
     required double distanceKm,
     required String mealType,
     required String wasteLevel,
@@ -36,6 +37,7 @@ class DailyLogLocalDatasource {
     log.classId        = classId;
     log.date           = today;
     log.transportMode  = transportMode;
+    log.transportHome  = transportHome;
     log.distanceKm     = distanceKm;
     log.mealType       = mealType;
     log.wasteAction    = wasteLevel;
@@ -123,6 +125,7 @@ class DailyLogLocalDatasource {
           '"log_date":"${log.date}",'
           '"flow_type":"urban",'
           '"transport_type":"${log.transportMode}",'
+          '"transport_home":"${log.transportHome}",'
           '"commute_distance_km":${log.distanceKm},'
           '"meal_type":"${log.mealType}",'
           '"waste_level":"${log.wasteAction}",'

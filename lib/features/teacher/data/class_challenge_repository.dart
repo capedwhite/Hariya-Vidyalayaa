@@ -21,10 +21,10 @@ class ClassChallengeRepository {
       'teacher_id':      teacherId,
       'type':            type,
       'title':           title,
-      'description':     ?description,
+      'description':     description,
       'xp_reward':       xpReward,
-      'week_start_date': ?weekStartStr,
-      'week_end_date':   ?weekEndStr,
+      'week_start_date': weekStartStr,
+      'week_end_date':   weekEndStr,
     });
   }
 

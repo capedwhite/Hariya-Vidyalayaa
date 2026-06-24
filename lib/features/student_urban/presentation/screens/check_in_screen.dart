@@ -66,7 +66,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
   }
 
   static const _catKeys = ['travel', 'food', 'waste', 'energy'];
-  static const _totals  = [2, 3, 2, 4];
+  static const _totals  = [2, 3, 2, 3];
   static const _colors  = [_kGreen, _kOrange, _kBlue, _kAmber];
   static const _icons   = [
     Icons.directions_walk_rounded,
@@ -811,11 +811,12 @@ class _FoodPage extends ConsumerWidget {
     final t = ref.watch(appTranslationsProvider);
     final n = ref.read(checkInProvider.notifier);
     final done = state.completedCount('food');
+    final skipped = state.lunchType == 'skipped';
 
     final lunchOpts = [
-      (t.checkInFoodHomeCook, Icons.soup_kitchen_rounded,     'home_cooked'),
-      (t.checkInFoodCanteen,  Icons.restaurant_menu_rounded,  'canteen'),
-      (t.checkInFoodPackaged, Icons.fastfood_rounded,         'packaged'),
+      (t.checkInFoodHomeCook, Icons.soup_kitchen_rounded,          'home_cooked'),
+      (t.checkInFoodCanteen,  Icons.restaurant_menu_rounded,       'canteen'),
+      (t.checkInFoodPackaged, Icons.fastfood_rounded,              'packaged'),
       (t.checkInFoodSkipped,  Icons.remove_circle_outline_rounded, 'skipped'),
     ];
 
@@ -827,10 +828,10 @@ class _FoodPage extends ConsumerWidget {
     ];
 
     final wasteOpts = [
-      (t.checkInFoodFinished, Icons.done_all_rounded,        'finished_all'),
-      (t.checkInFoodSmallBit, Icons.pie_chart_rounded,       'small_bit'),
+      (t.checkInFoodFinished, Icons.done_all_rounded,         'finished_all'),
+      (t.checkInFoodSmallBit, Icons.pie_chart_rounded,        'small_bit'),
       (t.checkInFoodQuiteBit, Icons.pie_chart_outline_rounded,'quite_a_bit'),
-      (t.checkInFoodALot,     Icons.no_food_rounded,         'a_lot'),
+      (t.checkInFoodALot,     Icons.no_food_rounded,          'a_lot'),
     ];
 
     return _SectionCard(
@@ -842,38 +843,42 @@ class _FoodPage extends ConsumerWidget {
       headerBg: _kOrangeBg,
       icon: Icons.restaurant_rounded,
       children: [
-        // Q3 — lunch type
-        _Q(number: 3, text: t.checkInQ1Food, color: _kOrange),
+        // Q2 — lunch type
+        _Q(number: 2, text: t.checkInQ1Food, color: _kOrange),
         _IconGrid(
           options: lunchOpts,
           selected: state.lunchType,
           accentColor: _kOrange,
           onSelect: n.selectLunchType,
         ),
-        const SizedBox(height: 18),
 
-        // Q5 — meal includes (multi-select)
-        _Q(number: 5, text: t.checkInQ2Food, color: _kOrange),
-        _MultiIconGrid(
-          options: includesOpts,
-          selected: state.mealIncludes,
-          accentColor: _kOrange,
-          onToggle: n.toggleMealIngredient,
-        ),
-        const SizedBox(height: 18),
+        // Q3 — meal includes (hidden when skipped)
+        if (!skipped && state.lunchType != null) ...[
+          const SizedBox(height: 18),
+          _Q(number: 3, text: t.checkInQ2Food, color: _kOrange),
+          _MultiIconGrid(
+            options: includesOpts,
+            selected: state.mealIncludes,
+            accentColor: _kOrange,
+            onToggle: n.toggleMealIngredient,
+          ),
+        ],
 
-        // Q6 — food waste
-        _Q(number: 6, text: t.checkInQ3Food, color: _kOrange),
-        _IconGrid(
-          options: wasteOpts,
-          selected: state.foodWaste,
-          accentColor: _kOrange,
-          onSelect: n.selectFoodWaste,
-        ),
-        const SizedBox(height: 18),
+        // Q4 — food waste (hidden when skipped)
+        if (!skipped && state.lunchType != null) ...[
+          const SizedBox(height: 18),
+          _Q(number: 4, text: t.checkInQ3Food, color: _kOrange),
+          _IconGrid(
+            options: wasteOpts,
+            selected: state.foodWaste,
+            accentColor: _kOrange,
+            onSelect: n.selectFoodWaste,
+          ),
+        ],
 
-        // Q7 — reusable bottle
-        _Q(number: 7, text: t.checkInQ4Food, color: _kOrange),
+        // Q5 — reusable bottle
+        const SizedBox(height: 18),
+        _Q(number: 5, text: t.checkInQ4Food, color: _kOrange),
         _YesNo(
           value: state.usedReusableBottle,
           accentColor: _kOrange,
@@ -896,18 +901,17 @@ class _WastePage extends ConsumerWidget {
     final done = state.completedCount('waste');
 
     final plasticOpts = [
-      (t.checkInWasteSnackPkt,      Icons.fastfood_rounded,          'snack_packet'),
-      (t.checkInWastePlasticBottle, Icons.water_drop_rounded,        'plastic_bottle'),
-      (t.checkInWasteCutlery,       Icons.restaurant_rounded,        'cutlery'),
+      (t.checkInWasteSnackPkt,      Icons.fastfood_rounded,   'snack_packet'),
+      (t.checkInWastePlasticBottle, Icons.water_drop_rounded, 'plastic_bottle'),
+      (t.checkInWasteNone,          Icons.block_rounded,      'none'),
     ];
 
     final paperOpts = [
-      (t.checkInWasteTissues,  Icons.receipt_long_rounded, 'tissues'),
-      (t.checkInWasteSheets,   Icons.description_rounded,  'sheets'),
-      (t.checkInWastePaperCup, Icons.coffee_rounded,       'paper_cup'),
+      (t.checkInWasteTissuesPaper, Icons.receipt_long_rounded, 'tissues_paper_sheets'),
+      (t.checkInWasteNone,         Icons.block_rounded,        'none'),
     ];
 
-    final plasticLevelOpts = [
+    final howMuchOpts = [
       (t.checkInWasteNone,   Icons.block_rounded,         'none'),
       (t.checkInWasteLittle, Icons.compress_rounded,      'a_little'),
       (t.checkInWasteLot,    Icons.density_large_rounded, 'a_lot'),
@@ -928,8 +932,8 @@ class _WastePage extends ConsumerWidget {
       headerBg: _kBlueBg,
       icon: Icons.delete_sweep_rounded,
       children: [
-        // Q8 — plastic items (multi-select)
-        _Q(number: 8, text: t.checkInQ1Waste, color: _kBlue),
+        // Q6 — plastic items (multi-select, "None" is mutually exclusive)
+        _Q(number: 6, text: t.checkInQ1Waste, color: _kBlue),
         _MultiIconGrid(
           options: plasticOpts,
           selected: state.plasticItems,
@@ -939,30 +943,21 @@ class _WastePage extends ConsumerWidget {
         ),
         const SizedBox(height: 18),
 
-        // Q9 — paper items (multi-select)
-        _Q(number: 9, text: t.checkInQ2Waste, color: _kBlue),
+        // Q7 — paper items (multi-select, "None" is mutually exclusive)
+        _Q(number: 7, text: t.checkInQ2Waste, color: _kBlue),
         _MultiIconGrid(
           options: paperOpts,
           selected: state.paperItems,
           accentColor: _kBlue,
           onToggle: n.togglePaperItem,
-          columns: 3,
+          columns: 2,
         ),
         const SizedBox(height: 18),
 
-        // Q10 — refilled bottle
-        _Q(number: 10, text: t.checkInQ3Waste, color: _kBlue),
-        _YesNo(
-          value: state.refilledBottle,
-          accentColor: _kBlue,
-          onChanged: n.setRefilledBottle,
-        ),
-        const SizedBox(height: 18),
-
-        // Q11 — how much thrown away
-        _Q(number: 11, text: t.checkInQ4Waste, color: _kBlue),
+        // Q8 — how much waste overall
+        _Q(number: 8, text: t.checkInQ3Waste, color: _kBlue),
         _IconGrid(
-          options: plasticLevelOpts,
+          options: howMuchOpts,
           selected: state.plasticWasteLevel,
           accentColor: _kBlue,
           onSelect: n.selectPlasticWaste,
@@ -970,8 +965,8 @@ class _WastePage extends ConsumerWidget {
         ),
         const SizedBox(height: 18),
 
-        // Q12 — disposal method
-        _Q(number: 12, text: t.checkInQ5Waste, color: _kBlue),
+        // Q9 — disposal method
+        _Q(number: 9, text: t.checkInQ4Waste, color: _kBlue),
         _IconGrid(
           options: disposalOpts,
           selected: state.wasteDisposal,
@@ -991,242 +986,169 @@ class _EnergyPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final t    = ref.watch(appTranslationsProvider);
     final n    = ref.read(checkInProvider.notifier);
     final done = state.completedCount('energy');
 
     return _SectionCard(
       number: '4',
       title: 'Energy Usage',
-      subtitle: 'Did you notice any energy being wasted at school today?',
-      completedLabel: '$done/4 Completed',
+      subtitle: 'How many periods was each item left on in an empty room?',
+      completedLabel: '$done/3 Completed',
       accentColor: _kAmber,
       headerBg: _kAmberBg,
       icon: Icons.bolt_rounded,
       children: [
-        _EnergyQuestion(
-          number: 13,
-          question: t.checkInQ13Energy,
-          followUpLabel: t.checkInEnergyFollowUpPlural,
-          mainAnswer: state.lightsLeft,
-          followUpAnswer: state.lightsTurnedOff,
-          onMain: n.setLightsLeft,
-          onFollowUp: n.setLightsTurnedOff,
+        _PeriodQuestion(
+          number: 10,
+          question: t.checkInQ10Energy,
+          hint: t.checkInEnergyPeriodsHint,
+          selected: state.lightsPeriods,
+          onSelect: n.setLightsPeriods,
+          notLeftOnLabel: t.checkInEnergyNotLeftOn,
+          notSureLabel: t.checkInEnergyNotSure,
         ),
         const SizedBox(height: 20),
-        _EnergyQuestion(
-          number: 14,
-          question: t.checkInQ14Energy,
-          followUpLabel: t.checkInEnergyFollowUpPlural,
-          mainAnswer: state.fansLeft,
-          followUpAnswer: state.fansTurnedOff,
-          onMain: n.setFansLeft,
-          onFollowUp: n.setFansTurnedOff,
+        _PeriodQuestion(
+          number: 11,
+          question: t.checkInQ11Energy,
+          hint: t.checkInEnergyPeriodsHint,
+          selected: state.fansPeriods,
+          onSelect: n.setFansPeriods,
+          notLeftOnLabel: t.checkInEnergyNotLeftOn,
+          notSureLabel: t.checkInEnergyNotSure,
         ),
         const SizedBox(height: 20),
-        _EnergyQuestion(
-          number: 15,
-          question: t.checkInQ15Energy,
-          followUpLabel: t.checkInEnergyFollowUpSingular,
-          mainAnswer: state.projectorLeft,
-          followUpAnswer: state.projectorTurnedOff,
-          onMain: n.setProjectorLeft,
-          onFollowUp: n.setProjectorTurnedOff,
-        ),
-        const SizedBox(height: 20),
-        _EnergyQuestion(
-          number: 16,
-          question: t.checkInQ16Energy,
-          followUpLabel: t.checkInEnergyFollowUpSingular,
-          mainAnswer: state.tapLeft,
-          followUpAnswer: state.tapTurnedOff,
-          onMain: n.setTapLeft,
-          onFollowUp: n.setTapTurnedOff,
+        _PeriodQuestion(
+          number: 12,
+          question: t.checkInQ12Energy,
+          hint: t.checkInEnergyPeriodsHint,
+          selected: state.projectorPeriods,
+          onSelect: n.setProjectorPeriods,
+          notLeftOnLabel: t.checkInEnergyNotLeftOn,
+          notSureLabel: t.checkInEnergyNotSure,
         ),
       ],
     );
   }
 }
 
-// ── Energy question: 3-option picker + conditional follow-up ──────────────────
-class _EnergyQuestion extends ConsumerWidget {
+// ── Period selector question ───────────────────────────────────────────────────
+class _PeriodQuestion extends StatelessWidget {
   final int number;
   final String question;
-  final String followUpLabel;
-  final String? mainAnswer;
-  final String? followUpAnswer;
-  final ValueChanged<String> onMain;
-  final ValueChanged<String> onFollowUp;
+  final String hint;
+  final String? selected;
+  final ValueChanged<String> onSelect;
+  final String notLeftOnLabel;
+  final String notSureLabel;
 
-  const _EnergyQuestion({
+  const _PeriodQuestion({
     required this.number,
     required this.question,
-    required this.followUpLabel,
-    required this.mainAnswer,
-    required this.followUpAnswer,
-    required this.onMain,
-    required this.onFollowUp,
+    required this.hint,
+    required this.selected,
+    required this.onSelect,
+    required this.notLeftOnLabel,
+    required this.notSureLabel,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _Q(number: number, text: question, color: _kAmber),
-        Row(
-          children: [
-            _TripleOptionCard(
-              label: t.checkInYes,
-              icon: Icons.check_rounded,
-              value: 'yes',
-              selectedValue: mainAnswer,
-              selColor: const Color(0xFF16A34A),
-              onTap: onMain,
-            ),
-            const SizedBox(width: 8),
-            _TripleOptionCard(
-              label: t.checkInNo,
-              icon: Icons.close_rounded,
-              value: 'no',
-              selectedValue: mainAnswer,
-              selColor: const Color(0xFFDC2626),
-              onTap: onMain,
-            ),
-            const SizedBox(width: 8),
-            _TripleOptionCard(
-              label: t.checkInEnergyDidntNotice,
-              icon: Icons.visibility_off_outlined,
-              value: 'didnt_notice',
-              selectedValue: mainAnswer,
-              selColor: AppTheme.gray400,
-              onTap: onMain,
-            ),
-          ],
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+            '($hint)',
+            style: const TextStyle(fontSize: 11, color: AppTheme.gray400),
+          ),
         ),
-        if (mainAnswer == 'yes') ...[
-          const SizedBox(height: 12),
-          Text(
-            followUpLabel,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.darkSlate,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              _FollowUpChip(label: t.checkInEnergyYesDid,     value: 'yes_i_did',    selected: followUpAnswer, onTap: onFollowUp),
-              const SizedBox(width: 6),
-              _FollowUpChip(label: t.checkInEnergyStayedOn,   value: 'stayed_on',    selected: followUpAnswer, onTap: onFollowUp),
-              const SizedBox(width: 6),
-              _FollowUpChip(label: t.checkInEnergySomeoneDid, value: 'someone_else', selected: followUpAnswer, onTap: onFollowUp),
-            ],
-          ),
-        ],
+        // "Not left on" chip — shown prominently first
+        _PeriodChip(
+          label: notLeftOnLabel,
+          value: 'not_left_on',
+          selected: selected,
+          color: const Color(0xFF16A34A),
+          onTap: onSelect,
+          wide: true,
+        ),
+        const SizedBox(height: 8),
+        // Period number chips 1–8
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: List.generate(8, (i) {
+            final n = i + 1;
+            final label = n == 1 ? '1 period' : '$n periods';
+            return _PeriodChip(
+              label: label,
+              value: '$n',
+              selected: selected,
+              color: _kAmber,
+              onTap: onSelect,
+            );
+          }),
+        ),
+        const SizedBox(height: 8),
+        // "Not sure" chip — shown last
+        _PeriodChip(
+          label: notSureLabel,
+          value: 'not_sure',
+          selected: selected,
+          color: AppTheme.gray400,
+          onTap: onSelect,
+          wide: true,
+        ),
       ],
     );
   }
 }
 
-// ── Three-way option card (Yes / No / Didn't Notice) ─────────────────────────
-class _TripleOptionCard extends ConsumerWidget {
-  final String label;
-  final IconData icon;
-  final String value;
-  final String? selectedValue;
-  final Color selColor;
-  final ValueChanged<String> onTap;
-
-  const _TripleOptionCard({
-    required this.label,
-    required this.icon,
-    required this.value,
-    required this.selectedValue,
-    required this.selColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final active = selectedValue == value;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => onTap(value),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: active ? selColor.withValues(alpha: 0.08) : const Color(0xFFF9FAFB),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: active ? selColor : const Color(0xFFF3F4F6),
-              width: active ? 1.5 : 1,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 22, color: active ? selColor : AppTheme.gray400),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: active ? selColor : AppTheme.gray400,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Follow-up chip ────────────────────────────────────────────────────────────
-class _FollowUpChip extends ConsumerWidget {
+// ── Period chip ───────────────────────────────────────────────────────────────
+class _PeriodChip extends StatelessWidget {
   final String label;
   final String value;
   final String? selected;
+  final Color color;
   final ValueChanged<String> onTap;
+  final bool wide;
 
-  const _FollowUpChip({
+  const _PeriodChip({
     required this.label,
     required this.value,
     required this.selected,
+    required this.color,
     required this.onTap,
+    this.wide = false,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final active = selected == value;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => onTap(value),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-          decoration: BoxDecoration(
-            color: active ? _kAmber.withValues(alpha: 0.10) : const Color(0xFFF9FAFB),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: active ? _kAmber : const Color(0xFFF3F4F6),
-              width: active ? 1.5 : 1,
-            ),
+    return GestureDetector(
+      onTap: () => onTap(value),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        width: wide ? double.infinity : null,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: active ? color.withValues(alpha: 0.12) : const Color(0xFFF9FAFB),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: active ? color : const Color(0xFFF3F4F6),
+            width: active ? 1.5 : 1,
           ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: active ? _kAmber : AppTheme.gray400,
-            ),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+            color: active ? color : const Color(0xFF374151),
           ),
         ),
       ),

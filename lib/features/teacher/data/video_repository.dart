@@ -48,11 +48,11 @@ class VideoRepository {
       'uploaded_by':     teacherId,
       'is_published':    true,
       'xp_reward':       20,
-      'thumbnail_url': ?thumbUrl,
+      'thumbnail_url': thumbUrl,
       if (description != null && description.isNotEmpty)
         'description_en': description,
-      'duration_seconds': ?durationSeconds,
-      'category': ?category,
+      'duration_seconds': durationSeconds,
+      'category': category,
     }).select('id').single();
     return row['id'] as String;
   }
@@ -75,8 +75,8 @@ class VideoRepository {
       'title_en':       title,
       'video_url':      youtubeUrl,
       'description_en': description ?? '',
-      'thumbnail_url': ?thumbUrl,
-      'category':      ?category,
+      'thumbnail_url': thumbUrl,
+      'category':      category,
     }).eq('id', videoId);
   }
 

@@ -22,23 +22,16 @@ class CheckInState {
   final bool? usedReusableBottle;
 
   // Waste & Resources
-  final Set<String> plasticItems;  // multi: 'snack_packet' | 'plastic_bottle' | 'cutlery'
-  final Set<String> paperItems;    // multi: 'tissues' | 'sheets' | 'paper_cup'
-  final bool? refilledBottle;
+  final Set<String> plasticItems;  // multi: 'snack_packet' | 'plastic_bottle' | 'none'
+  final Set<String> paperItems;    // multi: 'tissues_paper_sheets' | 'none'
   final String? plasticWasteLevel; // 'none' | 'a_little' | 'a_lot'
   final String? wasteDisposal;     // 'sorted_bin' | 'mixed_bin' | 'left_around'
 
   // Energy — school appliances
-  // main: 'yes' | 'no' | 'didnt_notice'
-  // follow-up: 'yes_i_did' | 'stayed_on' | 'someone_else'
-  final String? lightsLeft;
-  final String? lightsTurnedOff;
-  final String? fansLeft;
-  final String? fansTurnedOff;
-  final String? projectorLeft;
-  final String? projectorTurnedOff;
-  final String? tapLeft;
-  final String? tapTurnedOff;
+  // values: '1'-'8' (periods) | 'not_sure' | 'not_left_on'
+  final String? lightsPeriods;
+  final String? fansPeriods;
+  final String? projectorPeriods;
 
   // Result
   final bool isSubmitting;
@@ -55,17 +48,11 @@ class CheckInState {
     this.usedReusableBottle,
     this.plasticItems = const {},
     this.paperItems = const {},
-    this.refilledBottle,
     this.plasticWasteLevel,
     this.wasteDisposal,
-    this.lightsLeft,
-    this.lightsTurnedOff,
-    this.fansLeft,
-    this.fansTurnedOff,
-    this.projectorLeft,
-    this.projectorTurnedOff,
-    this.tapLeft,
-    this.tapTurnedOff,
+    this.lightsPeriods,
+    this.fansPeriods,
+    this.projectorPeriods,
     this.isSubmitting = false,
     this.error,
     this.result,
@@ -106,10 +93,9 @@ class CheckInState {
       case 'waste':
         return (plasticWasteLevel != null ? 1 : 0) + (wasteDisposal != null ? 1 : 0);
       case 'energy':
-        return (lightsLeft != null ? 1 : 0) +
-            (fansLeft != null ? 1 : 0) +
-            (projectorLeft != null ? 1 : 0) +
-            (tapLeft != null ? 1 : 0);
+        return (lightsPeriods != null ? 1 : 0) +
+            (fansPeriods != null ? 1 : 0) +
+            (projectorPeriods != null ? 1 : 0);
       default:
         return 0;
     }
@@ -124,17 +110,11 @@ class CheckInState {
     Object? usedReusableBottle = _sentinel,
     Set<String>? plasticItems,
     Set<String>? paperItems,
-    Object? refilledBottle = _sentinel,
     String? plasticWasteLevel,
     String? wasteDisposal,
-    String? lightsLeft,
-    String? lightsTurnedOff,
-    String? fansLeft,
-    String? fansTurnedOff,
-    String? projectorLeft,
-    String? projectorTurnedOff,
-    String? tapLeft,
-    String? tapTurnedOff,
+    String? lightsPeriods,
+    String? fansPeriods,
+    String? projectorPeriods,
     bool? isSubmitting,
     String? error,
     DailyCo2Result? result,
@@ -151,19 +131,11 @@ class CheckInState {
             : usedReusableBottle as bool?,
         plasticItems:       plasticItems       ?? this.plasticItems,
         paperItems:         paperItems         ?? this.paperItems,
-        refilledBottle:     refilledBottle == _sentinel
-            ? this.refilledBottle
-            : refilledBottle as bool?,
         plasticWasteLevel:  plasticWasteLevel  ?? this.plasticWasteLevel,
         wasteDisposal:      wasteDisposal      ?? this.wasteDisposal,
-        lightsLeft:         lightsLeft         ?? this.lightsLeft,
-        lightsTurnedOff:    lightsTurnedOff    ?? this.lightsTurnedOff,
-        fansLeft:           fansLeft           ?? this.fansLeft,
-        fansTurnedOff:      fansTurnedOff      ?? this.fansTurnedOff,
-        projectorLeft:      projectorLeft      ?? this.projectorLeft,
-        projectorTurnedOff: projectorTurnedOff ?? this.projectorTurnedOff,
-        tapLeft:            tapLeft            ?? this.tapLeft,
-        tapTurnedOff:       tapTurnedOff       ?? this.tapTurnedOff,
+        lightsPeriods:      lightsPeriods      ?? this.lightsPeriods,
+        fansPeriods:        fansPeriods        ?? this.fansPeriods,
+        projectorPeriods:   projectorPeriods   ?? this.projectorPeriods,
         isSubmitting:       isSubmitting       ?? this.isSubmitting,
         error:              error,
         result:             result             ?? this.result,
@@ -191,30 +163,42 @@ class CheckInNotifier extends Notifier<CheckInState> {
   void selectFoodWaste(String v)     => state = state.copyWith(foodWaste: v);
   void setReusableBottle(bool v)     => state = state.copyWith(usedReusableBottle: v);
 
-  // Waste
+  // Waste — "none" is mutually exclusive with all other options
   void togglePlasticItem(String v) {
     final set = Set<String>.from(state.plasticItems);
-    if (set.contains(v)) { set.remove(v); } else { set.add(v); }
+    if (set.contains(v)) {
+      set.remove(v);
+    } else {
+      if (v == 'none') {
+        set.clear();
+      } else {
+        set.remove('none');
+      }
+      set.add(v);
+    }
     state = state.copyWith(plasticItems: set);
   }
   void togglePaperItem(String v) {
     final set = Set<String>.from(state.paperItems);
-    if (set.contains(v)) { set.remove(v); } else { set.add(v); }
+    if (set.contains(v)) {
+      set.remove(v);
+    } else {
+      if (v == 'none') {
+        set.clear();
+      } else {
+        set.remove('none');
+      }
+      set.add(v);
+    }
     state = state.copyWith(paperItems: set);
   }
-  void setRefilledBottle(bool v)     => state = state.copyWith(refilledBottle: v);
   void selectPlasticWaste(String v)  => state = state.copyWith(plasticWasteLevel: v);
   void selectWasteDisposal(String v) => state = state.copyWith(wasteDisposal: v);
 
-  // Energy — school appliances
-  void setLightsLeft(String v)        => state = state.copyWith(lightsLeft: v);
-  void setLightsTurnedOff(String v)   => state = state.copyWith(lightsTurnedOff: v);
-  void setFansLeft(String v)          => state = state.copyWith(fansLeft: v);
-  void setFansTurnedOff(String v)     => state = state.copyWith(fansTurnedOff: v);
-  void setProjectorLeft(String v)     => state = state.copyWith(projectorLeft: v);
-  void setProjectorTurnedOff(String v)=> state = state.copyWith(projectorTurnedOff: v);
-  void setTapLeft(String v)           => state = state.copyWith(tapLeft: v);
-  void setTapTurnedOff(String v)      => state = state.copyWith(tapTurnedOff: v);
+  // Energy — period selectors
+  void setLightsPeriods(String v)    => state = state.copyWith(lightsPeriods: v);
+  void setFansPeriods(String v)      => state = state.copyWith(fansPeriods: v);
+  void setProjectorPeriods(String v) => state = state.copyWith(projectorPeriods: v);
 
   void reset() => state = const CheckInState();
 
@@ -223,11 +207,20 @@ class CheckInNotifier extends Notifier<CheckInState> {
 
     // CO2 is pure Dart — compute immediately.
     final result = CarbonCalculator.calculate(
-      transportTo:   state.transportTo!,
-      transportHome: state.transportHome!,
-      distanceKm:    distanceKm,
-      mealType:      state.derivedMealType,
-      wasteLevel:    state.derivedWasteLevel,
+      transportTo:      state.transportTo!,
+      transportHome:    state.transportHome!,
+      distanceKm:       distanceKm,
+      lunchType:        state.lunchType ?? 'home_cooked',
+      mealIncludes:     state.mealIncludes,
+      foodWaste:        state.foodWaste,
+      usedReusableBottle: state.usedReusableBottle,
+      plasticItems:     state.plasticItems,
+      paperItems:       state.paperItems,
+      plasticWasteLevel: state.plasticWasteLevel,
+      wasteDisposal:    state.wasteDisposal,
+      lightsPeriods:    state.lightsPeriods,
+      fansPeriods:      state.fansPeriods,
+      projectorPeriods: state.projectorPeriods,
     );
 
     final isDemo  = ref.read(demoModeProvider);
@@ -254,17 +247,11 @@ class CheckInNotifier extends Notifier<CheckInState> {
       foodWaste:          state.foodWaste,
       usedReusableBottle: state.usedReusableBottle,
       plasticItems:       state.plasticItems,
-      refilledBottle:     state.refilledBottle,
       plasticWasteLevel:  state.plasticWasteLevel,
       wasteDisposal:      state.wasteDisposal,
-      lightsLeft:         state.lightsLeft,
-      lightsTurnedOff:    state.lightsTurnedOff,
-      fansLeft:           state.fansLeft,
-      fansTurnedOff:      state.fansTurnedOff,
-      projectorLeft:      state.projectorLeft,
-      projectorTurnedOff: state.projectorTurnedOff,
-      tapLeft:            state.tapLeft,
-      tapTurnedOff:       state.tapTurnedOff,
+      lightsPeriods:      state.lightsPeriods,
+      fansPeriods:        state.fansPeriods,
+      projectorPeriods:   state.projectorPeriods,
     );
 
     state = state.copyWith(result: result, xpResult: xp);
@@ -275,6 +262,7 @@ class CheckInNotifier extends Notifier<CheckInState> {
       userId:         userId,
       classId:        classId,
       transportMode:  state.transportTo!,
+      transportHome:  state.transportHome!,
       distanceKm:     distanceKm,
       mealType:       state.derivedMealType,
       wasteLevel:     state.derivedWasteLevel,

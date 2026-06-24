@@ -67,28 +67,33 @@ const IsarDailyLogSchema = CollectionSchema(
       name: r'transportCo2Kg',
       type: IsarType.double,
     ),
-    r'transportMode': PropertySchema(
+    r'transportHome': PropertySchema(
       id: 10,
+      name: r'transportHome',
+      type: IsarType.string,
+    ),
+    r'transportMode': PropertySchema(
+      id: 11,
       name: r'transportMode',
       type: IsarType.string,
     ),
     r'userId': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'userId',
       type: IsarType.string,
     ),
     r'wasteAction': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'wasteAction',
       type: IsarType.string,
     ),
     r'wasteCo2Kg': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'wasteCo2Kg',
       type: IsarType.double,
     ),
     r'xpEarned': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'xpEarned',
       type: IsarType.long,
     )
@@ -170,6 +175,7 @@ int _isarDailyLogEstimateSize(
   bytesCount += 3 + object.date.length * 3;
   bytesCount += 3 + object.id.length * 3;
   bytesCount += 3 + object.mealType.length * 3;
+  bytesCount += 3 + object.transportHome.length * 3;
   bytesCount += 3 + object.transportMode.length * 3;
   bytesCount += 3 + object.userId.length * 3;
   bytesCount += 3 + object.wasteAction.length * 3;
@@ -192,11 +198,12 @@ void _isarDailyLogSerialize(
   writer.writeBool(offsets[7], object.isSynced);
   writer.writeString(offsets[8], object.mealType);
   writer.writeDouble(offsets[9], object.transportCo2Kg);
-  writer.writeString(offsets[10], object.transportMode);
-  writer.writeString(offsets[11], object.userId);
-  writer.writeString(offsets[12], object.wasteAction);
-  writer.writeDouble(offsets[13], object.wasteCo2Kg);
-  writer.writeLong(offsets[14], object.xpEarned);
+  writer.writeString(offsets[10], object.transportHome);
+  writer.writeString(offsets[11], object.transportMode);
+  writer.writeString(offsets[12], object.userId);
+  writer.writeString(offsets[13], object.wasteAction);
+  writer.writeDouble(offsets[14], object.wasteCo2Kg);
+  writer.writeLong(offsets[15], object.xpEarned);
 }
 
 IsarDailyLog _isarDailyLogDeserialize(
@@ -217,11 +224,12 @@ IsarDailyLog _isarDailyLogDeserialize(
   object.isarId = id;
   object.mealType = reader.readString(offsets[8]);
   object.transportCo2Kg = reader.readDouble(offsets[9]);
-  object.transportMode = reader.readString(offsets[10]);
-  object.userId = reader.readString(offsets[11]);
-  object.wasteAction = reader.readString(offsets[12]);
-  object.wasteCo2Kg = reader.readDouble(offsets[13]);
-  object.xpEarned = reader.readLong(offsets[14]);
+  object.transportHome = reader.readString(offsets[10]);
+  object.transportMode = reader.readString(offsets[11]);
+  object.userId = reader.readString(offsets[12]);
+  object.wasteAction = reader.readString(offsets[13]);
+  object.wasteCo2Kg = reader.readDouble(offsets[14]);
+  object.xpEarned = reader.readLong(offsets[15]);
   return object;
 }
 
@@ -259,8 +267,10 @@ P _isarDailyLogDeserializeProp<P>(
     case 12:
       return (reader.readString(offset)) as P;
     case 13:
-      return (reader.readDouble(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 14:
+      return (reader.readDouble(offset)) as P;
+    case 15:
       return (reader.readLong(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1517,6 +1527,142 @@ extension IsarDailyLogQueryFilter
   }
 
   QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
+      transportHomeEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'transportHome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
+      transportHomeGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'transportHome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
+      transportHomeLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'transportHome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
+      transportHomeBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'transportHome',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
+      transportHomeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'transportHome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
+      transportHomeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'transportHome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
+      transportHomeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'transportHome',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
+      transportHomeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'transportHome',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
+      transportHomeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'transportHome',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
+      transportHomeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'transportHome',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterFilterCondition>
       transportModeEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -2177,6 +2323,19 @@ extension IsarDailyLogQuerySortBy
     });
   }
 
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterSortBy> sortByTransportHome() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'transportHome', Sort.asc);
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterSortBy>
+      sortByTransportHomeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'transportHome', Sort.desc);
+    });
+  }
+
   QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterSortBy> sortByTransportMode() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'transportMode', Sort.asc);
@@ -2378,6 +2537,19 @@ extension IsarDailyLogQuerySortThenBy
     });
   }
 
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterSortBy> thenByTransportHome() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'transportHome', Sort.asc);
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterSortBy>
+      thenByTransportHomeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'transportHome', Sort.desc);
+    });
+  }
+
   QueryBuilder<IsarDailyLog, IsarDailyLog, QAfterSortBy> thenByTransportMode() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'transportMode', Sort.asc);
@@ -2509,6 +2681,14 @@ extension IsarDailyLogQueryWhereDistinct
     });
   }
 
+  QueryBuilder<IsarDailyLog, IsarDailyLog, QDistinct> distinctByTransportHome(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'transportHome',
+          caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<IsarDailyLog, IsarDailyLog, QDistinct> distinctByTransportMode(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -2610,6 +2790,12 @@ extension IsarDailyLogQueryProperty
       transportCo2KgProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'transportCo2Kg');
+    });
+  }
+
+  QueryBuilder<IsarDailyLog, String, QQueryOperations> transportHomeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'transportHome');
     });
   }
 

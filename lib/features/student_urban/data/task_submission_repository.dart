@@ -97,7 +97,7 @@ class TaskSubmissionRepository {
       'class_id':         classId,
       'challenge_id':     challengeId,
       'task_description': description,
-      'proof_url':        ?proofUrl,
+      'proof_url':        proofUrl,
       'status':           'pending',
       'xp_awarded':       totalXp,
     });

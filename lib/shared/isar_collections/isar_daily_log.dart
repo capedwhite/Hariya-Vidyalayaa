@@ -20,6 +20,7 @@ class IsarDailyLog {
   String date = '';
 
   String transportMode = '';
+  String transportHome = '';
   double distanceKm = 0;
   String mealType = '';
   String wasteAction = '';

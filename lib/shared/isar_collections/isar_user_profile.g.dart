@@ -42,38 +42,38 @@ const IsarUserProfileSchema = CollectionSchema(
       name: r'level',
       type: IsarType.long,
     ),
-    r'pin': PropertySchema(
+    r'onboardingComplete': PropertySchema(
       id: 5,
+      name: r'onboardingComplete',
+      type: IsarType.bool,
+    ),
+    r'pin': PropertySchema(
+      id: 6,
       name: r'pin',
       type: IsarType.string,
     ),
     r'role': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'role',
       type: IsarType.string,
     ),
     r'schoolId': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'schoolId',
       type: IsarType.string,
     ),
     r'streak': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'streak',
       type: IsarType.long,
     ),
     r'username': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'username',
       type: IsarType.string,
     ),
-    r'onboardingComplete': PropertySchema(
-      id: 11,
-      name: r'onboardingComplete',
-      type: IsarType.bool,
-    ),
     r'xp': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'xp',
       type: IsarType.long,
     )
@@ -133,13 +133,13 @@ void _isarUserProfileSerialize(
   writer.writeString(offsets[2], object.id);
   writer.writeDateTime(offsets[3], object.lastSyncedAt);
   writer.writeLong(offsets[4], object.level);
-  writer.writeString(offsets[5], object.pin);
-  writer.writeString(offsets[6], object.role);
-  writer.writeString(offsets[7], object.schoolId);
-  writer.writeLong(offsets[8], object.streak);
-  writer.writeBool(offsets[11], object.onboardingComplete);
-  writer.writeString(offsets[9], object.username);
-  writer.writeLong(offsets[10], object.xp);
+  writer.writeBool(offsets[5], object.onboardingComplete);
+  writer.writeString(offsets[6], object.pin);
+  writer.writeString(offsets[7], object.role);
+  writer.writeString(offsets[8], object.schoolId);
+  writer.writeLong(offsets[9], object.streak);
+  writer.writeString(offsets[10], object.username);
+  writer.writeLong(offsets[11], object.xp);
 }
 
 IsarUserProfile _isarUserProfileDeserialize(
@@ -155,13 +155,13 @@ IsarUserProfile _isarUserProfileDeserialize(
   object.isarId = id;
   object.lastSyncedAt = reader.readDateTimeOrNull(offsets[3]);
   object.level = reader.readLong(offsets[4]);
-  object.onboardingComplete = reader.readBool(offsets[11]);
-  object.pin = reader.readString(offsets[5]);
-  object.role = reader.readString(offsets[6]);
-  object.schoolId = reader.readString(offsets[7]);
-  object.streak = reader.readLong(offsets[8]);
-  object.username = reader.readString(offsets[9]);
-  object.xp = reader.readLong(offsets[10]);
+  object.onboardingComplete = reader.readBool(offsets[5]);
+  object.pin = reader.readString(offsets[6]);
+  object.role = reader.readString(offsets[7]);
+  object.schoolId = reader.readString(offsets[8]);
+  object.streak = reader.readLong(offsets[9]);
+  object.username = reader.readString(offsets[10]);
+  object.xp = reader.readLong(offsets[11]);
   return object;
 }
 
@@ -183,19 +183,19 @@ P _isarUserProfileDeserializeProp<P>(
     case 4:
       return (reader.readLong(offset)) as P;
     case 5:
-      return (reader.readString(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 6:
       return (reader.readString(offset)) as P;
     case 7:
       return (reader.readString(offset)) as P;
     case 8:
-      return (reader.readLong(offset)) as P;
-    case 9:
       return (reader.readString(offset)) as P;
-    case 10:
+    case 9:
       return (reader.readLong(offset)) as P;
+    case 10:
+      return (reader.readString(offset)) as P;
     case 11:
-      return (reader.readBool(offset)) as P;
+      return (reader.readLong(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -991,6 +991,16 @@ extension IsarUserProfileQueryFilter
   }
 
   QueryBuilder<IsarUserProfile, IsarUserProfile, QAfterFilterCondition>
+      onboardingCompleteEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'onboardingComplete',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<IsarUserProfile, IsarUserProfile, QAfterFilterCondition>
       pinEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -1645,16 +1655,6 @@ extension IsarUserProfileQueryFilter
       ));
     });
   }
-
-  QueryBuilder<IsarUserProfile, IsarUserProfile, QAfterFilterCondition>
-      onboardingCompleteEqualTo(bool value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'onboardingComplete',
-        value: value,
-      ));
-    });
-  }
 }
 
 extension IsarUserProfileQueryObject
@@ -1728,6 +1728,20 @@ extension IsarUserProfileQuerySortBy
       sortByLevelDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'level', Sort.desc);
+    });
+  }
+
+  QueryBuilder<IsarUserProfile, IsarUserProfile, QAfterSortBy>
+      sortByOnboardingComplete() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'onboardingComplete', Sort.asc);
+    });
+  }
+
+  QueryBuilder<IsarUserProfile, IsarUserProfile, QAfterSortBy>
+      sortByOnboardingCompleteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'onboardingComplete', Sort.desc);
     });
   }
 
@@ -1806,20 +1820,6 @@ extension IsarUserProfileQuerySortBy
   QueryBuilder<IsarUserProfile, IsarUserProfile, QAfterSortBy> sortByXpDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'xp', Sort.desc);
-    });
-  }
-
-  QueryBuilder<IsarUserProfile, IsarUserProfile, QAfterSortBy>
-      sortByOnboardingComplete() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'onboardingComplete', Sort.asc);
-    });
-  }
-
-  QueryBuilder<IsarUserProfile, IsarUserProfile, QAfterSortBy>
-      sortByOnboardingCompleteDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'onboardingComplete', Sort.desc);
     });
   }
 }
@@ -1902,6 +1902,20 @@ extension IsarUserProfileQuerySortThenBy
       thenByLevelDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'level', Sort.desc);
+    });
+  }
+
+  QueryBuilder<IsarUserProfile, IsarUserProfile, QAfterSortBy>
+      thenByOnboardingComplete() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'onboardingComplete', Sort.asc);
+    });
+  }
+
+  QueryBuilder<IsarUserProfile, IsarUserProfile, QAfterSortBy>
+      thenByOnboardingCompleteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'onboardingComplete', Sort.desc);
     });
   }
 
@@ -2021,6 +2035,13 @@ extension IsarUserProfileQueryWhereDistinct
     });
   }
 
+  QueryBuilder<IsarUserProfile, IsarUserProfile, QDistinct>
+      distinctByOnboardingComplete() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'onboardingComplete');
+    });
+  }
+
   QueryBuilder<IsarUserProfile, IsarUserProfile, QDistinct> distinctByPin(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -2102,6 +2123,13 @@ extension IsarUserProfileQueryProperty
     });
   }
 
+  QueryBuilder<IsarUserProfile, bool, QQueryOperations>
+      onboardingCompleteProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'onboardingComplete');
+    });
+  }
+
   QueryBuilder<IsarUserProfile, String, QQueryOperations> pinProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'pin');
@@ -2135,13 +2163,6 @@ extension IsarUserProfileQueryProperty
   QueryBuilder<IsarUserProfile, int, QQueryOperations> xpProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'xp');
-    });
-  }
-
-  QueryBuilder<IsarUserProfile, bool, QQueryOperations>
-      onboardingCompleteProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'onboardingComplete');
     });
   }
 }
