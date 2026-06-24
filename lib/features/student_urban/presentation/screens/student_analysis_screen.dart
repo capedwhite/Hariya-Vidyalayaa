@@ -3,76 +3,40 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_translations.dart';
-import '../../../../core/l10n/language_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../features/carbon_engine/carbon_calculator.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
+import '../../data/student_gemini_service.dart';
 import '../providers/dashboard_data_provider.dart';
 import '_student_bottom_nav.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Root screen
-// ─────────────────────────────────────────────────────────────────────────────
 class StudentAnalysisScreen extends ConsumerWidget {
   const StudentAnalysisScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile  = ref.watch(currentUserProfileProvider).valueOrNull;
-    final analysis = ref.watch(weeklyAnalysisProvider).valueOrNull;
-
-    final name   = profile?['display_name'] ?? profile?['username'] ?? 'Student';
-    final streak = profile?['current_streak'] as int? ?? 0;
+    final logsAsync = ref.watch(weekLogsProvider);
+    final streak   = profile?['current_streak'] as int? ?? 0;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4FBF8),
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: _Header(streak: streak, onBack: () => context.go(AppRoutes.studentDashboard)),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: _GreetingBanner(name: name, weekXp: analysis?.weekXp ?? 0),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: _WeeklyImpactCard(analysis: analysis),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: _RealWorldImpactCard(analysis: analysis),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: _RankCard(analysis: analysis),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: _AiInsightsCard(analysis: analysis),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: _PotentialImpactCard(analysis: analysis),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
-                child: _ClosingBanner(onTap: () => context.go(AppRoutes.studentDashboard)),
+        child: Column(
+          children: [
+            _Header(streak: streak, onBack: () => context.go(AppRoutes.studentDashboard)),
+            Expanded(
+              child: logsAsync.when(
+                loading: () => const Center(
+                  child: CircularProgressIndicator(color: AppTheme.primary),
+                ),
+                error: (_, _) => const Center(
+                  child: Text('Could not load data. Check your connection.',
+                      style: TextStyle(color: AppTheme.textMuted)),
+                ),
+                data: (logs) => logs.isEmpty
+                    ? _EmptyState(onCheckIn: () => context.go(AppRoutes.studentCheckIn))
+                    : _AnalysisBody(logs: logs),
               ),
             ),
           ],
@@ -83,22 +47,18 @@ class StudentAnalysisScreen extends ConsumerWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Header: back button | title + subtitle | streak chip
-// ─────────────────────────────────────────────────────────────────────────────
-class _Header extends ConsumerWidget {
+// ── Header ────────────────────────────────────────────────────────────────────
+class _Header extends StatelessWidget {
   final int streak;
   final VoidCallback onBack;
   const _Header({required this.streak, required this.onBack});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
         children: [
-          // Back button
           GestureDetector(
             onTap: onBack,
             child: Container(
@@ -115,22 +75,17 @@ class _Header extends ConsumerWidget {
               child: const Icon(Icons.arrow_back_rounded, size: 20, color: AppTheme.darkSlate),
             ),
           ),
-          // Title
           Expanded(
             child: Column(
               children: [
-                Text(
-                  t.aiAnalysisTitle,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.darkSlate),
-                ),
-                Text(
-                  t.aiAnalysisSubtitle,
-                  style: TextStyle(fontSize: 11, color: AppTheme.gray400),
-                ),
+                const Text('AI Analysis',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
+                        color: AppTheme.darkSlate)),
+                const Text('Weekly carbon report',
+                    style: TextStyle(fontSize: 11, color: AppTheme.gray400)),
               ],
             ),
           ),
-          // Streak chip
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
@@ -144,11 +99,9 @@ class _Header extends ConsumerWidget {
                 const Icon(Icons.local_fire_department_rounded,
                     color: AppTheme.primary, size: 15),
                 const SizedBox(width: 4),
-                Text(
-                  '$streak Day Streak',
-                  style: const TextStyle(
-                      fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primary),
-                ),
+                Text('$streak Day Streak',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700,
+                        color: AppTheme.primary)),
               ],
             ),
           ),
@@ -158,17 +111,531 @@ class _Header extends ConsumerWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Greeting banner (green gradient card)
-// ─────────────────────────────────────────────────────────────────────────────
-class _GreetingBanner extends ConsumerWidget {
-  final String name;
-  final int weekXp;
-  const _GreetingBanner({required this.name, required this.weekXp});
+// ── Empty state ───────────────────────────────────────────────────────────────
+class _EmptyState extends StatelessWidget {
+  final VoidCallback onCheckIn;
+  const _EmptyState({required this.onCheckIn});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 80, height: 80,
+              decoration: const BoxDecoration(
+                  color: AppTheme.bgMint, shape: BoxShape.circle),
+              child: const Icon(Icons.eco_rounded, color: AppTheme.primary, size: 40),
+            ),
+            const SizedBox(height: 24),
+            const Text('No data yet',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800,
+                    color: AppTheme.darkSlate)),
+            const SizedBox(height: 10),
+            const Text(
+              'Complete your first daily check-in so Hariya AI can analyze your carbon footprint.',
+              style: TextStyle(fontSize: 14, color: AppTheme.textMuted, height: 1.5),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 28),
+            ElevatedButton(
+              onPressed: onCheckIn,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              child: const Text('Start Check-in',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Full analysis body ────────────────────────────────────────────────────────
+class _AnalysisBody extends ConsumerWidget {
+  final List logs; // List<IsarDailyLog>
+  const _AnalysisBody({required this.logs});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final analysisAsync = ref.watch(weeklyAnalysisProvider);
+    final geminiAsync   = ref.watch(geminiAnalysisProvider);
+
+    return analysisAsync.when(
+      loading: () => const Center(
+          child: CircularProgressIndicator(color: AppTheme.primary)),
+      error: (_, _) => const Center(
+          child: Text('Could not load analysis.',
+              style: TextStyle(color: AppTheme.textMuted))),
+      data: (analysis) => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+        children: [
+          _WeeklyImpactCard(analysis: analysis),
+          const SizedBox(height: 16),
+          _RealWorldImpactCard(analysis: analysis),
+          const SizedBox(height: 16),
+          _SuggestionsCard(geminiAsync: geminiAsync),
+          const SizedBox(height: 16),
+          _MotivationalCard(geminiAsync: geminiAsync),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Weekly Impact Card ────────────────────────────────────────────────────────
+class _WeeklyImpactCard extends StatelessWidget {
+  final WeeklyAnalysisData analysis;
+  const _WeeklyImpactCard({required this.analysis});
+
+  @override
+  Widget build(BuildContext context) {
+    final a = analysis;
+    final total     = a.weekTotalCo2Kg;
+    final saved     = a.co2SavedKg;
+    final days      = a.daysCheckedIn;
+    final xp        = a.weekXp;
+    final transport = a.weekTransportCo2Kg;
+    final food      = a.weekFoodCo2Kg;
+    final waste     = a.weekWasteCo2Kg;
+    final pct       = a.co2ChangePercent;
+
+    final changeLabel = pct == 0
+        ? 'Same as last week'
+        : pct > 0
+            ? '${pct.abs().toStringAsFixed(0)}% better than last week'
+            : '${pct.abs().toStringAsFixed(0)}% worse than last week';
+    final changeColor = pct >= 0 ? AppTheme.emerald : const Color(0xFFDC2626);
+
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Title
+          Row(
+            children: [
+              Container(
+                width: 32, height: 32,
+                decoration: const BoxDecoration(
+                    color: AppTheme.bgMint, shape: BoxShape.circle),
+                child: const Icon(Icons.bar_chart_rounded,
+                    color: AppTheme.primary, size: 18),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text('Weekly Impact',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
+                        color: AppTheme.darkSlate)),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: changeColor.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(changeLabel,
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700,
+                        color: changeColor)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+
+          // 4-stat grid
+          Row(
+            children: [
+              Expanded(child: _StatBox(
+                label: 'CO₂ Produced',
+                value: '${total.toStringAsFixed(2)} kg',
+                icon: Icons.co2_rounded,
+                iconColor: const Color(0xFFDC2626),
+                iconBg: const Color(0xFFFEF2F2),
+              )),
+              const SizedBox(width: 10),
+              Expanded(child: _StatBox(
+                label: 'CO₂ Saved',
+                value: '${saved.toStringAsFixed(2)} kg',
+                icon: Icons.eco_rounded,
+                iconColor: AppTheme.emerald,
+                iconBg: AppTheme.bgMint,
+              )),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: _StatBox(
+                label: 'Days Checked In',
+                value: '$days / 7',
+                icon: Icons.calendar_today_rounded,
+                iconColor: AppTheme.infoBlue,
+                iconBg: AppTheme.bgBlue,
+              )),
+              const SizedBox(width: 10),
+              Expanded(child: _StatBox(
+                label: 'XP Earned',
+                value: '+$xp XP',
+                icon: Icons.star_rounded,
+                iconColor: const Color(0xFFD97706),
+                iconBg: const Color(0xFFFFFBEB),
+              )),
+            ],
+          ),
+
+          // CO₂ breakdown bar
+          if (total > 0) ...[
+            const SizedBox(height: 18),
+            const Text('CO₂ Breakdown',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700,
+                    color: AppTheme.darkSlate)),
+            const SizedBox(height: 8),
+            _BreakdownBar(
+              transportKg: transport,
+              foodKg: food,
+              wasteKg: waste,
+              totalKg: total,
+            ),
+            const SizedBox(height: 8),
+            _BreakdownLegend(
+              transportKg: transport,
+              foodKg: food,
+              wasteKg: waste,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StatBox extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBg;
+  const _StatBox({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.iconColor,
+    required this.iconBg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9FAFB),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.borderLight),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32, height: 32,
+            decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+            child: Icon(icon, color: iconColor, size: 16),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: const TextStyle(fontSize: 10, color: AppTheme.gray400,
+                        fontWeight: FontWeight.w500)),
+                const SizedBox(height: 2),
+                Text(value,
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800,
+                        color: AppTheme.darkSlate)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BreakdownBar extends StatelessWidget {
+  final double transportKg;
+  final double foodKg;
+  final double wasteKg;
+  final double totalKg;
+  const _BreakdownBar({
+    required this.transportKg,
+    required this.foodKg,
+    required this.wasteKg,
+    required this.totalKg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tPct = totalKg > 0 ? transportKg / totalKg : 0.0;
+    final fPct = totalKg > 0 ? foodKg      / totalKg : 0.0;
+    final wPct = totalKg > 0 ? wasteKg     / totalKg : 0.0;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(99),
+      child: SizedBox(
+        height: 10,
+        child: Row(
+          children: [
+            Flexible(flex: (tPct * 1000).round(), child: Container(color: AppTheme.infoBlue)),
+            Flexible(flex: (fPct * 1000).round(), child: Container(color: AppTheme.emerald)),
+            Flexible(flex: (wPct * 1000).round(), child: Container(color: const Color(0xFFD97706))),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BreakdownLegend extends StatelessWidget {
+  final double transportKg;
+  final double foodKg;
+  final double wasteKg;
+  const _BreakdownLegend({
+    required this.transportKg,
+    required this.foodKg,
+    required this.wasteKg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _LegendDot(color: AppTheme.infoBlue,
+            label: 'Transport ${transportKg.toStringAsFixed(2)} kg'),
+        _LegendDot(color: AppTheme.emerald,
+            label: 'Food ${foodKg.toStringAsFixed(2)} kg'),
+        _LegendDot(color: const Color(0xFFD97706),
+            label: 'Waste ${wasteKg.toStringAsFixed(2)} kg'),
+      ],
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final Color color;
+  final String label;
+  const _LegendDot({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 8, height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 4),
+        Text(label,
+            style: const TextStyle(fontSize: 9, color: AppTheme.gray400,
+                fontWeight: FontWeight.w600)),
+      ],
+    );
+  }
+}
+
+// ── Real World Impact Card ────────────────────────────────────────────────────
+class _RealWorldImpactCard extends StatelessWidget {
+  final WeeklyAnalysisData analysis;
+  const _RealWorldImpactCard({required this.analysis});
+
+  @override
+  Widget build(BuildContext context) {
+    final saved = analysis.co2SavedKg;
+    final kwh   = analysis.energySavedKwh;
+
+    // All 4 comparisons calculated from real check-in data
+    final phoneCharges = (saved / ImpactConstants.kgCo2PerPhoneCharge).round();
+    final ledHours     = kwh > 0
+        ? (kwh * 1000 / 10).round()   // 10 W LED
+        : (saved / ImpactConstants.kgCo2PerLedBulbHour).round();
+    final treeWeeks    = (saved / ImpactConstants.kgCo2PerTreeWeek);
+    final carKm        = (saved / ImpactConstants.kgCo2PerCarKm);
+
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 32, height: 32,
+                decoration: const BoxDecoration(
+                    color: AppTheme.bgMint, shape: BoxShape.circle),
+                child: const Icon(Icons.public_rounded,
+                    color: AppTheme.primary, size: 18),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text('Real World Impact',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
+                        color: AppTheme.darkSlate)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            saved <= 0
+                ? 'Log more days to see your real-world savings.'
+                : 'Your ${saved.toStringAsFixed(2)} kg CO₂ saved this week is equivalent to:',
+            style: const TextStyle(fontSize: 12, color: AppTheme.gray400, height: 1.4),
+          ),
+          const SizedBox(height: 16),
+          _ImpactRow(
+            emoji: '📱',
+            bg: AppTheme.bgBlue,
+            title: 'Smartphone charges',
+            value: saved > 0 ? '$phoneCharges charges' : '--',
+            sub: 'powered by your CO₂ savings',
+          ),
+          const SizedBox(height: 12),
+          _ImpactRow(
+            emoji: '💡',
+            bg: const Color(0xFFFFFBEB),
+            title: 'LED bulb hours',
+            value: saved > 0 ? '$ledHours hours' : '--',
+            sub: '10 W bulb running on saved energy',
+          ),
+          const SizedBox(height: 12),
+          _ImpactRow(
+            emoji: '🌳',
+            bg: AppTheme.bgMint,
+            title: 'Tree-weeks offset',
+            value: saved > 0 ? '${treeWeeks.toStringAsFixed(1)} weeks' : '--',
+            sub: 'of a tree absorbing CO₂',
+          ),
+          const SizedBox(height: 12),
+          _ImpactRow(
+            emoji: '🚗',
+            bg: const Color(0xFFF3F4F6),
+            title: 'Car kilometres avoided',
+            value: saved > 0 ? '${carKm.toStringAsFixed(1)} km' : '--',
+            sub: 'equivalent road emissions offset',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ImpactRow extends StatelessWidget {
+  final String emoji;
+  final Color bg;
+  final String title;
+  final String value;
+  final String sub;
+  const _ImpactRow({
+    required this.emoji,
+    required this.bg,
+    required this.title,
+    required this.value,
+    required this.sub,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 42, height: 42,
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+          child: Center(child: Text(emoji, style: const TextStyle(fontSize: 20))),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700,
+                      color: AppTheme.darkSlate)),
+              Text(sub,
+                  style: const TextStyle(fontSize: 10, color: AppTheme.gray400)),
+            ],
+          ),
+        ),
+        Text(value,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800,
+                color: AppTheme.primary)),
+      ],
+    );
+  }
+}
+
+// ── Personalized Suggestions Card ─────────────────────────────────────────────
+class _SuggestionsCard extends StatelessWidget {
+  final AsyncValue<GeminiStudentAnalysis> geminiAsync;
+  const _SuggestionsCard({required this.geminiAsync});
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 32, height: 32,
+                decoration: const BoxDecoration(
+                    color: Color(0xFFFFFBEB), shape: BoxShape.circle),
+                child: const Icon(Icons.tips_and_updates_rounded,
+                    color: Color(0xFFD97706), size: 17),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text('Personalized Suggestions',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
+                        color: AppTheme.darkSlate)),
+              ),
+              _HariyaBadge(),
+            ],
+          ),
+          const SizedBox(height: 16),
+          geminiAsync.when(
+            loading: () => const _LoadingRows(count: 3),
+            error: (_, _) => _fallback(),
+            data: (g) => g.suggestions.isEmpty ? _fallback() : _ItemList(items: g.suggestions),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _fallback() => _ItemList(items: const [
+        AiItem(emoji: '🚶', text: 'Walk or cycle once this week to earn +10 bonus XP.'),
+        AiItem(emoji: '🥗', text: 'Choose a vegetarian meal tomorrow — saves up to 1.5 kg CO₂.'),
+        AiItem(emoji: '♻️', text: 'Bring a reusable bag and bottle to cut your waste score.'),
+      ]);
+}
+
+// ── Motivational Card ─────────────────────────────────────────────────────────
+class _MotivationalCard extends StatelessWidget {
+  final AsyncValue<GeminiStudentAnalysis> geminiAsync;
+  const _MotivationalCard({required this.geminiAsync});
+
+  static const _fallbackLines = [
+    'Every check-in is a step toward a greener Nepal. Keep going!',
+    'Small actions today build a better tomorrow for the Himalayas.',
+    'Your choices matter — Nepal\'s future is greener because of you.',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -177,87 +644,39 @@ class _GreetingBanner extends ConsumerWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.30),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
+            color: AppTheme.primary.withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Left: greeting text
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: t.aiGreetingPrefix,
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
-                      ),
-                      TextSpan(
-                        text: name,
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  t.aiGreetingSubtext,
-                  style: TextStyle(fontSize: 12, color: Colors.white70, height: 1.4),
-                ),
-              ],
-            ),
-          ),
+          const Icon(Icons.format_quote_rounded, color: Colors.white54, size: 32),
           const SizedBox(width: 12),
-          // Right: XP inner card
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-            ),
-            child: Column(
-              children: [
-                Text(
-                  t.aiGreetingXpLabel,
-                  style: TextStyle(
-                      fontSize: 8, fontWeight: FontWeight.w700,
-                      color: Colors.white70, letterSpacing: 0.6),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.star_rounded, color: AppTheme.rankGold, size: 20),
-                    const SizedBox(width: 4),
-                    Text(
-                      '$weekXp XP',
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  width: 108,
-                  child: Text(
-                    t.aiGreetingXpCaption,
-                    style: TextStyle(fontSize: 9, color: Colors.white70, height: 1.3),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ],
+          Expanded(
+            child: geminiAsync.when(
+              loading: () => const Text(
+                'Hariya AI is writing your message…',
+                style: TextStyle(fontSize: 13, color: Colors.white70,
+                    fontStyle: FontStyle.italic, height: 1.5),
+              ),
+              error: (_, _) => Text(
+                _fallbackLines[0],
+                style: const TextStyle(fontSize: 14, color: Colors.white,
+                    fontWeight: FontWeight.w600, height: 1.5),
+              ),
+              data: (g) {
+                final line = g.motivationalLine.isNotEmpty
+                    ? g.motivationalLine
+                    : _fallbackLines[0];
+                return Text(line,
+                    style: const TextStyle(fontSize: 14, color: Colors.white,
+                        fontWeight: FontWeight.w600, height: 1.5));
+              },
             ),
           ),
         ],
@@ -266,656 +685,103 @@ class _GreetingBanner extends ConsumerWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Weekly Impact Overview (white card, 4 stats + data-banner)
-// ─────────────────────────────────────────────────────────────────────────────
-class _WeeklyImpactCard extends ConsumerWidget {
-  final WeeklyAnalysisData? analysis;
-  const _WeeklyImpactCard({required this.analysis});
+// ── Shared helpers ────────────────────────────────────────────────────────────
 
-  String _changeCaption(AppTranslations t) {
-    final pct = analysis?.co2ChangePercent ?? 0;
-    if (pct == 0) return t.aiChangeNone;
-    return pct > 0
-        ? '+${pct.abs().toStringAsFixed(0)}% ${t.aiChangeUp}'
-        : '-${pct.abs().toStringAsFixed(0)}% ${t.aiChangeDown}';
-  }
-
-  Color _changeColor() {
-    final pct = analysis?.co2ChangePercent ?? 0;
-    if (pct == 0) return AppTheme.gray400;
-    return pct > 0 ? AppTheme.emerald : const Color(0xFFDC2626);
-  }
-
+class _HariyaBadge extends StatelessWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
-    final a          = analysis;
-    final daysLeft   = (7 - (a?.daysCheckedIn ?? 0)).clamp(0, 7);
-
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Title row
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  t.aiWeeklyTitle,
-                  style: TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.darkSlate),
-                ),
-              ),
-              const Icon(Icons.info_outline_rounded, color: AppTheme.gray400, size: 18),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // 4-stat row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _StatItem(
-                icon: Icons.eco_rounded,
-                iconColor: AppTheme.emerald,
-                iconBg: AppTheme.bgMint,
-                label: t.aiStatCarbonLabel,
-                value: a != null ? a.co2SavedKg.toStringAsFixed(1) : '--',
-                unit: t.aiStatCarbonUnit,
-                caption: _changeCaption(t),
-                captionColor: _changeColor(),
-              ),
-              _StatItem(
-                icon: Icons.bolt_rounded,
-                iconColor: const Color(0xFFD97706),
-                iconBg: const Color(0xFFFFFBEB),
-                label: t.aiStatEnergyLabel,
-                value: a != null ? a.energySavedKwh.toStringAsFixed(1) : '--',
-                unit: t.aiStatEnergyUnit,
-                caption: t.aiStatEnergyCap,
-                captionColor: const Color(0xFFD97706),
-              ),
-              _StatItem(
-                icon: Icons.water_drop_rounded,
-                iconColor: AppTheme.infoBlue,
-                iconBg: AppTheme.bgBlue,
-                label: t.aiStatWaterLabel,
-                value: '--',
-                unit: t.aiStatWaterUnit,
-                caption: t.aiStatWaterCap,
-                captionColor: AppTheme.gray400,
-              ),
-              _StatItem(
-                icon: Icons.delete_sweep_rounded,
-                iconColor: AppTheme.gray400,
-                iconBg: const Color(0xFFF3F4F6),
-                label: t.aiStatWasteLabel,
-                value: a != null ? a.wasteAvoidedKgCo2.toStringAsFixed(1) : '--',
-                unit: t.aiStatWasteUnit,
-                caption: t.aiStatWasteCap,
-                captionColor: AppTheme.gray400,
-              ),
-            ],
-          ),
-          // Data-banner
-          if (daysLeft > 0) ...[
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              decoration: BoxDecoration(
-                color: AppTheme.bgMint,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.borderMint),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.info_outline_rounded, color: AppTheme.primary, size: 15),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${t.aiDataBannerPrefix}$daysLeft${t.aiDataBannerSuffix}',
-                      style: const TextStyle(
-                          fontSize: 11, color: AppTheme.primary, fontWeight: FontWeight.w500),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _StatItem extends ConsumerWidget {
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
-  final String label;
-  final String value;
-  final String unit;
-  final String caption;
-  final Color captionColor;
-  const _StatItem({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-    required this.label,
-    required this.value,
-    required this.unit,
-    required this.caption,
-    required this.captionColor,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Column(
-      children: [
-        Container(
-          width: 38, height: 38,
-          decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-          child: Icon(icon, color: iconColor, size: 19),
-        ),
-        const SizedBox(height: 6),
-        Text(label,
-            style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: AppTheme.gray400),
-            textAlign: TextAlign.center),
-        const SizedBox(height: 3),
-        Text(value,
-            style: const TextStyle(
-                fontSize: 17, fontWeight: FontWeight.w900, color: AppTheme.darkSlate)),
-        Text(unit,
-            style: const TextStyle(fontSize: 8, color: AppTheme.gray400)),
-        const SizedBox(height: 2),
-        Text(caption,
-            style: TextStyle(fontSize: 8, fontWeight: FontWeight.w600, color: captionColor),
-            textAlign: TextAlign.center),
-      ],
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Real World Impact (white card, 4 equivalent rows)
-// ─────────────────────────────────────────────────────────────────────────────
-class _RealWorldImpactCard extends ConsumerWidget {
-  final WeeklyAnalysisData? analysis;
-  const _RealWorldImpactCard({required this.analysis});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
-    final co2 = analysis?.co2SavedKg ?? 0.0;
-    final kwh = analysis?.energySavedKwh ?? 0.0;
-
-    final phoneCharges = (co2 / ImpactConstants.kgCo2PerPhoneCharge).round();
-    final ledHours     = (kwh > 0
-        ? (kwh * 1000 / 10).round()            // 10W LED → watt-hours = kWh * 1000 / 10
-        : (co2 / ImpactConstants.kgCo2PerLedBulbHour).round());
-    final treeWeeks    = (co2 / ImpactConstants.kgCo2PerTreeWeek).toStringAsFixed(1);
-    final carKm        = (co2 / ImpactConstants.kgCo2PerCarKm).toStringAsFixed(1);
-
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(t.aiRealWorldTitle,
-              style: TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.darkSlate)),
-          const SizedBox(height: 4),
-          Text(t.aiRealWorldSubtitle,
-              style: TextStyle(fontSize: 12, color: AppTheme.gray400)),
-          const SizedBox(height: 16),
-          _ImpactRow(
-            emoji: '📱',
-            iconBg: AppTheme.bgBlue,
-            prefix: t.aiPhonePrefix,
-            bold: t.aiPhoneBold,
-            suffix: ' ($phoneCharges${t.aiPhoneSuffix})',
-          ),
-          const SizedBox(height: 14),
-          _ImpactRow(
-            emoji: '💡',
-            iconBg: const Color(0xFFFFFBEB),
-            prefix: t.aiLedPrefix,
-            bold: t.aiLedBold,
-            suffix: ' for $ledHours${t.aiLedSuffix}',
-          ),
-          const SizedBox(height: 14),
-          _ImpactRow(
-            emoji: '🌳',
-            iconBg: AppTheme.bgMint,
-            prefix: t.aiTreePrefix,
-            bold: t.aiTreeBold,
-            suffix: ' ($treeWeeks wk${t.aiTreeSuffix})',
-          ),
-          const SizedBox(height: 14),
-          _ImpactRow(
-            emoji: '🚗',
-            iconBg: const Color(0xFFF3F4F6),
-            prefix: t.aiCarPrefix,
-            bold: '$carKm ${t.aiCarBold}',
-            suffix: t.aiCarSuffix,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ImpactRow extends ConsumerWidget {
-  final String emoji;
-  final Color iconBg;
-  final String prefix;
-  final String bold;
-  final String suffix;
-  const _ImpactRow({
-    required this.emoji,
-    required this.iconBg,
-    required this.prefix,
-    required this.bold,
-    required this.suffix,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Container(
-          width: 40, height: 40,
-          decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(12)),
-          child: Center(child: Text(emoji, style: const TextStyle(fontSize: 20))),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: RichText(
-            text: TextSpan(
-              style: const TextStyle(fontSize: 13, color: AppTheme.darkSlate, height: 1.4),
-              children: [
-                TextSpan(text: prefix),
-                TextSpan(
-                  text: bold,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800, color: AppTheme.primary),
-                ),
-                TextSpan(text: suffix),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Rank card (split two-tone)
-// ─────────────────────────────────────────────────────────────────────────────
-class _RankCard extends ConsumerWidget {
-  final WeeklyAnalysisData? analysis;
-  const _RankCard({required this.analysis});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
-    final a            = analysis;
-    final pct          = a?.classPercentileBetter ?? 0;
-    final rank         = a?.classRank ?? 1;
-    final total        = a?.classTotalStudents ?? 1;
-    final topPct       = (100 - pct).clamp(1, 100);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            // Left (cream/gold tint): percentile
-            Expanded(
-              child: Container(
-                color: const Color(0xFFFFFBEB),
-                padding: const EdgeInsets.fromLTRB(16, 18, 12, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      t.aiRankBetterPrefix,
-                      style: TextStyle(fontSize: 12, color: AppTheme.gray400),
-                    ),
-                    Text(
-                      '$pct%',
-                      style: const TextStyle(
-                          fontSize: 38, fontWeight: FontWeight.w900,
-                          color: Color(0xFFD97706), height: 1.1),
-                    ),
-                    Text(
-                      t.aiRankBetterSuffix,
-                      style: TextStyle(fontSize: 12, color: AppTheme.gray400),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // Right (mint): rank
-            Expanded(
-              child: Container(
-                color: AppTheme.bgMint,
-                padding: const EdgeInsets.fromLTRB(12, 18, 12, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      t.aiRankLabel,
-                      style: TextStyle(
-                          fontSize: 9, fontWeight: FontWeight.w700,
-                          color: AppTheme.gray400, letterSpacing: 1),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$rank / $total',
-                      style: const TextStyle(
-                          fontSize: 26, fontWeight: FontWeight.w900, color: AppTheme.primary),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primary.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        '${t.aiRankTopPrefix}$topPct${t.aiRankTopSuffix}',
-                        style: const TextStyle(
-                            fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primary),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // Trophy column
-            Container(
-              color: AppTheme.bgMint,
-              padding: const EdgeInsets.only(right: 16),
-              child: const Icon(Icons.emoji_events_rounded, color: AppTheme.primary, size: 32),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// AI Insights & Suggestions (white card)
-// ─────────────────────────────────────────────────────────────────────────────
-class _AiInsightsCard extends ConsumerWidget {
-  final WeeklyAnalysisData? analysis;
-  const _AiInsightsCard({required this.analysis});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
-    final suggestions = analysis?.suggestions ?? [
-      AiSuggestion(emoji: '🚶', text: 'Complete a check-in to get personalised AI suggestions.'),
-    ];
-
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(t.aiInsightsTitle,
-              style: TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.darkSlate)),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Icon column
-              Column(
-                children: [
-                  Container(
-                    width: 48, height: 48,
-                    decoration: const BoxDecoration(
-                        color: AppTheme.bgMint, shape: BoxShape.circle),
-                    child: const Icon(Icons.tips_and_updates_rounded,
-                        color: AppTheme.primary, size: 24),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(t.aiInsightsLabel,
-                      style: TextStyle(
-                          fontSize: 9, fontWeight: FontWeight.w700, color: AppTheme.primary)),
-                ],
-              ),
-              // Divider
-              Container(
-                width: 1, height: 90,
-                margin: const EdgeInsets.symmetric(horizontal: 14),
-                color: AppTheme.borderLight,
-              ),
-              // Suggestions list
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: suggestions.map((s) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.emoji, style: const TextStyle(fontSize: 17)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(s.text,
-                                style: const TextStyle(
-                                    fontSize: 13, color: AppTheme.darkSlate, height: 1.4)),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Potential Weekly Impact (light green card)
-// ─────────────────────────────────────────────────────────────────────────────
-class _PotentialImpactCard extends ConsumerWidget {
-  final WeeklyAnalysisData? analysis;
-  const _PotentialImpactCard({required this.analysis});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
-    final co2   = analysis?.potentialCo2SaveKg ?? 0.0;
-    final kwh   = analysis?.potentialEnergySaveKwh ?? 0.0;
-
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: AppTheme.bgMint,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppTheme.borderMint),
+        color: AppTheme.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(99),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(t.aiPotentialTitle,
-              style: TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.darkSlate)),
-          const SizedBox(height: 4),
-          Text(t.aiPotentialSubtitle,
-              style: TextStyle(fontSize: 12, color: AppTheme.gray400)),
-          const SizedBox(height: 16),
-          _PotentialRow(
-            icon: Icons.eco_rounded,
-            iconColor: AppTheme.emerald,
-            iconBg: AppTheme.primary.withValues(alpha: 0.12),
-            label: t.aiPotentialCo2,
-            value: co2 > 0 ? '-${co2.toStringAsFixed(1)} kg' : '--',
-          ),
-          const SizedBox(height: 10),
-          _PotentialRow(
-            icon: Icons.bolt_rounded,
-            iconColor: const Color(0xFFD97706),
-            iconBg: const Color(0xFFFFFBEB),
-            label: t.aiPotentialEnergy,
-            value: kwh > 0 ? '+${kwh.toStringAsFixed(1)} kWh' : '--',
-          ),
-          const SizedBox(height: 10),
-          _PotentialRow(
-            icon: Icons.water_drop_rounded,
-            iconColor: AppTheme.infoBlue,
-            iconBg: AppTheme.bgBlue,
-            label: t.aiPotentialWater,
-            value: t.aiPotentialNa,
-          ),
-        ],
-      ),
+      child: const Text('Hariya AI',
+          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700,
+              color: AppTheme.primary)),
     );
   }
 }
 
-class _PotentialRow extends ConsumerWidget {
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
-  final String label;
-  final String value;
-  const _PotentialRow({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-    required this.label,
-    required this.value,
-  });
+class _ItemList extends StatelessWidget {
+  final List<AiItem> items;
+  const _ItemList({required this.items});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Row(
-      children: [
-        Container(
-          width: 32, height: 32,
-          decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-          child: Icon(icon, color: iconColor, size: 16),
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: items.map((item) => Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(item.emoji, style: const TextStyle(fontSize: 18)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(item.text,
+                  style: const TextStyle(fontSize: 13, color: AppTheme.darkSlate,
+                      height: 1.5)),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Text(label,
-            style: const TextStyle(
-                fontSize: 12, fontWeight: FontWeight.w700,
-                color: AppTheme.darkSlate, letterSpacing: 0.5)),
-        const Spacer(),
-        Text(value,
-            style: const TextStyle(
-                fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.darkSlate)),
+      )).toList(),
+    );
+  }
+}
+
+class _LoadingRows extends StatelessWidget {
+  final int count;
+  const _LoadingRows({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: 12, height: 12,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: AppTheme.primary),
+            ),
+            const SizedBox(width: 8),
+            const Text('Hariya AI is thinking…',
+                style: TextStyle(fontSize: 12, color: AppTheme.textMuted,
+                    fontStyle: FontStyle.italic)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ...List.generate(count, (i) => Container(
+          width: i == 0 ? double.infinity : (i == 1 ? 200.0 : 150.0),
+          height: 10,
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            color: AppTheme.borderLight,
+            borderRadius: BorderRadius.circular(6),
+          ),
+        )),
       ],
     );
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Closing banner
-// ─────────────────────────────────────────────────────────────────────────────
-class _ClosingBanner extends ConsumerWidget {
-  final VoidCallback onTap;
-  const _ClosingBanner({required this.onTap});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
-    return _Card(
-      child: Column(
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 52, height: 52,
-                decoration: const BoxDecoration(
-                    color: AppTheme.bgMint, shape: BoxShape.circle),
-                child: const Icon(Icons.public_rounded, color: AppTheme.primary, size: 28),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(t.aiClosingHeading,
-                        style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w800,
-                            color: AppTheme.darkSlate, height: 1.4)),
-                    SizedBox(height: 6),
-                    Text(t.aiClosingSubtext,
-                        style: TextStyle(
-                            fontSize: 12, color: AppTheme.gray400, height: 1.4)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: onTap,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-                elevation: 0,
-              ),
-              child: Text(
-                t.aiClosingButton,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            t.aiClosingCaption,
-            style: TextStyle(
-                fontSize: 11, fontWeight: FontWeight.w700,
-                color: AppTheme.gray400, letterSpacing: 1.2),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Shared card container
-// ─────────────────────────────────────────────────────────────────────────────
-class _Card extends ConsumerWidget {
+class _Card extends StatelessWidget {
   final Widget child;
   const _Card({required this.child});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppTheme.borderLight),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 10, offset: const Offset(0, 4)),
         ],
       ),
       child: child,

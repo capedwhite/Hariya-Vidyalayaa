@@ -44,6 +44,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 /lib/core/env.dart
-
+.env
 # Bug report zips from Android emulator
 bugreport-*.zip

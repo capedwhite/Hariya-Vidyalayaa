@@ -7,9 +7,10 @@ import '../../../../shared/isar_collections/isar_badge.dart';
 import '../../../../shared/isar_collections/isar_daily_log.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../../../carbon_engine/carbon_calculator.dart';
+import '../../data/student_gemini_service.dart';
 
 // ── Last 7 days of logs for the current student ───────────────────────────────
-final weekLogsProvider = FutureProvider.autoDispose<List<IsarDailyLog>>((ref) async {
+final weekLogsProvider = FutureProvider<List<IsarDailyLog>>((ref) async {
   final profile = await ref.watch(currentUserProfileProvider.future);
   final userId = profile?['id'] as String? ?? '';
   if (userId.isEmpty) return [];
@@ -97,7 +98,7 @@ final studentBadgesProvider = FutureProvider.autoDispose<List<IsarBadge>>((ref) 
 //     ORDER BY total_xp DESC LIMIT 50;
 //   $$;
 final classLeaderboardProvider =
-    FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
   final profile = await ref.watch(currentUserProfileProvider.future);
   final classId = profile?['class_id'] as String? ?? '';
   if (classId.isEmpty) return [];
@@ -180,10 +181,16 @@ class WeeklyAnalysisData {
   final int    weekXp;
   final int    classRank;
   final int    classTotalStudents;
-  final int    classPercentileBetter; // % of classmates below this student
-  final double potentialCo2SaveKg;    // if student follows suggestions
+  final int    classPercentileBetter;
+  final double potentialCo2SaveKg;
   final double potentialEnergySaveKwh;
   final List<AiSuggestion> suggestions;
+
+  // CO₂ breakdown from actual check-in values
+  final double weekTotalCo2Kg;
+  final double weekTransportCo2Kg;
+  final double weekFoodCo2Kg;
+  final double weekWasteCo2Kg;
 
   const WeeklyAnalysisData({
     required this.co2SavedKg,
@@ -198,11 +205,15 @@ class WeeklyAnalysisData {
     required this.potentialCo2SaveKg,
     required this.potentialEnergySaveKwh,
     required this.suggestions,
+    required this.weekTotalCo2Kg,
+    required this.weekTransportCo2Kg,
+    required this.weekFoodCo2Kg,
+    required this.weekWasteCo2Kg,
   });
 }
 
 // ── Previous-week logs (days 8–14 ago) for % change ──────────────────────────
-final prevWeekLogsProvider = FutureProvider.autoDispose<List<IsarDailyLog>>((ref) async {
+final prevWeekLogsProvider = FutureProvider<List<IsarDailyLog>>((ref) async {
   final profile = await ref.watch(currentUserProfileProvider.future);
   final userId  = profile?['id'] as String? ?? '';
   if (userId.isEmpty) return [];
@@ -221,17 +232,19 @@ final prevWeekLogsProvider = FutureProvider.autoDispose<List<IsarDailyLog>>((ref
 
 // ── Weekly analysis (all computed stats for the AI Analysis screen) ───────────
 final weeklyAnalysisProvider =
-    FutureProvider.autoDispose<WeeklyAnalysisData>((ref) async {
+    FutureProvider<WeeklyAnalysisData>((ref) async {
   final profile    = await ref.watch(currentUserProfileProvider.future);
   final logs       = await ref.watch(weekLogsProvider.future);
   final prevLogs   = await ref.watch(prevWeekLogsProvider.future);
   final classboard = await ref.watch(classLeaderboardProvider.future);
 
-  // Totals
-  final n           = logs.length;
-  final totalCo2    = logs.fold(0.0, (s, l) => s + l.co2Kg);
-  final totalWaste  = logs.fold(0.0, (s, l) => s + l.wasteCo2Kg);
-  final weekXp      = logs.fold(0, (s, l) => s + l.xpEarned);
+  // Totals from actual check-in values
+  final n                = logs.length;
+  final totalCo2         = logs.fold(0.0, (s, l) => s + l.co2Kg);
+  final totalTransportCo2 = logs.fold(0.0, (s, l) => s + l.transportCo2Kg);
+  final totalFoodCo2     = logs.fold(0.0, (s, l) => s + l.foodCo2Kg);
+  final totalWaste       = logs.fold(0.0, (s, l) => s + l.wasteCo2Kg);
+  final weekXp           = logs.fold(0, (s, l) => s + l.xpEarned);
 
   // Carbon saved vs Nepal urban baseline
   final co2SavedKg = (CarbonCalculator.baseline * n - totalCo2)
@@ -296,6 +309,10 @@ final weeklyAnalysisProvider =
     potentialCo2SaveKg:    _r(potentialCo2),
     potentialEnergySaveKwh: _r(potentialEnergy),
     suggestions:           _deriveSuggestions(logs, greenDays, meatDays),
+    weekTotalCo2Kg:        _r(totalCo2),
+    weekTransportCo2Kg:    _r(totalTransportCo2),
+    weekFoodCo2Kg:         _r(totalFoodCo2),
+    weekWasteCo2Kg:        _r(totalWaste),
   );
 });
 
@@ -554,6 +571,54 @@ final classTransportBreakdownProvider =
   } catch (_) {
     return {};
   }
+});
+
+// ── Gemini AI analysis provider ───────────────────────────────────────────────
+final geminiAnalysisProvider =
+    FutureProvider<GeminiStudentAnalysis>((ref) async {
+  final profile  = await ref.watch(currentUserProfileProvider.future);
+  final logs     = await ref.watch(weekLogsProvider.future);
+  final analysis = await ref.watch(weeklyAnalysisProvider.future);
+
+  final username = profile?['display_name'] as String? ??
+      profile?['username'] as String? ?? 'Student';
+
+  // Build transport counts from raw logs
+  final transportCounts = <String, int>{};
+  for (final log in logs) {
+    final mode = log.transportMode;
+    if (mode.isNotEmpty) {
+      transportCounts[mode] = (transportCounts[mode] ?? 0) + 1;
+    }
+  }
+
+  final totalCo2Kg    = logs.fold(0.0, (s, l) => s + l.co2Kg);
+  final meatDays      = logs.where((l) => l.mealType == 'meat').length;
+  final veganDays     = logs.where((l) =>
+      l.mealType == 'vegan' || l.mealType == 'vegetarian').length;
+  final highWasteDays = logs.where((l) => l.wasteCo2Kg > 0.35).length;
+  final greenDays     = logs.where((l) =>
+      l.transportMode == 'walking' || l.transportMode == 'cycling').length;
+
+  final input = StudentWeekInput(
+    username:          username,
+    daysCheckedIn:     analysis.daysCheckedIn,
+    totalCo2Kg:        totalCo2Kg,
+    co2SavedKg:        analysis.co2SavedKg,
+    co2ChangePercent:  analysis.co2ChangePercent,
+    energySavedKwh:    analysis.energySavedKwh,
+    wasteAvoidedKgCo2: analysis.wasteAvoidedKgCo2,
+    greenDays:         greenDays,
+    meatDays:          meatDays,
+    veganDays:         veganDays,
+    highWasteDays:     highWasteDays,
+    weekXp:            analysis.weekXp,
+    classRank:         analysis.classRank,
+    classTotalStudents: analysis.classTotalStudents,
+    transportCounts:   transportCounts,
+  );
+
+  return StudentGeminiService.analyze(input);
 });
 
 List<AiSuggestion> _deriveSuggestions(
