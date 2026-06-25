@@ -62,8 +62,6 @@ class LandingScreen extends StatelessWidget {
                         width: 66,
                         height: 68,
                         fit: BoxFit.contain,
-                        color: Colors.black.withValues(alpha: 0.75),
-                        colorBlendMode: BlendMode.darken,
                         errorBuilder: (_, _, _) => const Icon(
                           Icons.eco_rounded,
                           size: 56,

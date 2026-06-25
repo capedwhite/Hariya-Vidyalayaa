@@ -252,38 +252,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                         ),
 
-                        // Demo hint
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF1F9F6),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.info_outline_rounded,
-                                color: AppTheme.primary,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _demoHint(_role),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppTheme.primary,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -350,11 +318,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         _Role.principal => 'Enter your username and PIN',
       };
 
-  String _demoHint(_Role r) => switch (r) {
-        _Role.student   => 'Demo: class ECO8A · user student1 · PIN 123456',
-        _Role.teacher   => 'Demo: user teacher1 · PIN 123456',
-        _Role.principal => 'Demo: user principal1 · PIN 123456',
-      };
 }
 
 // ── Role toggle ────────────────────────────────────────────────────────────────
