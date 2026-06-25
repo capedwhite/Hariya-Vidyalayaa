@@ -22,6 +22,8 @@ import '../../features/student_urban/presentation/screens/student_learn_screen.d
 import '../../features/student_urban/presentation/screens/student_profile_screen.dart';
 import '../../features/student_urban/presentation/screens/student_quiz_screen.dart';
 import '../../features/student_urban/presentation/screens/student_video_screen.dart';
+import '../../features/student_urban/presentation/screens/weekly_check_in_screen.dart';
+import '../../features/student_urban/presentation/screens/weekly_result_screen.dart';
 import '../../features/teacher/presentation/screens/teacher_content_screen.dart';
 import '../../features/teacher/presentation/screens/teacher_dashboard_screen.dart';
 import '../../features/teacher/presentation/screens/teacher_quizzes_screen.dart';
@@ -58,6 +60,8 @@ abstract class AppRoutes {
   static const studentProfile      = '/student/profile';
   static const studentVideo        = '/student/video';
   static const studentQuiz         = '/student/quiz';
+  static const weeklyCheckin       = '/student/weekly-checkin';
+  static const weeklyResult        = '/student/weekly-result';
 
   // Teacher shell tabs
   static const teacherDashboard  = '/teacher/dashboard';
@@ -196,6 +200,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => StudentQuizScreen(
           quizGroup: (state.extra as Map<String, dynamic>?) ?? const {},
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.weeklyCheckin,
+        builder: (_, _) => const WeeklyCheckInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.weeklyResult,
+        builder: (_, _) => const WeeklyResultScreen(),
       ),
 
       // ── Teacher ───────────────────────────────────────────────────────────
