@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 
 class TeacherBottomNav extends ConsumerWidget {
@@ -26,14 +27,14 @@ class TeacherBottomNav extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t    = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final lang = ref.watch(languageProvider);
 
     final labels = [
-      t.teacherNavDashboard,
-      t.teacherNavContent,
-      t.teacherNavQuizzes,
-      t.teacherNavStudents,
+      l.teacherNavDashboard,
+      l.teacherNavContent,
+      l.teacherNavQuizzes,
+      l.teacherNavStudents,
     ];
 
     return Container(

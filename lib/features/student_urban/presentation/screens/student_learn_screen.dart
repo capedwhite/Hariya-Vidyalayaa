@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../providers/content_provider.dart';
 import '_student_bottom_nav.dart';
@@ -34,7 +34,7 @@ class _StudentLearnScreenState extends ConsumerState<StudentLearnScreen>
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4FBF8),
       body: SafeArea(
@@ -47,7 +47,7 @@ class _StudentLearnScreenState extends ConsumerState<StudentLearnScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    t.learnTitle,
+                    l.learnTitle,
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
@@ -82,8 +82,8 @@ class _StudentLearnScreenState extends ConsumerState<StudentLearnScreen>
                   labelStyle: const TextStyle(
                       fontSize: 13, fontWeight: FontWeight.w700),
                   tabs: [
-                    Tab(text: t.learnVideos),
-                    Tab(text: t.learnQuizzes),
+                    Tab(text: l.learnVideos),
+                    Tab(text: l.learnQuizzes),
                     Tab(text: 'Challenges'),
                   ],
                 ),

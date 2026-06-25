@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../features/auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/widgets/lang_toggle.dart';
@@ -230,7 +230,7 @@ class _JourneyCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final ci     = _ci;
     final isMax  = ci == 4;
     final nextMin = isMax ? null : _mins[ci + 1];
@@ -257,7 +257,7 @@ class _JourneyCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            t.profileMyJourney,
+            l.profileMyJourney,
             style: TextStyle(
                 fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.darkSlate),
           ),
@@ -390,7 +390,7 @@ class _JourneyCard extends ConsumerWidget {
           Center(
             child: isMax
                 ? Text(
-                    t.profileMaxLevel,
+                    l.profileMaxLevel,
                     style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -409,7 +409,7 @@ class _JourneyCard extends ConsumerWidget {
                             color: AppTheme.primary,
                           ),
                         ),
-                        TextSpan(text: t.profileXpToReach),
+                        TextSpan(text: l.profileXpToReach),
                         TextSpan(
                           text: ' ${_names[ci + 1]}',
                           style: const TextStyle(fontWeight: FontWeight.w700),
@@ -635,7 +635,7 @@ class _ActionsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext ctx, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -654,19 +654,19 @@ class _ActionsCard extends ConsumerWidget {
         children: [
           _ActionTile(
             icon: Icons.edit_outlined,
-            label: t.settingsEditProfile,
+            label: l.settingsEditProfile,
             onTap: () {},
           ),
           Divider(height: 1, color: AppTheme.borderLight),
           _ActionTile(
             icon: Icons.notifications_outlined,
-            label: t.settingsNotifications,
+            label: l.settingsNotifications,
             onTap: () {},
           ),
           Divider(height: 1, color: AppTheme.borderLight),
           _ActionTile(
             icon: Icons.logout_rounded,
-            label: t.settingsSignOut,
+            label: l.settingsSignOut,
             color: const Color(0xFFE85008),
             onTap: () async {
               await ref.read(authNotifierProvider.notifier).logout();

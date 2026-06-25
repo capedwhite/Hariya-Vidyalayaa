@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../providers/dashboard_data_provider.dart';
 import '../providers/student_challenge_provider.dart';
@@ -73,7 +73,7 @@ class StudentClassScreen extends ConsumerWidget {
 class _ClassHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final participationAsync = ref.watch(classParticipationProvider);
     final participation = participationAsync.valueOrNull ?? ClassParticipation.empty;
 
@@ -86,7 +86,7 @@ class _ClassHeader extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t.classTitle,
+                  l.classTitle,
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
@@ -140,7 +140,7 @@ class _ClassHeader extends ConsumerWidget {
 class _ClassStatsRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final statsAsync         = ref.watch(classStatsProvider);
     final participationAsync = ref.watch(classParticipationProvider);
 
@@ -156,21 +156,21 @@ class _ClassStatsRow extends ConsumerWidget {
     return Row(
       children: [
         _StatChip(
-          label: t.classRank,
+          label: l.classRank,
           value: rankStr,
           icon: Icons.emoji_events_rounded,
           color: AppTheme.rankGold,
         ),
         const SizedBox(width: 10),
         _StatChip(
-          label: t.classCheckInRate,
+          label: l.classCheckInRate,
           value: pctStr,
           icon: Icons.check_circle_rounded,
           color: AppTheme.primary,
         ),
         const SizedBox(width: 10),
         _StatChip(
-          label: t.classCo2Saved,
+          label: l.classCo2Saved,
           value: co2Str,
           icon: Icons.eco_rounded,
           color: AppTheme.emerald,
@@ -242,7 +242,7 @@ class _StatChip extends StatelessWidget {
 class _ClassCarbonCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final statsAsync         = ref.watch(classStatsProvider);
     final participationAsync = ref.watch(classParticipationProvider);
 
@@ -272,7 +272,7 @@ class _ClassCarbonCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            t.classCarbonImpact,
+            l.classCarbonImpact,
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -341,7 +341,7 @@ class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
 
   @override
   Widget build(BuildContext context) {
-    final t         = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final profile   = ref.watch(currentUserProfileProvider).valueOrNull;
     final myId      = profile?['id'] as String? ?? '';
     final myUsername = (profile?['display_name'] ?? profile?['username'] ?? '') as String;
@@ -372,7 +372,7 @@ class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
             child: Row(
               children: [
                 Text(
-                  t.classLeaderboard,
+                  l.classLeaderboard,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,

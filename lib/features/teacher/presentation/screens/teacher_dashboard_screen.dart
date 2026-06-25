@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../features/auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
@@ -136,7 +136,7 @@ class _TeacherHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 56, 20, 24),
       child: Row(
@@ -146,7 +146,7 @@ class _TeacherHeader extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t.teacherWelcome,
+                  l.teacherWelcome,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -212,17 +212,17 @@ class _TeacherHeader extends ConsumerWidget {
               final confirmed = await showDialog<bool>(
                 context: context,
                 builder: (_) => AlertDialog(
-                  title: Text(t.commonLogOut),
-                  content: Text(t.commonLogOutConfirm),
+                  title: Text(l.commonLogOut),
+                  content: Text(l.commonLogOutConfirm),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: Text(t.commonCancel),
+                      child: Text(l.commonCancel),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(context, true),
                       child: Text(
-                        t.commonLogOut,
+                        l.commonLogOut,
                         style: const TextStyle(color: Colors.red),
                       ),
                     ),
@@ -262,7 +262,7 @@ class _ClassCodeCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final codeAsync = ref.watch(teacherClassCodeProvider);
     final classCode = codeAsync.valueOrNull ?? '—';
     final isLoading = codeAsync.isLoading;
@@ -284,7 +284,7 @@ class _ClassCodeCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            t.teacherClassCode,
+            l.teacherClassCode,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -383,7 +383,7 @@ class _StatsGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final pct = data == null
         ? '—'
         : '${(data!.participationRate * 100).round()}%';
@@ -407,21 +407,21 @@ class _StatsGrid extends ConsumerWidget {
       children: [
         _StatCard(
           icon: Icons.people_rounded,
-          label: t.teacherStudents,
+          label: l.teacherStudents,
           value: isLoading ? '—' : '${data?.totalStudents ?? 0}',
           sub: 'in your class',
           color: AppTheme.infoBlue,
         ),
         _StatCard(
           icon: Icons.check_circle_rounded,
-          label: t.teacherParticipation,
+          label: l.teacherParticipation,
           value: isLoading ? '—' : pct,
           sub: isLoading ? '' : checkedIn,
           color: AppTheme.primary,
         ),
         _StatCard(
           icon: Icons.eco_rounded,
-          label: t.teacherCo2Saved,
+          label: l.teacherCo2Saved,
           value: isLoading ? '—' : co2Week,
           sub: 'this week',
           color: AppTheme.emerald,
@@ -521,7 +521,7 @@ class _ParticipationCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final checked = data?.checkedInToday ?? 0;
     final total   = data?.totalStudents  ?? 0;
     final rate    = data?.participationRate ?? 0.0;
@@ -547,7 +547,7 @@ class _ParticipationCard extends ConsumerWidget {
           Row(
             children: [
               Text(
-                t.teacherParticipation,
+                l.teacherParticipation,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -847,7 +847,7 @@ class _TopStudentsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -869,7 +869,7 @@ class _TopStudentsCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  t.teacherTopStudents,
+                  l.teacherTopStudents,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,

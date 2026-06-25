@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/lang_toggle.dart';
 import '../../../../features/carbon_engine/carbon_calculator.dart';
@@ -17,7 +17,7 @@ class StudentAnalysisScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t        = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final profile  = ref.watch(currentUserProfileProvider).valueOrNull;
     final logsAsync = ref.watch(weekLogsProvider);
     final streak   = profile?['current_streak'] as int? ?? 0;
@@ -34,7 +34,7 @@ class StudentAnalysisScreen extends ConsumerWidget {
                   child: CircularProgressIndicator(color: AppTheme.primary),
                 ),
                 error: (_, _) => Center(
-                  child: Text(t.analysisLoadError,
+                  child: Text(l.analysisLoadError,
                       style: const TextStyle(color: AppTheme.textMuted)),
                 ),
                 data: (logs) => logs.isEmpty
@@ -58,7 +58,7 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
@@ -82,10 +82,10 @@ class _Header extends ConsumerWidget {
           Expanded(
             child: Column(
               children: [
-                Text(t.aiAnalysisTitle,
+                Text(l.aiAnalysisTitle,
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate)),
-                Text(t.analysisWeeklyReport,
+                Text(l.analysisWeeklyReport,
                     style: const TextStyle(fontSize: 11, color: AppTheme.gray400)),
               ],
             ),
@@ -105,7 +105,7 @@ class _Header extends ConsumerWidget {
                 const Icon(Icons.local_fire_department_rounded,
                     color: AppTheme.primary, size: 15),
                 const SizedBox(width: 4),
-                Text('$streak ${t.analysisDayStreak}',
+                Text('$streak ${l.analysisDayStreak}',
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700,
                         color: AppTheme.primary)),
               ],
@@ -124,7 +124,7 @@ class _EmptyState extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -138,12 +138,12 @@ class _EmptyState extends ConsumerWidget {
               child: const Icon(Icons.eco_rounded, color: AppTheme.primary, size: 40),
             ),
             const SizedBox(height: 24),
-            Text(t.analysisNoData,
+            Text(l.analysisNoData,
                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800,
                     color: AppTheme.darkSlate)),
             const SizedBox(height: 10),
             Text(
-              t.analysisNoDataSub,
+              l.analysisNoDataSub,
               style: const TextStyle(fontSize: 14, color: AppTheme.textMuted, height: 1.5),
               textAlign: TextAlign.center,
             ),
@@ -156,7 +156,7 @@ class _EmptyState extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              child: Text(t.analysisStartCheckIn,
+              child: Text(l.analysisStartCheckIn,
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             ),
           ],
@@ -173,7 +173,7 @@ class _AnalysisBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t            = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final analysisAsync = ref.watch(weeklyAnalysisProvider);
     final geminiAsync   = ref.watch(geminiAnalysisProvider);
 
@@ -181,7 +181,7 @@ class _AnalysisBody extends ConsumerWidget {
       loading: () => const Center(
           child: CircularProgressIndicator(color: AppTheme.primary)),
       error: (_, _) => Center(
-          child: Text(t.analysisAnalysisError,
+          child: Text(l.analysisAnalysisError,
               style: const TextStyle(color: AppTheme.textMuted))),
       data: (analysis) => ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
@@ -206,7 +206,7 @@ class _WeeklyImpactCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final a = analysis;
     final total     = a.weekTotalCo2Kg;
     final saved     = a.co2SavedKg;
@@ -218,10 +218,10 @@ class _WeeklyImpactCard extends ConsumerWidget {
     final pct       = a.co2ChangePercent;
 
     final changeLabel = pct == 0
-        ? t.analysisSameLastWeek
+        ? l.analysisSameLastWeek
         : pct > 0
-            ? '${pct.abs().toStringAsFixed(0)}${t.analysisBetterLastWk}'
-            : '${pct.abs().toStringAsFixed(0)}${t.analysisWorseLastWk}';
+            ? '${pct.abs().toStringAsFixed(0)}${l.analysisBetterLastWk}'
+            : '${pct.abs().toStringAsFixed(0)}${l.analysisWorseLastWk}';
     final changeColor = pct >= 0 ? AppTheme.emerald : const Color(0xFFDC2626);
 
     return _Card(
@@ -239,7 +239,7 @@ class _WeeklyImpactCard extends ConsumerWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(t.analysisWeeklyImpact,
+                child: Text(l.analysisWeeklyImpact,
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate)),
               ),
@@ -260,7 +260,7 @@ class _WeeklyImpactCard extends ConsumerWidget {
           Row(
             children: [
               Expanded(child: _StatBox(
-                label: t.analysisCo2Produced,
+                label: l.analysisCo2Produced,
                 value: '${total.toStringAsFixed(2)} kg',
                 icon: Icons.co2_rounded,
                 iconColor: const Color(0xFFDC2626),
@@ -268,7 +268,7 @@ class _WeeklyImpactCard extends ConsumerWidget {
               )),
               const SizedBox(width: 10),
               Expanded(child: _StatBox(
-                label: t.analysisCo2Saved,
+                label: l.analysisCo2Saved,
                 value: '${saved.toStringAsFixed(2)} kg',
                 icon: Icons.eco_rounded,
                 iconColor: AppTheme.emerald,
@@ -280,7 +280,7 @@ class _WeeklyImpactCard extends ConsumerWidget {
           Row(
             children: [
               Expanded(child: _StatBox(
-                label: t.analysisDaysIn,
+                label: l.analysisDaysIn,
                 value: '$days / 7',
                 icon: Icons.calendar_today_rounded,
                 iconColor: AppTheme.infoBlue,
@@ -288,7 +288,7 @@ class _WeeklyImpactCard extends ConsumerWidget {
               )),
               const SizedBox(width: 10),
               Expanded(child: _StatBox(
-                label: t.analysisXpEarned,
+                label: l.analysisXpEarned,
                 value: '+$xp XP',
                 icon: Icons.star_rounded,
                 iconColor: const Color(0xFFD97706),
@@ -299,7 +299,7 @@ class _WeeklyImpactCard extends ConsumerWidget {
 
           if (total > 0) ...[
             const SizedBox(height: 18),
-            Text(t.analysisCo2Breakdown,
+            Text(l.analysisCo2Breakdown,
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700,
                     color: AppTheme.darkSlate)),
             const SizedBox(height: 8),
@@ -461,7 +461,7 @@ class _RealWorldImpactCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t    = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final saved = analysis.co2SavedKg;
     final kwh   = analysis.energySavedKwh;
 
@@ -496,41 +496,41 @@ class _RealWorldImpactCard extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             saved <= 0
-                ? t.analysisLogMoreDays
-                : '${t.analysisEquivPrefix}${saved.toStringAsFixed(2)}${t.analysisEquivSuffix}',
+                ? l.analysisLogMoreDays
+                : '${l.analysisEquivPrefix}${saved.toStringAsFixed(2)}${l.analysisEquivSuffix}',
             style: const TextStyle(fontSize: 12, color: AppTheme.gray400, height: 1.4),
           ),
           const SizedBox(height: 16),
           _ImpactRow(
             emoji: '📱',
             bg: AppTheme.bgBlue,
-            title: t.analysisPhoneTitle,
+            title: l.analysisPhoneTitle,
             value: saved > 0 ? '$phoneCharges charges' : '--',
-            sub: t.analysisPhoneSub,
+            sub: l.analysisPhoneSub,
           ),
           const SizedBox(height: 12),
           _ImpactRow(
             emoji: '💡',
             bg: const Color(0xFFFFFBEB),
-            title: t.analysisLedTitle,
+            title: l.analysisLedTitle,
             value: saved > 0 ? '$ledHours hours' : '--',
-            sub: t.analysisLedSub,
+            sub: l.analysisLedSub,
           ),
           const SizedBox(height: 12),
           _ImpactRow(
             emoji: '🌳',
             bg: AppTheme.bgMint,
-            title: t.analysisTreeTitle,
+            title: l.analysisTreeTitle,
             value: saved > 0 ? '${treeWeeks.toStringAsFixed(1)} weeks' : '--',
-            sub: t.analysisTreeSub,
+            sub: l.analysisTreeSub,
           ),
           const SizedBox(height: 12),
           _ImpactRow(
             emoji: '🚗',
             bg: const Color(0xFFF3F4F6),
-            title: t.analysisCarTitle,
+            title: l.analysisCarTitle,
             value: saved > 0 ? '${carKm.toStringAsFixed(1)} km' : '--',
-            sub: t.analysisCarSub,
+            sub: l.analysisCarSub,
           ),
         ],
       ),
@@ -589,7 +589,7 @@ class _SuggestionsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -605,7 +605,7 @@ class _SuggestionsCard extends ConsumerWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(t.analysisPersonalized,
+                child: Text(l.analysisPersonalized,
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate)),
               ),
@@ -639,7 +639,7 @@ class _MotivationalCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -664,7 +664,7 @@ class _MotivationalCard extends ConsumerWidget {
           Expanded(
             child: geminiAsync.when(
               loading: () => Text(
-                t.analysisWriting,
+                l.analysisWriting,
                 style: const TextStyle(fontSize: 13, color: Colors.white70,
                     fontStyle: FontStyle.italic, height: 1.5),
               ),
@@ -740,7 +740,7 @@ class _LoadingRows extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -752,7 +752,7 @@ class _LoadingRows extends ConsumerWidget {
                   strokeWidth: 2, color: AppTheme.primary),
             ),
             const SizedBox(width: 8),
-            Text(t.analysisThinking,
+            Text(l.analysisThinking,
                 style: const TextStyle(fontSize: 12, color: AppTheme.textMuted,
                     fontStyle: FontStyle.italic)),
           ],

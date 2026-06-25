@@ -4,8 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_translations.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../../../../shared/widgets/lang_toggle.dart';
@@ -72,30 +71,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
-  String _localizeDistanceKey(String key, AppTranslations t) {
+  String _localizeDistanceKey(String key, AppLocalizations l) {
     switch (key) {
-      case 'Less than 1 km':   return t.onboardingDistanceLt1;
-      case '1–3 km':           return t.onboardingDistance1t3;
-      case '3–5 km':           return t.onboardingDistance3t5;
-      case '5–10 km':          return t.onboardingDistance5t10;
-      case 'More than 10 km':  return t.onboardingDistanceGt10;
+      case 'Less than 1 km':   return l.onboardingDistanceLt1;
+      case '1–3 km':           return l.onboardingDistance1t3;
+      case '3–5 km':           return l.onboardingDistance3t5;
+      case '5–10 km':          return l.onboardingDistance5t10;
+      case 'More than 10 km':  return l.onboardingDistanceGt10;
       default:                 return key;
     }
   }
 
-  String _localizeTransport(String key, AppTranslations t) {
+  String _localizeTransport(String key, AppLocalizations l) {
     switch (key) {
-      case 'Walk':        return t.checkInWalk;
-      case 'Bicycle':     return t.checkInBicycle;
-      case 'Safa Tempo':  return t.checkInTempo;
-      case 'School Bus':  return t.checkInBus;
-      case 'Motorbike':   return t.checkInMotorbike;
-      case 'Car':         return t.checkInCar;
+      case 'Walk':        return l.checkInWalk;
+      case 'Bicycle':     return l.checkInBicycle;
+      case 'Safa Tempo':  return l.checkInTempo;
+      case 'School Bus':  return l.checkInBus;
+      case 'Motorbike':   return l.checkInMotorbike;
+      case 'Car':         return l.checkInCar;
       default:            return key;
     }
   }
 
-  Future<void> _finish(AppTranslations t) async {
+  Future<void> _finish(AppLocalizations l) async {
     if (_submitting || !_canSubmit) return;
     setState(() => _submitting = true);
 
@@ -119,20 +118,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       }
 
       if (!mounted) return;
-      await _showImpactPopup(t);
+      await _showImpactPopup(l);
 
       if (mounted) ref.invalidate(currentUserProfileProvider);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t.commonError)),
+        SnackBar(content: Text(l.commonError)),
       );
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
-  Future<void> _showImpactPopup(AppTranslations t) async {
+  Future<void> _showImpactPopup(AppLocalizations l) async {
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -156,7 +155,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
               const SizedBox(height: 20),
               Text(
-                t.onboardingReadyTitle,
+                l.onboardingReadyTitle,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -166,7 +165,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                t.onboardingReadyBody,
+                l.onboardingReadyBody,
                 style: const TextStyle(
                   fontSize: 14,
                   color: AppTheme.textMuted,
@@ -191,7 +190,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                   ),
                   child: Text(
-                    t.landingGetStarted,
+                    l.landingGetStarted,
                     style: const TextStyle(
                         fontSize: 15, fontWeight: FontWeight.w700),
                   ),
@@ -206,7 +205,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4FBF8),
@@ -241,7 +240,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      t.onboardingTitle,
+                      l.onboardingTitle,
                       style: Theme.of(context).textTheme.titleLarge!.copyWith(
                             color: AppTheme.darkSlate,
                             fontWeight: FontWeight.w800,
@@ -265,14 +264,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     // Q1 — Distance
                     _QuestionCard(
                       number: 1,
-                      question: t.onboardingDistanceQ,
+                      question: l.onboardingDistanceQ,
                       icon: Icons.directions_walk_rounded,
                       child: Column(
                         children: [
                           ..._distanceKeys.map((key) {
                             final selected = _distanceOption == key;
                             return _OptionTile(
-                              label: _localizeDistanceKey(key, t),
+                              label: _localizeDistanceKey(key, l),
                               selected: selected,
                               onTap: () => setState(() {
                                 _distanceOption = key;
@@ -296,7 +295,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 color: AppTheme.darkSlate,
                               ),
                               decoration: InputDecoration(
-                                labelText: t.onboardingEnterDistance,
+                                labelText: l.onboardingEnterDistance,
                                 suffixText: 'km',
                                 filled: true,
                                 fillColor: const Color(0xFFF9FAFB),
@@ -331,14 +330,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     // Q2 — Area
                     _QuestionCard(
                       number: 2,
-                      question: t.onboardingAreaQ,
+                      question: l.onboardingAreaQ,
                       icon: Icons.location_on_rounded,
                       child: Row(
                         children: [
                           Expanded(
                             child: _AreaCard(
-                              label: t.onboardingAreaUrban,
-                              subtitle: t.onboardingAreaUrbanSub,
+                              label: l.onboardingAreaUrban,
+                              subtitle: l.onboardingAreaUrbanSub,
                               icon: Icons.location_city_rounded,
                               selected: _areaOption == 'urban',
                               onTap: () =>
@@ -348,8 +347,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _AreaCard(
-                              label: t.onboardingAreaRural,
-                              subtitle: t.onboardingAreaRuralSub,
+                              label: l.onboardingAreaRural,
+                              subtitle: l.onboardingAreaRuralSub,
                               icon: Icons.park_rounded,
                               selected: _areaOption == 'rural',
                               onTap: () =>
@@ -364,7 +363,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     // Q3 — Transport
                     _QuestionCard(
                       number: 3,
-                      question: t.onboardingTransport,
+                      question: l.onboardingTransport,
                       icon: Icons.commute_rounded,
                       child: GridView.count(
                         crossAxisCount: 2,
@@ -377,7 +376,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           final (key, icon) = entry;
                           final selected = _transportPreference == key;
                           return _TransportChip(
-                            label: _localizeTransport(key, t),
+                            label: _localizeTransport(key, l),
                             icon: icon,
                             selected: selected,
                             onTap: () =>
@@ -398,7 +397,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed:
-                      (_canSubmit && !_submitting) ? () => _finish(t) : null,
+                      (_canSubmit && !_submitting) ? () => _finish(l) : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primary,
                     foregroundColor: Colors.white,
@@ -419,7 +418,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           ),
                         )
                       : Text(
-                          t.landingGetStarted,
+                          l.landingGetStarted,
                           style: const TextStyle(
                               fontSize: 16, fontWeight: FontWeight.w700),
                         ),

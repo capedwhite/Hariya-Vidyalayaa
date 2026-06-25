@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 
 class ClimateIdentityScreen extends ConsumerWidget {
@@ -11,7 +11,7 @@ class ClimateIdentityScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4FBF8),
       body: SafeArea(
@@ -22,7 +22,7 @@ class ClimateIdentityScreen extends ConsumerWidget {
             children: [
               const SizedBox(height: 40),
               Text(
-                t.climateIdentityTitle,
+                l.climateIdentityTitle,
                 style: Theme.of(context).textTheme.headlineMedium!.copyWith(
                       color: AppTheme.darkTeal,
                       fontWeight: FontWeight.w800,
@@ -31,7 +31,7 @@ class ClimateIdentityScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                t.climateIdentitySubtitle,
+                l.climateIdentitySubtitle,
                 style: Theme.of(context)
                     .textTheme
                     .bodyMedium!
@@ -80,7 +80,7 @@ class ClimateIdentityScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      t.climateIdentityBadge,
+                      l.climateIdentityBadge,
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w800,
@@ -90,7 +90,7 @@ class ClimateIdentityScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      t.climateIdentityDesc,
+                      l.climateIdentityDesc,
                       style: const TextStyle(
                         fontSize: 14,
                         color: Colors.white70,
@@ -111,7 +111,7 @@ class ClimateIdentityScreen extends ConsumerWidget {
                         ),
                       ),
                       child: Text(
-                        t.climateIdentityXp,
+                        l.climateIdentityXp,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -171,7 +171,7 @@ class ClimateIdentityScreen extends ConsumerWidget {
                     ),
                   ),
                   child: Text(
-                    t.climateIdentityButton,
+                    l.climateIdentityButton,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,

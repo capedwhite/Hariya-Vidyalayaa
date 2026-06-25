@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 
 class StudentBottomNav extends ConsumerWidget {
@@ -28,14 +28,14 @@ class StudentBottomNav extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
 
     final labels = [
-      t.navHome,
-      t.navCheckIn,
-      t.navAnalysis,
-      t.navClass,
-      t.navLearn,
+      l.navHome,
+      l.navCheckIn,
+      l.navAnalysis,
+      l.navClass,
+      l.navLearn,
     ];
 
     return Container(

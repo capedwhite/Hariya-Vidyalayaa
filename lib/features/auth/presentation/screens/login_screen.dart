@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/lang_toggle.dart';
 import '../providers/auth_provider.dart';
@@ -71,7 +71,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final authState = ref.watch(authNotifierProvider);
 
     return Scaffold(
@@ -168,7 +168,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         if (_needsClassCode) ...[
                           _LoginInput(
                             controller: _classCodeCtrl,
-                            label: t.loginClassCodeHint,
+                            label: l.loginClassCodeHint,
                             icon: Icons.qr_code_rounded,
                             textCapitalization: TextCapitalization.characters,
                             validator: (v) =>
@@ -180,7 +180,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         // Username
                         _LoginInput(
                           controller: _nameCtrl,
-                          label: t.loginNameHint,
+                          label: l.loginNameHint,
                           icon: Icons.person_outline_rounded,
                           validator: (v) =>
                               (v == null || v.trim().isEmpty) ? 'Required' : null,
@@ -190,7 +190,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         // PIN
                         _LoginInput(
                           controller: _pinCtrl,
-                          label: t.loginPinHint,
+                          label: l.loginPinHint,
                           icon: Icons.lock_outline_rounded,
                           keyboardType: TextInputType.number,
                           obscureText: true,
@@ -228,7 +228,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text(
-                                        t.loginButton,
+                                        l.loginButton,
                                         style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
@@ -266,7 +266,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   children: [
                     Text(
-                      t.loginWhyJoin,
+                      l.loginWhyJoin,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -277,10 +277,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _WhyItem(icon: Icons.star_rounded,        label: t.loginWhyXp),
-                        _WhyItem(icon: Icons.bar_chart_rounded,   label: t.loginWhyTrack),
-                        _WhyItem(icon: Icons.emoji_events_rounded,label: t.loginWhyCompete),
-                        _WhyItem(icon: Icons.loop_rounded,        label: t.loginWhyHabits),
+                        _WhyItem(icon: Icons.star_rounded,        label: l.loginWhyXp),
+                        _WhyItem(icon: Icons.bar_chart_rounded,   label: l.loginWhyTrack),
+                        _WhyItem(icon: Icons.emoji_events_rounded,label: l.loginWhyCompete),
+                        _WhyItem(icon: Icons.loop_rounded,        label: l.loginWhyHabits),
                       ],
                     ),
                   ],

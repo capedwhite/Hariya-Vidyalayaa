@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'app_translations.dart';
-
 const _kLangKey = 'app_language';
 
 class LanguageNotifier extends StateNotifier<String> {
@@ -29,10 +27,3 @@ final languageProvider =
     StateNotifierProvider<LanguageNotifier, String>(
   (ref) => LanguageNotifier(),
 );
-
-/// Watch this provider in any widget that displays translatable strings.
-/// Rebuilds automatically when the user switches language.
-final appTranslationsProvider = Provider<AppTranslations>((ref) {
-  final lang = ref.watch(languageProvider);
-  return AppTranslations(lang);
-});

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../carbon_engine/carbon_calculator.dart';
 import '../../../../shared/isar_collections/isar_daily_log.dart';
@@ -205,7 +205,7 @@ class _ImpactCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
 
     // Total CO2 = daily logs this week + weekly household check-in (if submitted)
     final logsAsync = ref.watch(weekLogsProvider);
@@ -237,7 +237,7 @@ class _ImpactCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            t.dashboardImpact,
+            l.dashboardImpact,
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -248,10 +248,10 @@ class _ImpactCard extends ConsumerWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              _ImpactStat(label: t.dashboardCo2Saved, value: co2Label),
-              _ImpactStat(label: t.dashboardXp, value: '$xp'),
-              _ImpactStat(label: t.dashboardStreak, value: '$streak days'),
-              _ImpactStat(label: t.dashboardBadge, value: level),
+              _ImpactStat(label: l.dashboardCo2Saved, value: co2Label),
+              _ImpactStat(label: l.dashboardXp, value: '$xp'),
+              _ImpactStat(label: l.dashboardStreak, value: '$streak days'),
+              _ImpactStat(label: l.dashboardBadge, value: level),
             ],
           ),
         ],
@@ -300,38 +300,38 @@ class _ImpactStat extends ConsumerWidget {
 class _QuickActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(t.dashboardQuickActions),
+        _SectionTitle(l.dashboardQuickActions),
         const SizedBox(height: 12),
         Row(
           children: [
             _ActionBtn(
               icon: Icons.check_circle_outline_rounded,
-              label: t.dashboardCheckIn,
+              label: l.dashboardCheckIn,
               color: AppTheme.primary,
               onTap: () => context.go(AppRoutes.studentCheckIn),
             ),
             const SizedBox(width: 10),
             _ActionBtn(
               icon: Icons.quiz_outlined,
-              label: t.dashboardQuiz,
+              label: l.dashboardQuiz,
               color: AppTheme.infoBlue,
               onTap: () => context.go(AppRoutes.studentLearn),
             ),
             const SizedBox(width: 10),
             _ActionBtn(
               icon: Icons.emoji_events_outlined,
-              label: t.dashboardRanking,
+              label: l.dashboardRanking,
               color: AppTheme.gold,
               onTap: () => context.go(AppRoutes.studentClass),
             ),
             const SizedBox(width: 10),
             _ActionBtn(
               icon: Icons.person_outline_rounded,
-              label: t.dashboardProfile,
+              label: l.dashboardProfile,
               color: AppTheme.emerald,
               onTap: () => context.go(AppRoutes.studentProfile),
             ),
@@ -436,7 +436,7 @@ class _SustainabilityScore extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final logsAsync = ref.watch(weekLogsProvider);
 
     return logsAsync.when(
@@ -471,7 +471,7 @@ class _SustainabilityScore extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _SectionTitle(t.dashboardScore),
+              _SectionTitle(l.dashboardScore),
               const SizedBox(height: 4),
               Text(
                 n == 0 ? 'Complete a check-in to see your scores' : 'Based on last $n check-ins',
@@ -545,7 +545,7 @@ class _WeeklyChart extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final logsAsync = ref.watch(weekLogsProvider);
 
     return logsAsync.when(
@@ -594,7 +594,7 @@ class _WeeklyChart extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: _SectionTitle(t.dashboardWeekly)),
+                  Expanded(child: _SectionTitle(l.dashboardWeekly)),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
@@ -756,7 +756,7 @@ class _TodayChallenge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -791,7 +791,7 @@ class _TodayChallenge extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      t.dashboardChallenge,
+                      l.dashboardChallenge,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -828,7 +828,7 @@ class _TodayChallenge extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  t.dashboardChallengeXp,
+                  l.dashboardChallengeXp,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -853,7 +853,7 @@ class _TodayChallenge extends ConsumerWidget {
                 elevation: 0,
               ),
               child: Text(
-                t.dashboardStartNow,
+                l.dashboardStartNow,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
             ),
@@ -862,7 +862,7 @@ class _TodayChallenge extends ConsumerWidget {
           // XP earn hint below button
           Center(
             child: Text(
-              '${t.dashboardChallengeEarn} ${t.dashboardChallengeXp} by completing today\'s check-in',
+              '${l.dashboardChallengeEarn} ${l.dashboardChallengeXp} by completing today\'s check-in',
               style: TextStyle(
                 fontSize: 11,
                 color: AppTheme.primary,

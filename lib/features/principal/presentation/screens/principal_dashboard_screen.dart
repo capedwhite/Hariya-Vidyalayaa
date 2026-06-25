@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
-import '../../../../core/l10n/app_translations.dart';
-import '../../../../core/l10n/language_provider.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../../../../shared/widgets/lang_toggle.dart';
@@ -84,20 +83,20 @@ class _PrincipalHeader extends ConsumerWidget {
   final String name;
   const _PrincipalHeader({required this.name});
 
-  Future<void> _logout(BuildContext context, WidgetRef ref, AppTranslations t) async {
+  Future<void> _logout(BuildContext context, WidgetRef ref, AppLocalizations l) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(t.commonLogOut),
-        content: Text(t.commonLogOutConfirm),
+        title: Text(l.commonLogOut),
+        content: Text(l.commonLogOutConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(t.commonCancel),
+            child: Text(l.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(t.commonLogOut,
+            child: Text(l.commonLogOut,
                 style: const TextStyle(color: Colors.red)),
           ),
         ],
@@ -111,7 +110,7 @@ class _PrincipalHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 56, 20, 24),
       child: Row(
@@ -121,7 +120,7 @@ class _PrincipalHeader extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t.commonGoodMorning,
+                  l.commonGoodMorning,
                   style: const TextStyle(fontSize: 14, color: AppTheme.gray400),
                 ),
                 Text(
@@ -143,7 +142,7 @@ class _PrincipalHeader extends ConsumerWidget {
               border: Border.all(color: AppTheme.borderMint),
             ),
             child: Text(
-              t.principalTitle,
+              l.principalTitle,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -155,7 +154,7 @@ class _PrincipalHeader extends ConsumerWidget {
           const LangToggle(),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: () => _logout(context, ref, t),
+            onTap: () => _logout(context, ref, l),
             child: Container(
               width: 38,
               height: 38,
@@ -183,7 +182,7 @@ class _SchoolHeroCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -205,7 +204,7 @@ class _SchoolHeroCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            t.principalSchoolCo2,
+            l.principalSchoolCo2,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -412,7 +411,7 @@ class _TopClassesCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final classes = data.classes.take(5).toList();
 
     return Container(
@@ -433,7 +432,7 @@ class _TopClassesCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            t.principalTopClasses,
+            l.principalTopClasses,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
@@ -536,7 +535,7 @@ class _OverallParticipationCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(appTranslationsProvider);
+    final l = AppLocalizations.of(context);
     final pct = data.participationRate;
     final pctStr = '${(pct * 100).round()}%';
 
@@ -558,7 +557,7 @@ class _OverallParticipationCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            t.principalParticipation,
+            l.principalParticipation,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
