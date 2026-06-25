@@ -108,6 +108,15 @@ class SupabaseAuthDatasource {
       _log('  [_registerStudent] signUp result — user: ${res.user?.id}, session: ${res.session != null}');
     } on AuthException catch (e) {
       _log('  [_registerStudent] signUp AuthException: ${e.message} (${e.statusCode})');
+      // 422 means the account already exists — signInWithPassword failed
+      // because the PIN was wrong, not because the account is missing.
+      if (e.statusCode == '422' ||
+          e.message.toLowerCase().contains('already registered') ||
+          e.message.toLowerCase().contains('already exists')) {
+        throw AuthException(
+          'Incorrect PIN. Please check your PIN and try again.',
+        );
+      }
       rethrow;
     }
 
