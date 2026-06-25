@@ -314,11 +314,11 @@ class _ClassCodeCard extends ConsumerWidget {
               const Spacer(),
               _CodeBtn(
                 icon: Icons.copy_rounded,
-                label: 'Copy',
+                label: l.teacherCopyCodeButton,
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: classCode));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Class code copied!')),
+                    SnackBar(content: Text(l.teacherCodeCopied)),
                   );
                 },
               ),
@@ -326,7 +326,7 @@ class _ClassCodeCard extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Share this code with students to join your class',
+            l.teacherShareCodeHint,
             style: TextStyle(
               fontSize: 12,
               color: Colors.white.withValues(alpha: 0.7),
@@ -409,7 +409,7 @@ class _StatsGrid extends ConsumerWidget {
           icon: Icons.people_rounded,
           label: l.teacherStudents,
           value: isLoading ? '—' : '${data?.totalStudents ?? 0}',
-          sub: 'in your class',
+          sub: l.teacherInClass,
           color: AppTheme.infoBlue,
         ),
         _StatCard(
@@ -423,14 +423,14 @@ class _StatsGrid extends ConsumerWidget {
           icon: Icons.eco_rounded,
           label: l.teacherCo2Saved,
           value: isLoading ? '—' : co2Week,
-          sub: 'this week',
+          sub: l.teacherThisWeek,
           color: AppTheme.emerald,
         ),
         _StatCard(
           icon: Icons.today_rounded,
-          label: 'CO₂ Today',
+          label: l.teacherCo2Today,
           value: isLoading ? '—' : co2Today,
-          sub: 'class total',
+          sub: l.teacherClassTotal,
           color: AppTheme.rankGold,
         ),
       ],
@@ -578,11 +578,11 @@ class _ParticipationCard extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             isLoading
-                ? 'Loading…'
+                ? l.teacherLoadingParticipation
                 : remaining == 0
-                    ? 'All students have checked in today!'
-                    : '$remaining student${remaining == 1 ? '' : 's'} yet to check in today',
-            style: TextStyle(fontSize: 12, color: AppTheme.gray400),
+                    ? l.teacherAllCheckedIn
+                    : l.teacherStudentsYetToCheckin(remaining),
+            style: const TextStyle(fontSize: 12, color: AppTheme.gray400),
           ),
         ],
       ),
@@ -598,6 +598,7 @@ class _NotCheckedInCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     // Show at most 5; add a "+N more" label if there are more
     final shown = students.take(5).toList();
     final extra = students.length - shown.length;
@@ -624,9 +625,9 @@ class _NotCheckedInCard extends ConsumerWidget {
               const Icon(Icons.pending_rounded,
                   color: Color(0xFFD97706), size: 20),
               const SizedBox(width: 8),
-              const Text(
-                'Not checked in yet',
-                style: TextStyle(
+              Text(
+                l.teacherNotCheckedIn,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkSlate,
@@ -678,7 +679,7 @@ class _NotCheckedInCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                '+$extra more students',
+                l.teacherMoreStudents(extra),
                 style: TextStyle(fontSize: 12, color: AppTheme.gray400),
               ),
             ),
@@ -701,6 +702,7 @@ class _TopStudentsCard extends ConsumerWidget {
   });
 
   void _showAllStudents(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final sorted = [...allStudents]
       ..sort((a, b) => ((b['total_xp'] as int?) ?? 0)
           .compareTo((a['total_xp'] as int?) ?? 0));
@@ -729,13 +731,13 @@ class _TopStudentsCard extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
                 child: Row(
                   children: [
                     Text(
-                      'All Students — XP Ranking',
-                      style: TextStyle(
+                      l.teacherAllStudentsRanking,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate,
@@ -888,9 +890,9 @@ class _TopStudentsCard extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: AppTheme.borderMint),
                     ),
-                    child: const Text(
-                      'View All',
-                      style: TextStyle(
+                    child: Text(
+                      l.teacherViewAll,
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.primary,
@@ -902,8 +904,8 @@ class _TopStudentsCard extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Top 5 by XP earned this week',
-            style: TextStyle(fontSize: 11, color: AppTheme.gray400),
+            l.teacherTopStudentsThisWeek,
+            style: const TextStyle(fontSize: 11, color: AppTheme.gray400),
           ),
           const SizedBox(height: 16),
           if (isLoading)
@@ -915,8 +917,8 @@ class _TopStudentsCard extends ConsumerWidget {
             )
           else if (students.isEmpty)
             Text(
-              'No activity yet this week',
-              style: TextStyle(fontSize: 13, color: AppTheme.gray400),
+              l.teacherNoActivityThisWeek,
+              style: const TextStyle(fontSize: 13, color: AppTheme.gray400),
             )
           else
             ...students.asMap().entries.map((e) {

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'Hariya Vidyalaya'**
+  /// **'Hariyo Vidyalaya'**
   String get appName;
 
   /// No description provided for @landingSlogan1.
@@ -1730,6 +1730,12 @@ abstract class AppLocalizations {
   /// **'Video Title'**
   String get fieldVideoTitle;
 
+  /// No description provided for @quizBadgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get quizBadgeLabel;
+
   /// No description provided for @quizLiveBadge.
   ///
   /// In en, this message translates to:
@@ -1999,6 +2005,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pending'**
   String get statusPending;
+
+  /// No description provided for @teacherPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String teacherPendingCount(int count);
 
   /// No description provided for @rejectButton.
   ///
@@ -2996,6 +3008,18 @@ abstract class AppLocalizations {
   /// **'Back to Learn'**
   String get backToLearnButton;
 
+  /// No description provided for @quizCorrectOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} out of {total} correct'**
+  String quizCorrectOf(int correct, int total);
+
+  /// No description provided for @quizPerfectBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes +{xp} perfect score bonus!'**
+  String quizPerfectBonus(int xp);
+
   /// No description provided for @couldNotOpenYoutube.
   ///
   /// In en, this message translates to:
@@ -3398,6 +3422,30 @@ abstract class AppLocalizations {
   /// **'Appliances (AC/Heater)'**
   String get weeklyBreakdownAppliances;
 
+  /// No description provided for @weeklyBreakdownAirCon.
+  ///
+  /// In en, this message translates to:
+  /// **'Air conditioner'**
+  String get weeklyBreakdownAirCon;
+
+  /// No description provided for @weeklyBreakdownHeater.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric heater'**
+  String get weeklyBreakdownHeater;
+
+  /// No description provided for @weeklyBreakdownMicrowave.
+  ///
+  /// In en, this message translates to:
+  /// **'Microwave / oven'**
+  String get weeklyBreakdownMicrowave;
+
+  /// No description provided for @weeklyResultKgCo2e.
+  ///
+  /// In en, this message translates to:
+  /// **' kg CO₂e'**
+  String get weeklyResultKgCo2e;
+
   /// No description provided for @impactSmartphoneLabel.
   ///
   /// In en, this message translates to:
@@ -3463,6 +3511,1194 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share your eco habits with your family to multiply your impact.'**
   String get tipShareHabits;
+
+  /// No description provided for @dashboardScoreEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete a check-in to see your scores'**
+  String get dashboardScoreEmpty;
+
+  /// No description provided for @dashboardScoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on last {n} check-ins'**
+  String dashboardScoreHint(int n);
+
+  /// No description provided for @dashboardSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'saved'**
+  String get dashboardSaved;
+
+  /// No description provided for @dashboardSavingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete check-ins to see your savings'**
+  String get dashboardSavingsEmpty;
+
+  /// No description provided for @dashboardSavingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'CO₂ saved vs daily baseline this week'**
+  String get dashboardSavingsHint;
+
+  /// No description provided for @dashboardTooltipNoCheckin.
+  ///
+  /// In en, this message translates to:
+  /// **'No check-in'**
+  String get dashboardTooltipNoCheckin;
+
+  /// No description provided for @dashboardLegendSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'CO₂ saved'**
+  String get dashboardLegendSaved;
+
+  /// No description provided for @dashboardLegendHighEmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'High emissions'**
+  String get dashboardLegendHighEmissions;
+
+  /// No description provided for @dashboardLegendNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get dashboardLegendNoData;
+
+  /// No description provided for @dashboardChallengeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk or cycle to school'**
+  String get dashboardChallengeTitle;
+
+  /// No description provided for @dashboardChallengeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the bus just once today and earn bonus XP'**
+  String get dashboardChallengeDesc;
+
+  /// No description provided for @dashboardChallengeCompleteSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'by completing today\'s check-in'**
+  String get dashboardChallengeCompleteSuffix;
+
+  /// No description provided for @weeklyCheckinDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed this week'**
+  String get weeklyCheckinDone;
+
+  /// No description provided for @weeklyCheckinDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get weeklyCheckinDueToday;
+
+  /// No description provided for @weeklyCheckinDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Track laundry, shopping, water use, and screen time to see your weekly household carbon footprint.'**
+  String get weeklyCheckinDescription;
+
+  /// No description provided for @weeklyCheckinViewResult.
+  ///
+  /// In en, this message translates to:
+  /// **'View Result'**
+  String get weeklyCheckinViewResult;
+
+  /// No description provided for @weeklyCheckinStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Weekly Check-in'**
+  String get weeklyCheckinStart;
+
+  /// No description provided for @teacherCopyCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get teacherCopyCodeButton;
+
+  /// No description provided for @teacherCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Class code copied!'**
+  String get teacherCodeCopied;
+
+  /// No description provided for @teacherShareCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this code with students to join your class'**
+  String get teacherShareCodeHint;
+
+  /// No description provided for @teacherCo2Today.
+  ///
+  /// In en, this message translates to:
+  /// **'CO₂ Today'**
+  String get teacherCo2Today;
+
+  /// No description provided for @teacherInClass.
+  ///
+  /// In en, this message translates to:
+  /// **'in your class'**
+  String get teacherInClass;
+
+  /// No description provided for @teacherThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'this week'**
+  String get teacherThisWeek;
+
+  /// No description provided for @teacherClassTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'class total'**
+  String get teacherClassTotal;
+
+  /// No description provided for @teacherLoadingParticipation.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get teacherLoadingParticipation;
+
+  /// No description provided for @teacherAllCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'All students have checked in today!'**
+  String get teacherAllCheckedIn;
+
+  /// No description provided for @teacherStudentsYetToCheckin.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} student(s) yet to check in today'**
+  String teacherStudentsYetToCheckin(int n);
+
+  /// No description provided for @teacherNotCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked in yet'**
+  String get teacherNotCheckedIn;
+
+  /// No description provided for @teacherMoreStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'+{n} more students'**
+  String teacherMoreStudents(int n);
+
+  /// No description provided for @teacherAllStudentsRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'All Students — XP Ranking'**
+  String get teacherAllStudentsRanking;
+
+  /// No description provided for @teacherTopStudentsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Top 5 by XP earned this week'**
+  String get teacherTopStudentsThisWeek;
+
+  /// No description provided for @teacherNoActivityThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet this week'**
+  String get teacherNoActivityThisWeek;
+
+  /// No description provided for @analysisSuggestionFallback1.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk or cycle once this week to earn +10 bonus XP.'**
+  String get analysisSuggestionFallback1;
+
+  /// No description provided for @analysisSuggestionFallback2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a vegetarian meal tomorrow — saves up to 1.5 kg CO₂.'**
+  String get analysisSuggestionFallback2;
+
+  /// No description provided for @analysisSuggestionFallback3.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring a reusable bag and bottle to cut your waste score.'**
+  String get analysisSuggestionFallback3;
+
+  /// No description provided for @analysisMotivationalFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Every check-in is a step toward a greener Nepal. Keep going!'**
+  String get analysisMotivationalFallback;
+
+  /// No description provided for @analysisHariyaAiBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Hariya AI'**
+  String get analysisHariyaAiBadge;
+
+  /// No description provided for @unitCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'charges'**
+  String get unitCharges;
+
+  /// No description provided for @unitHours.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get unitHours;
+
+  /// No description provided for @unitWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'weeks'**
+  String get unitWeeks;
+
+  /// No description provided for @checkInTravelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel & Transport'**
+  String get checkInTravelTitle;
+
+  /// No description provided for @checkInTravelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s start with how you traveled today.'**
+  String get checkInTravelSubtitle;
+
+  /// No description provided for @checkInFoodSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s look at your meals and water choices.'**
+  String get checkInFoodSubtitle;
+
+  /// No description provided for @checkInWasteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste & Resources'**
+  String get checkInWasteTitle;
+
+  /// No description provided for @checkInWasteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s think about how we use and dispose.'**
+  String get checkInWasteSubtitle;
+
+  /// No description provided for @checkInEnergyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy Usage'**
+  String get checkInEnergyTitle;
+
+  /// No description provided for @checkInEnergySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How many periods was each item left on in an empty room?'**
+  String get checkInEnergySubtitle;
+
+  /// No description provided for @checkInCompletedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} Completed'**
+  String checkInCompletedOf(int done, int total);
+
+  /// No description provided for @checkInPeriod1.
+  ///
+  /// In en, this message translates to:
+  /// **'1 period'**
+  String get checkInPeriod1;
+
+  /// No description provided for @checkInPeriodN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} periods'**
+  String checkInPeriodN(int n);
+
+  /// No description provided for @checkInDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re done for today!'**
+  String get checkInDoneTitle;
+
+  /// No description provided for @checkInDoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already submitted your daily check-in. Come back tomorrow to keep your streak going!'**
+  String get checkInDoneSubtitle;
+
+  /// No description provided for @classStudentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} Students'**
+  String classStudentsCount(int n);
+
+  /// No description provided for @classYourClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Class'**
+  String get classYourClass;
+
+  /// No description provided for @classThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get classThisWeek;
+
+  /// No description provided for @classCo2ThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'CO₂ this week'**
+  String get classCo2ThisWeek;
+
+  /// No description provided for @classParticipationCumulative.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} of class has checked in (cumulative)'**
+  String classParticipationCumulative(String pct);
+
+  /// No description provided for @classScopeClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get classScopeClass;
+
+  /// No description provided for @classScopeSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get classScopeSchool;
+
+  /// No description provided for @leaderboardLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load leaderboard'**
+  String get leaderboardLoadError;
+
+  /// No description provided for @leaderboardNoStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'No students yet'**
+  String get leaderboardNoStudents;
+
+  /// No description provided for @classTransportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Transport Modes'**
+  String get classTransportTitle;
+
+  /// No description provided for @classTransportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How your class gets to school — all check-ins'**
+  String get classTransportSubtitle;
+
+  /// No description provided for @classNoCheckinsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No check-ins yet. Be the first to check in!'**
+  String get classNoCheckinsYet;
+
+  /// No description provided for @transportWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get transportWalk;
+
+  /// No description provided for @transportCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle'**
+  String get transportCycle;
+
+  /// No description provided for @transportMicrobus.
+  ///
+  /// In en, this message translates to:
+  /// **'Microbus'**
+  String get transportMicrobus;
+
+  /// No description provided for @transportBus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus'**
+  String get transportBus;
+
+  /// No description provided for @transportCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get transportCar;
+
+  /// No description provided for @transportMotorbike.
+  ///
+  /// In en, this message translates to:
+  /// **'Motorbike'**
+  String get transportMotorbike;
+
+  /// No description provided for @transportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get transportOther;
+
+  /// No description provided for @classMsgSmallChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Every small choice adds up. Keep going!'**
+  String get classMsgSmallChoices;
+
+  /// No description provided for @classMsgNepalisFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Nepal\'s future is greener because of you'**
+  String get classMsgNepalisFuture;
+
+  /// No description provided for @classMsgDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re making a difference, one day at a time'**
+  String get classMsgDifference;
+
+  /// No description provided for @classMsgInspire.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choices inspire your classmates'**
+  String get classMsgInspire;
+
+  /// No description provided for @classMsgThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'The planet thanks you for today'**
+  String get classMsgThanks;
+
+  /// No description provided for @classFullParticipation.
+  ///
+  /// In en, this message translates to:
+  /// **'Full class participation! Incredible!'**
+  String get classFullParticipation;
+
+  /// No description provided for @classExcellentJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent job, class! Almost there!'**
+  String get classExcellentJob;
+
+  /// No description provided for @classGreatEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Great effort — keep the momentum!'**
+  String get classGreatEffort;
+
+  /// No description provided for @classEveryCheckin.
+  ///
+  /// In en, this message translates to:
+  /// **'Every check-in helps the planet!'**
+  String get classEveryCheckin;
+
+  /// No description provided for @classParticipationZero.
+  ///
+  /// In en, this message translates to:
+  /// **'0% class has checked in'**
+  String get classParticipationZero;
+
+  /// No description provided for @classParticipationPct.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% of class has checked in'**
+  String classParticipationPct(int pct);
+
+  /// No description provided for @classChallengesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Challenges'**
+  String get classChallengesTitle;
+
+  /// No description provided for @classNoChallenges.
+  ///
+  /// In en, this message translates to:
+  /// **'No challenges added by teacher yet'**
+  String get classNoChallenges;
+
+  /// No description provided for @classNoChallengesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Check back later — your teacher will add eco-challenges here.'**
+  String get classNoChallengesSub;
+
+  /// No description provided for @classSubmittedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{submitted} of {total} submitted'**
+  String classSubmittedCount(int submitted, int total);
+
+  /// No description provided for @classSubmittedAwaitingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted — awaiting review'**
+  String get classSubmittedAwaitingReview;
+
+  /// No description provided for @classSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting…'**
+  String get classSubmitting;
+
+  /// No description provided for @classSubmitWithPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit with Photo'**
+  String get classSubmitWithPhoto;
+
+  /// No description provided for @classSubmittedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted! Awaiting teacher approval.'**
+  String get classSubmittedSuccess;
+
+  /// No description provided for @classYouLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'(You)'**
+  String get classYouLabel;
+
+  /// No description provided for @classMetricCo2Saved.
+  ///
+  /// In en, this message translates to:
+  /// **'CO₂ saved\nthis week'**
+  String get classMetricCo2Saved;
+
+  /// No description provided for @classMetricGreenTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Green trips\nthis week'**
+  String get classMetricGreenTrips;
+
+  /// No description provided for @classMetricQuizzesPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes\npassed'**
+  String get classMetricQuizzesPassed;
+
+  /// No description provided for @classMetricTreesEquiv.
+  ///
+  /// In en, this message translates to:
+  /// **'Trees\nequivalent'**
+  String get classMetricTreesEquiv;
+
+  /// No description provided for @classWeeklyGoalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goal: {saved} / {goal} kg saved'**
+  String classWeeklyGoalLabel(String saved, String goal);
+
+  /// No description provided for @learnSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn XP by watching, quizzing & completing challenges'**
+  String get learnSubtitle;
+
+  /// No description provided for @learnChallengesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenges'**
+  String get learnChallengesTab;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @videosEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos yet — check back soon'**
+  String get videosEmpty;
+
+  /// No description provided for @videosEmptyCat.
+  ///
+  /// In en, this message translates to:
+  /// **'No {cat} videos yet'**
+  String videosEmptyCat(String cat);
+
+  /// No description provided for @learnBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn & Earn XP'**
+  String get learnBannerTitle;
+
+  /// No description provided for @learnBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch climate videos from your teacher. Each completed video earns XP and helps you level up as an eco-warrior!'**
+  String get learnBannerBody;
+
+  /// No description provided for @videoWatchedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched'**
+  String get videoWatchedBadge;
+
+  /// No description provided for @videoRewatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewatch'**
+  String get videoRewatch;
+
+  /// No description provided for @quizzesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No quizzes yet — your teacher will add them soon'**
+  String get quizzesEmpty;
+
+  /// No description provided for @quizCountAndXp.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions • +{xp} XP'**
+  String quizCountAndXp(int count, int xp);
+
+  /// No description provided for @learnQuizStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get learnQuizStart;
+
+  /// No description provided for @challengesRedirectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenges are in your Classroom'**
+  String get challengesRedirectTitle;
+
+  /// No description provided for @challengesRedirectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Head to the Classroom tab to see active challenges, submit your proof, and compete for top 3.'**
+  String get challengesRedirectBody;
+
+  /// No description provided for @goToClassroomButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Classroom'**
+  String get goToClassroomButton;
+
+  /// No description provided for @climateIdentityJourneyAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey ahead:'**
+  String get climateIdentityJourneyAhead;
+
+  /// No description provided for @climateIdentityYouAreHere.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here'**
+  String get climateIdentityYouAreHere;
+
+  /// No description provided for @levelNameNewWarrior.
+  ///
+  /// In en, this message translates to:
+  /// **'New Warrior'**
+  String get levelNameNewWarrior;
+
+  /// No description provided for @levelNameEcoExplorer.
+  ///
+  /// In en, this message translates to:
+  /// **'Eco Explorer'**
+  String get levelNameEcoExplorer;
+
+  /// No description provided for @levelNameGreenGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Green Guardian'**
+  String get levelNameGreenGuardian;
+
+  /// No description provided for @levelNameClimateChampion.
+  ///
+  /// In en, this message translates to:
+  /// **'Climate Champion'**
+  String get levelNameClimateChampion;
+
+  /// No description provided for @levelNameLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Legend'**
+  String get levelNameLegend;
+
+  /// No description provided for @levelShortWarrior.
+  ///
+  /// In en, this message translates to:
+  /// **'Warrior'**
+  String get levelShortWarrior;
+
+  /// No description provided for @levelShortExplorer.
+  ///
+  /// In en, this message translates to:
+  /// **'Explorer'**
+  String get levelShortExplorer;
+
+  /// No description provided for @levelShortGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian'**
+  String get levelShortGuardian;
+
+  /// No description provided for @levelShortChampion.
+  ///
+  /// In en, this message translates to:
+  /// **'Champion'**
+  String get levelShortChampion;
+
+  /// No description provided for @studentsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} total'**
+  String studentsTotal(int total);
+
+  /// No description provided for @studentsCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} checked in'**
+  String studentsCheckedIn(int n);
+
+  /// No description provided for @challengeTypeGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get challengeTypeGlobal;
+
+  /// No description provided for @challengeTypeIndividual.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual'**
+  String get challengeTypeIndividual;
+
+  /// No description provided for @challengeTypeWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get challengeTypeWeekly;
+
+  /// No description provided for @studentsSubmittedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} student(s) submitted'**
+  String studentsSubmittedCount(int n);
+
+  /// No description provided for @timeAgoJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get timeAgoJustNow;
+
+  /// No description provided for @timeAgoMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}m ago'**
+  String timeAgoMinutes(int n);
+
+  /// No description provided for @timeAgoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}h ago'**
+  String timeAgoHours(int n);
+
+  /// No description provided for @timeAgoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}d ago'**
+  String timeAgoDays(int n);
+
+  /// No description provided for @timeAgoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}w ago'**
+  String timeAgoWeeks(int n);
+
+  /// No description provided for @taskApproveXpAward.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving awards +{xp} XP to the student'**
+  String taskApproveXpAward(int xp);
+
+  /// No description provided for @publishingQuizLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing quiz…'**
+  String get publishingQuizLabel;
+
+  /// No description provided for @optionALabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Option A'**
+  String get optionALabel;
+
+  /// No description provided for @optionBLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Option B'**
+  String get optionBLabel;
+
+  /// No description provided for @optionCLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Option C'**
+  String get optionCLabel;
+
+  /// No description provided for @optionDLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Option D'**
+  String get optionDLabel;
+
+  /// No description provided for @publishQuizButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish Quiz'**
+  String get publishQuizButton;
+
+  /// No description provided for @reportPeriodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get reportPeriodToday;
+
+  /// No description provided for @reportPeriodThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get reportPeriodThisWeek;
+
+  /// No description provided for @reportPeriodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get reportPeriodThisMonth;
+
+  /// No description provided for @reportPeriodLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Month'**
+  String get reportPeriodLastMonth;
+
+  /// No description provided for @reportPeriodCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Range'**
+  String get reportPeriodCustomRange;
+
+  /// No description provided for @saveChangesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChangesButton;
+
+  /// No description provided for @categoryTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get categoryTransport;
+
+  /// No description provided for @categoryEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get categoryEnergy;
+
+  /// No description provided for @categoryWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get categoryWater;
+
+  /// No description provided for @categoryWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste'**
+  String get categoryWaste;
+
+  /// No description provided for @categoryCarbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbon'**
+  String get categoryCarbon;
+
+  /// No description provided for @checkInSectionTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel & Transport'**
+  String get checkInSectionTravel;
+
+  /// No description provided for @checkInSectionTravelSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s start with how you traveled today.'**
+  String get checkInSectionTravelSub;
+
+  /// No description provided for @checkInSectionFoodSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s look at your meals and water choices.'**
+  String get checkInSectionFoodSub;
+
+  /// No description provided for @checkInSectionWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste & Resources'**
+  String get checkInSectionWaste;
+
+  /// No description provided for @checkInSectionWasteSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s think about how we use and dispose.'**
+  String get checkInSectionWasteSub;
+
+  /// No description provided for @checkInSectionEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy Usage'**
+  String get checkInSectionEnergy;
+
+  /// No description provided for @checkInSectionEnergySub.
+  ///
+  /// In en, this message translates to:
+  /// **'How many periods was each item left on in an empty room?'**
+  String get checkInSectionEnergySub;
+
+  /// No description provided for @learnVideoLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading videos'**
+  String get learnVideoLoadError;
+
+  /// No description provided for @learnQuizLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading quizzes'**
+  String get learnQuizLoadError;
+
+  /// No description provided for @learnNoQuizzesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No quizzes yet — your teacher will add them soon'**
+  String get learnNoQuizzesYet;
+
+  /// No description provided for @classSubmitError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String classSubmitError(String error);
+
+  /// No description provided for @categoryFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get categoryFood;
+
+  /// No description provided for @couldNotReadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read file contents. Please try again.'**
+  String get couldNotReadFile;
+
+  /// No description provided for @csvValidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'valid'**
+  String get csvValidLabel;
+
+  /// No description provided for @csvInvalidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'invalid'**
+  String get csvInvalidLabel;
+
+  /// No description provided for @selectCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select category (optional)'**
+  String get selectCategoryHint;
+
+  /// No description provided for @deleteVideoDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"? This also removes linked quizzes.'**
+  String deleteVideoDialogBody(String title);
+
+  /// No description provided for @summaryCopiedToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary copied to clipboard'**
+  String get summaryCopiedToClipboard;
+
+  /// No description provided for @reportExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get reportExportButton;
+
+  /// No description provided for @reportPeriodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Period: {period}'**
+  String reportPeriodLabel(String period);
+
+  /// No description provided for @reportGeneratedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated: {date}'**
+  String reportGeneratedLabel(String date);
+
+  /// No description provided for @reportSectionSchoolSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'School Snapshot'**
+  String get reportSectionSchoolSnapshot;
+
+  /// No description provided for @reportSectionCarbonFootprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbon Footprint Summary'**
+  String get reportSectionCarbonFootprint;
+
+  /// No description provided for @reportSectionTrendChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend Chart'**
+  String get reportSectionTrendChart;
+
+  /// No description provided for @reportSectionClassComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Comparison'**
+  String get reportSectionClassComparison;
+
+  /// No description provided for @reportSectionClassRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Sustainability Ranking'**
+  String get reportSectionClassRanking;
+
+  /// No description provided for @reportSectionActivityCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Category Breakdown'**
+  String get reportSectionActivityCategory;
+
+  /// No description provided for @reportSectionStudentParticipation.
+  ///
+  /// In en, this message translates to:
+  /// **'Student Participation'**
+  String get reportSectionStudentParticipation;
+
+  /// No description provided for @reportSectionTeacherVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher Verification'**
+  String get reportSectionTeacherVerification;
+
+  /// No description provided for @reportSectionEnvironmentalImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Environmental Impact Summary'**
+  String get reportSectionEnvironmentalImpact;
+
+  /// No description provided for @reportSectionRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations & Actions Log'**
+  String get reportSectionRecommendations;
+
+  /// No description provided for @reportLowDataWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Low data — submission rate below 60%'**
+  String get reportLowDataWarning;
+
+  /// No description provided for @reportCategoryTransportLowEmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport (low-emission)'**
+  String get reportCategoryTransportLowEmission;
+
+  /// No description provided for @reportCategoryFoodSustainability.
+  ///
+  /// In en, this message translates to:
+  /// **'Food Sustainability'**
+  String get reportCategoryFoodSustainability;
+
+  /// No description provided for @reportCategoryWasteManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste Management'**
+  String get reportCategoryWasteManagement;
+
+  /// No description provided for @reportCategoryEnergyAwareness.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy Awareness'**
+  String get reportCategoryEnergyAwareness;
+
+  /// No description provided for @reportCategoryReusable.
+  ///
+  /// In en, this message translates to:
+  /// **'Reusable Products'**
+  String get reportCategoryReusable;
+
+  /// No description provided for @metricTotalSubmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Submissions'**
+  String get metricTotalSubmissions;
+
+  /// No description provided for @metricVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get metricVerified;
+
+  /// No description provided for @metricAvgVerificationTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg Verification Time'**
+  String get metricAvgVerificationTime;
+
+  /// No description provided for @csvRowsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rows total'**
+  String csvRowsTotal(int count);
+
+  /// No description provided for @tableHeaderClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get tableHeaderClass;
+
+  /// No description provided for @tableHeaderAvgCo2.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg CO₂'**
+  String get tableHeaderAvgCo2;
+
+  /// No description provided for @tableHeaderRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get tableHeaderRate;
+
+  /// No description provided for @tableHeaderTopSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Source'**
+  String get tableHeaderTopSource;
+
+  /// No description provided for @tableHeaderEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolled'**
+  String get tableHeaderEnrolled;
+
+  /// No description provided for @tableHeaderSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get tableHeaderSubmitted;
 }
 
 class _AppLocalizationsDelegate

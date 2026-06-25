@@ -136,9 +136,9 @@ class ClimateIdentityScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Your journey ahead:',
-                      style: TextStyle(
+                    Text(
+                      l.climateIdentityJourneyAhead,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.darkSlate,
@@ -147,12 +147,12 @@ class ClimateIdentityScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     _LevelRow(
                         xp: 0,
-                        level: 'New Warrior',
+                        level: l.levelNameNewWarrior,
                         active: true),
-                    _LevelRow(xp: 100, level: 'Eco Explorer'),
-                    _LevelRow(xp: 300, level: 'Green Guardian'),
-                    _LevelRow(xp: 700, level: 'Climate Champion'),
-                    _LevelRow(xp: 1500, level: 'Legend'),
+                    _LevelRow(xp: 100, level: l.levelNameEcoExplorer),
+                    _LevelRow(xp: 300, level: l.levelNameGreenGuardian),
+                    _LevelRow(xp: 700, level: l.levelNameClimateChampion),
+                    _LevelRow(xp: 1500, level: l.levelNameLegend),
                   ],
                 ),
               ),
@@ -239,9 +239,9 @@ class _LevelRow extends ConsumerWidget {
                 color: AppTheme.bgMint,
                 borderRadius: BorderRadius.circular(99),
               ),
-              child: const Text(
-                'You are here',
-                style: TextStyle(
+              child: Text(
+                AppLocalizations.of(context).climateIdentityYouAreHere,
+                style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.primary,

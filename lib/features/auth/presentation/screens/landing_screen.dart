@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../shared/widgets/lang_toggle.dart';
 
 class LandingScreen extends StatelessWidget {
@@ -10,6 +11,7 @@ class LandingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.bgCard,
       body: Stack(
@@ -95,23 +97,23 @@ class LandingScreen extends StatelessWidget {
                         color: Color(0xFF374151),
                         height: 1.55,
                       ),
-                      children: const [
-                        TextSpan(text: 'Your '),
+                      children: [
+                        TextSpan(text: l.landingSlogan1),
                         TextSpan(
-                          text: 'actions',
-                          style: TextStyle(color: Color(0xFF007E4E)),
+                          text: l.landingActions,
+                          style: const TextStyle(color: Color(0xFF007E4E)),
                         ),
-                        TextSpan(text: '. Your '),
+                        TextSpan(text: l.landingSlogan2),
                         TextSpan(
-                          text: 'school',
-                          style: TextStyle(color: Color(0xFF007E4E)),
+                          text: l.landingSchool,
+                          style: const TextStyle(color: Color(0xFF007E4E)),
                         ),
-                        TextSpan(text: '.\nYour '),
+                        TextSpan(text: l.landingSlogan3),
                         TextSpan(
-                          text: 'planet',
-                          style: TextStyle(color: Color(0xFF007E4E)),
+                          text: l.landingPlanet,
+                          style: const TextStyle(color: Color(0xFF007E4E)),
                         ),
-                        TextSpan(text: '.'),
+                        TextSpan(text: l.landingSlogan4),
                       ],
                     ),
                   ),
@@ -167,19 +169,19 @@ class _GetStartedButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Get Started',
-              style: TextStyle(
+              AppLocalizations.of(context).landingGetStarted,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
               ),
             ),
-            SizedBox(width: 8),
-            Icon(Icons.arrow_forward_rounded, size: 22, color: Colors.white),
+            const SizedBox(width: 8),
+            const Icon(Icons.arrow_forward_rounded, size: 22, color: Colors.white),
           ],
         ),
       ),
@@ -207,14 +209,14 @@ class _LogInButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.person_outline_rounded, size: 22, color: AppTheme.primary),
-            SizedBox(width: 8),
+            const Icon(Icons.person_outline_rounded, size: 22, color: AppTheme.primary),
+            const SizedBox(width: 8),
             Text(
-              'Log In',
-              style: TextStyle(
+              AppLocalizations.of(context).landingLogIn,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.primary,

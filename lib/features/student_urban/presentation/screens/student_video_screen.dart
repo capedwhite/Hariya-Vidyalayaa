@@ -8,6 +8,7 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../providers/content_provider.dart';
 
 class StudentVideoScreen extends ConsumerStatefulWidget {
@@ -95,7 +96,7 @@ class _StudentVideoScreenState extends ConsumerState<StudentVideoScreen> {
     } else {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open YouTube.')),
+        SnackBar(content: Text(AppLocalizations.of(context).couldNotOpenYoutube)),
       );
     }
   }
@@ -182,15 +183,15 @@ class _StudentVideoScreenState extends ConsumerState<StudentVideoScreen> {
                     color: AppTheme.bgBlue,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.quiz_rounded,
+                      const Icon(Icons.quiz_rounded,
                           color: AppTheme.infoBlue, size: 16),
-                      SizedBox(width: 4),
+                      const SizedBox(width: 4),
                       Text(
-                        'Quiz',
-                        style: TextStyle(
+                        AppLocalizations.of(context).quizBadgeLabel,
+                        style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                           color: AppTheme.infoBlue,
@@ -230,119 +231,125 @@ class _StudentVideoScreenState extends ConsumerState<StudentVideoScreen> {
     );
   }
 
-  Widget _buildEmbedErrorBanner() => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF7ED),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFFED7AA)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Row(
-                children: [
-                  Icon(Icons.info_outline_rounded,
-                      color: Color(0xFFD97706), size: 18),
-                  SizedBox(width: 8),
-                  Text(
-                    'Video not available in-app',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF92400E),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'This video\'s owner has disabled in-app embedding on YouTube. You can still watch it in the YouTube app and claim XP using the button below.',
-                style: TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF92400E),
-                    height: 1.4),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 42,
-                child: ElevatedButton.icon(
-                  onPressed: _openYoutube,
-                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                  label: const Text('Open in YouTube app'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD97706),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                ),
-              ),
-            ],
-          ),
+  Widget _buildEmbedErrorBanner() {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF7ED),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFFED7AA)),
         ),
-      );
-
-  Widget _buildCta({required bool alreadyWatched}) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: 56,
-              child: ElevatedButton.icon(
-                onPressed: _marking
-                    ? null
-                    : () {
-                        if (alreadyWatched || _finished) {
-                          context.push(AppRoutes.studentQuiz, extra: {
-                            'video_id': _videoId,
-                            'title':    _title,
-                          });
-                        } else {
-                          _markWatchedAndGoToQuiz();
-                        }
-                      },
-                icon: _marking
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Icon(Icons.quiz_rounded, size: 20),
-                label: Text(
-                  _marking ? 'Saving...' : 'Take the Quiz to earn XP',
+            Row(
+              children: [
+                const Icon(Icons.info_outline_rounded,
+                    color: Color(0xFFD97706), size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  l.videoNotAvailableTitle,
                   style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w700),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF92400E),
+                  ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l.videoEmbedDisabledBody,
+              style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF92400E),
+                  height: 1.4),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 42,
+              child: ElevatedButton.icon(
+                onPressed: _openYoutube,
+                icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                label: Text(l.openInYoutubeButton),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
+                  backgroundColor: const Color(0xFFD97706),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton.icon(
-                onPressed: _openYoutube,
-                icon: const Icon(Icons.open_in_new_rounded, size: 14),
-                label: const Text('Open in YouTube app'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppTheme.textMuted,
-                  textStyle: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w500),
+                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
             ),
           ],
         ),
-      );
+      ),
+    );
+  }
+
+  Widget _buildCta({required bool alreadyWatched}) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 56,
+            child: ElevatedButton.icon(
+              onPressed: _marking
+                  ? null
+                  : () {
+                      if (alreadyWatched || _finished) {
+                        context.push(AppRoutes.studentQuiz, extra: {
+                          'video_id': _videoId,
+                          'title':    _title,
+                        });
+                      } else {
+                        _markWatchedAndGoToQuiz();
+                      }
+                    },
+              icon: _marking
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Icon(Icons.quiz_rounded, size: 20),
+              label: Text(
+                _marking ? l.savingLabel : l.takeQuizButton,
+                style: const TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton.icon(
+              onPressed: _openYoutube,
+              icon: const Icon(Icons.open_in_new_rounded, size: 14),
+              label: Text(l.openInYoutubeButton),
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.textMuted,
+                textStyle: const TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w500),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   // ── Build ─────────────────────────────────────────────────────────────────────
 

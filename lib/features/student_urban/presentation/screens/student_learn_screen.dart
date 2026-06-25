@@ -119,19 +119,17 @@ class _VideosTab extends ConsumerStatefulWidget {
 class _VideosTabState extends ConsumerState<_VideosTab> {
   String? _filterCategory; // null = All
 
-  static String _catLabel(String cat) {
-    switch (cat) {
-      case 'transport': return 'Transport';
-      case 'energy':    return 'Energy';
-      case 'water':     return 'Water';
-      case 'waste':     return 'Waste';
-      case 'carbon':    return 'Carbon';
-      default:          return cat;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    String catLabel(String cat) => switch (cat) {
+      'transport' => l.categoryTransport,
+      'energy'    => l.categoryEnergy,
+      'water'     => l.categoryWater,
+      'waste'     => l.categoryWaste,
+      'carbon'    => l.categoryCarbon,
+      _ => cat,
+    };
     final videosAsync    = ref.watch(studentVideosProvider);
     final completedAsync = ref.watch(completedVideoIdsProvider);
 
@@ -139,8 +137,8 @@ class _VideosTabState extends ConsumerState<_VideosTab> {
       loading: () => const Center(
           child: CircularProgressIndicator(color: AppTheme.primary)),
       error: (e, _) => Center(
-        child: Text('Error loading videos: $e',
-            style: TextStyle(color: AppTheme.gray400)),
+        child: Text('${l.learnVideoLoadError}: $e',
+            style: const TextStyle(color: AppTheme.gray400)),
       ),
       data: (videos) {
         final completedIds = completedAsync.valueOrNull ?? {};
@@ -226,14 +224,14 @@ class _VideosTabState extends ConsumerState<_VideosTab> {
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
                     children: [
                       _FilterChip(
-                        label: 'All',
+                        label: l.filterAll,
                         selected: _filterCategory == null,
                         onTap: () => setState(() => _filterCategory = null),
                       ),
                       ...cats.map((c) => Padding(
                             padding: const EdgeInsets.only(left: 8),
                             child: _FilterChip(
-                              label: _catLabel(c),
+                              label: catLabel(c),
                               selected: _filterCategory == c,
                               onTap: () =>
                                   setState(() => _filterCategory = c),
@@ -253,9 +251,9 @@ class _VideosTabState extends ConsumerState<_VideosTab> {
                 child: Center(
                   child: Text(
                     _filterCategory == null
-                        ? 'No videos yet — check back soon'
-                        : 'No ${_catLabel(_filterCategory!)} videos yet',
-                    style: TextStyle(color: AppTheme.gray400),
+                        ? l.videosEmpty
+                        : l.videosEmptyCat(catLabel(_filterCategory!)),
+                    style: const TextStyle(color: AppTheme.gray400),
                   ),
                 ),
               )
@@ -342,6 +340,7 @@ class _VideoCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final title       = video['title_en']        as String? ?? 'Untitled';
     final description = video['description_en']  as String?;
     final thumbUrl    = video['thumbnail_url']   as String?;
@@ -420,14 +419,14 @@ class _VideoCard extends ConsumerWidget {
                             color: AppTheme.primary,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.check_circle_rounded,
+                              const Icon(Icons.check_circle_rounded,
                                   color: Colors.white, size: 11),
-                              SizedBox(width: 3),
-                              Text('Watched',
-                                  style: TextStyle(
+                              const SizedBox(width: 3),
+                              Text(l.videoWatchedBadge,
+                                  style: const TextStyle(
                                       fontSize: 10,
                                       color: Colors.white,
                                       fontWeight: FontWeight.w700)),
@@ -533,20 +532,21 @@ class _QuizzesTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final groupsAsync = ref.watch(studentQuizGroupsProvider);
 
     return groupsAsync.when(
       loading: () => const Center(
           child: CircularProgressIndicator(color: AppTheme.primary)),
       error: (e, _) => Center(
-        child: Text('Error loading quizzes: $e',
-            style: TextStyle(color: AppTheme.gray400)),
+        child: Text('${l.learnQuizLoadError}: $e',
+            style: const TextStyle(color: AppTheme.gray400)),
       ),
       data: (groups) {
         if (groups.isEmpty) {
           return Center(
-            child: Text('No quizzes yet — your teacher will add them soon',
-                style: TextStyle(color: AppTheme.gray400)),
+            child: Text(l.learnNoQuizzesYet,
+                style: const TextStyle(color: AppTheme.gray400)),
           );
         }
         return ListView.separated(

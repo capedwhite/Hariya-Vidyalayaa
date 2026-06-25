@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/app_theme.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../providers/class_challenge_provider.dart';
 import '../providers/teacher_dashboard_provider.dart';
 import '_teacher_bottom_nav.dart';
@@ -639,9 +640,9 @@ class _SubmissionRow extends StatelessWidget {
               child: Image.network(
                 url,
                 fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const Center(
-                  child: Text('Could not load photo',
-                      style: TextStyle(color: Colors.white)),
+                errorBuilder: (_, _, _) => Center(
+                  child: Text(AppLocalizations.of(context).couldNotLoadPhoto,
+                      style: const TextStyle(color: Colors.white)),
                 ),
               ),
             ),

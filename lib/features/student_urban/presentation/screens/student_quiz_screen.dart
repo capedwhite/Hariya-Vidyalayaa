@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../features/gamification/gamification_service.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 
 class StudentQuizScreen extends ConsumerStatefulWidget {
@@ -161,6 +162,7 @@ class _StudentQuizScreenState extends ConsumerState<StudentQuizScreen> {
         body: Center(child: CircularProgressIndicator(color: AppTheme.primary)),
       );
     }
+    final l = AppLocalizations.of(context);
     if (_error != null) {
       return Scaffold(
         backgroundColor: const Color(0xFFF4FBF8),
@@ -171,8 +173,8 @@ class _StudentQuizScreenState extends ConsumerState<StudentQuizScreen> {
       return Scaffold(
         backgroundColor: const Color(0xFFF4FBF8),
         body: Center(
-          child: Text('No questions available yet.',
-              style: TextStyle(color: AppTheme.gray400)),
+          child: Text(l.noQuestionsAvailable,
+              style: const TextStyle(color: AppTheme.gray400)),
         ),
       );
     }
@@ -409,8 +411,8 @@ class _StudentQuizScreenState extends ConsumerState<StudentQuizScreen> {
                         ),
                         child: Text(
                           _currentIndex + 1 >= _questions.length
-                              ? 'See Results'
-                              : 'Next Question',
+                              ? AppLocalizations.of(context).seeResultsButton
+                              : AppLocalizations.of(context).nextQuestionButton,
                           style: const TextStyle(
                               fontSize: 16, fontWeight: FontWeight.w700),
                         ),
@@ -433,9 +435,9 @@ class _StudentQuizScreenState extends ConsumerState<StudentQuizScreen> {
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2, color: Colors.white),
                               )
-                            : const Text(
-                                'Submit Answer',
-                                style: TextStyle(
+                            : Text(
+                                AppLocalizations.of(context).submitAnswerButton,
+                                style: const TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.w700),
                               ),
                       ),
@@ -477,7 +479,9 @@ class _StudentQuizScreenState extends ConsumerState<StudentQuizScreen> {
               ),
               const SizedBox(height: 20),
               Text(
-                allCorrect ? 'Perfect Score!' : 'Quiz Complete!',
+                allCorrect
+                    ? AppLocalizations.of(context).perfectScoreTitle
+                    : AppLocalizations.of(context).quizCompleteTitle,
                 style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
@@ -486,8 +490,8 @@ class _StudentQuizScreenState extends ConsumerState<StudentQuizScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                '$_correctCount out of ${_questions.length} correct',
-                style: TextStyle(
+                AppLocalizations.of(context).quizCorrectOf(_correctCount, _questions.length),
+                style: const TextStyle(
                     fontSize: 16,
                     color: AppTheme.gray400,
                     fontWeight: FontWeight.w600),
@@ -519,9 +523,9 @@ class _StudentQuizScreenState extends ConsumerState<StudentQuizScreen> {
                         ),
                         Text(
                           allCorrect
-                              ? 'Includes +${GamificationService.xpQuizAllCorrect} perfect score bonus!'
-                              : 'Keep practising to earn more',
-                          style: TextStyle(
+                              ? AppLocalizations.of(context).quizPerfectBonus(GamificationService.xpQuizAllCorrect)
+                              : AppLocalizations.of(context).keepPractisingLabel,
+                          style: const TextStyle(
                               fontSize: 12, color: AppTheme.gray400),
                         ),
                       ],
@@ -541,9 +545,9 @@ class _StudentQuizScreenState extends ConsumerState<StudentQuizScreen> {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16)),
                   ),
-                  child: const Text(
-                    'Back to Learn',
-                    style: TextStyle(
+                  child: Text(
+                    AppLocalizations.of(context).backToLearnButton,
+                    style: const TextStyle(
                         fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),

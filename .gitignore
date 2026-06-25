@@ -1,4 +1,8 @@
-# Miscellaneous
+# ─── Secrets & Environment ────────────────────────────────────────────────────
+.env
+lib/core/env.dart
+
+# ─── Miscellaneous ────────────────────────────────────────────────────────────
 *.class
 *.log
 *.pyc
@@ -11,39 +15,42 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
-.env
-# IntelliJ related
+bugreport-*.zip
+
+# ─── IntelliJ / Android Studio ───────────────────────────────────────────────
 *.iml
 *.ipr
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# ─── VS Code ──────────────────────────────────────────────────────────────────
+.vscode/
 
-# Flutter/Dart/Pub related
+# ─── Claude Code (AI assistant local state) ──────────────────────────────────
+.claude/
+
+# ─── Python virtualenv ────────────────────────────────────────────────────────
+.venv/
+
+# ─── Design reference images (use Figma instead) ─────────────────────────────
+Pictures/
+
+# ─── Flutter / Dart / Pub ─────────────────────────────────────────────────────
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
 /build/
 /coverage/
 
-# Symbolication related
+# ─── Symbolication & Obfuscation ──────────────────────────────────────────────
 app.*.symbols
-
-# Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# ─── Android build artifacts ──────────────────────────────────────────────────
 /android/app/debug
 /android/app/profile
 /android/app/release
-/lib/core/env.dart
-.env
-# Bug report zips from Android emulator
-bugreport-*.zip

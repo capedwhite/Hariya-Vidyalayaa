@@ -419,15 +419,16 @@ class _BreakdownLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _LegendDot(color: AppTheme.infoBlue,
-            label: 'Transport ${transportKg.toStringAsFixed(2)} kg'),
+            label: '${l.resultTransport} ${transportKg.toStringAsFixed(2)} kg'),
         _LegendDot(color: AppTheme.emerald,
-            label: 'Food ${foodKg.toStringAsFixed(2)} kg'),
+            label: '${l.resultFood} ${foodKg.toStringAsFixed(2)} kg'),
         _LegendDot(color: const Color(0xFFD97706),
-            label: 'Waste ${wasteKg.toStringAsFixed(2)} kg'),
+            label: '${l.resultWaste} ${wasteKg.toStringAsFixed(2)} kg'),
       ],
     );
   }
@@ -486,9 +487,9 @@ class _RealWorldImpactCard extends ConsumerWidget {
                     color: AppTheme.primary, size: 18),
               ),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Text('Real World Impact',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(l.aiRealWorldTitle,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate)),
               ),
             ],
@@ -615,18 +616,18 @@ class _SuggestionsCard extends ConsumerWidget {
           const SizedBox(height: 16),
           geminiAsync.when(
             loading: () => _LoadingRows(count: 3),
-            error: (_, _) => _fallback(),
-            data: (g) => g.suggestions.isEmpty ? _fallback() : _ItemList(items: g.suggestions),
+            error: (_, _) => _fallback(l),
+            data: (g) => g.suggestions.isEmpty ? _fallback(l) : _ItemList(items: g.suggestions),
           ),
         ],
       ),
     );
   }
 
-  Widget _fallback() => _ItemList(items: const [
-        AiItem(emoji: '🚶', text: 'Walk or cycle once this week to earn +10 bonus XP.'),
-        AiItem(emoji: '🥗', text: 'Choose a vegetarian meal tomorrow — saves up to 1.5 kg CO₂.'),
-        AiItem(emoji: '♻️', text: 'Bring a reusable bag and bottle to cut your waste score.'),
+  Widget _fallback(AppLocalizations l) => _ItemList(items: [
+        AiItem(emoji: '🚶', text: l.analysisSuggestionFallback1),
+        AiItem(emoji: '🥗', text: l.analysisSuggestionFallback2),
+        AiItem(emoji: '♻️', text: l.analysisSuggestionFallback3),
       ]);
 }
 
@@ -634,8 +635,6 @@ class _SuggestionsCard extends ConsumerWidget {
 class _MotivationalCard extends ConsumerWidget {
   final AsyncValue<GeminiStudentAnalysis> geminiAsync;
   const _MotivationalCard({required this.geminiAsync});
-
-  static const _fallbackLine = 'Every check-in is a step toward a greener Nepal. Keep going!';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -668,15 +667,15 @@ class _MotivationalCard extends ConsumerWidget {
                 style: const TextStyle(fontSize: 13, color: Colors.white70,
                     fontStyle: FontStyle.italic, height: 1.5),
               ),
-              error: (_, _) => const Text(
-                _fallbackLine,
-                style: TextStyle(fontSize: 14, color: Colors.white,
+              error: (_, _) => Text(
+                l.analysisMotivationalFallback,
+                style: const TextStyle(fontSize: 14, color: Colors.white,
                     fontWeight: FontWeight.w600, height: 1.5),
               ),
               data: (g) {
                 final line = g.motivationalLine.isNotEmpty
                     ? g.motivationalLine
-                    : _fallbackLine;
+                    : l.analysisMotivationalFallback;
                 return Text(line,
                     style: const TextStyle(fontSize: 14, color: Colors.white,
                         fontWeight: FontWeight.w600, height: 1.5));
@@ -700,8 +699,8 @@ class _HariyaBadge extends StatelessWidget {
         color: AppTheme.primary.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(99),
       ),
-      child: const Text('Hariya AI',
-          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700,
+      child: Text(AppLocalizations.of(context).analysisHariyaAiBadge,
+          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700,
               color: AppTheme.primary)),
     );
   }

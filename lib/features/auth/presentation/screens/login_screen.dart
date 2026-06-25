@@ -143,7 +143,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                         // Title
                         Text(
-                          _roleTitle(_role),
+                          _roleTitle(l, _role),
                           style: Theme.of(context)
                               .textTheme
                               .headlineSmall!
@@ -155,7 +155,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _roleSubtitle(_role),
+                          _roleSubtitle(l, _role),
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium!
@@ -306,16 +306,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         _Role.principal => const Color(0xFF7C3AED),
       };
 
-  String _roleTitle(_Role r) => switch (r) {
-        _Role.student   => 'Student Login',
-        _Role.teacher   => 'Teacher Login',
-        _Role.principal => 'Principal Login',
+  String _roleTitle(AppLocalizations l, _Role r) => switch (r) {
+        _Role.student   => l.loginStudentTitle,
+        _Role.teacher   => l.loginTeacherTitle,
+        _Role.principal => l.loginPrincipalTitle,
       };
 
-  String _roleSubtitle(_Role r) => switch (r) {
-        _Role.student   => 'Enter your class code and credentials',
-        _Role.teacher   => 'Enter your username and PIN',
-        _Role.principal => 'Enter your username and PIN',
+  String _roleSubtitle(AppLocalizations l, _Role r) => switch (r) {
+        _Role.student   => l.loginStudentSubtitle,
+        _Role.teacher   => l.loginStaffSubtitle,
+        _Role.principal => l.loginStaffSubtitle,
       };
 
 }
@@ -328,6 +328,7 @@ class _RoleToggle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -363,7 +364,7 @@ class _RoleToggle extends ConsumerWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    _labelFor(r),
+                    _labelFor(r, l),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -391,10 +392,10 @@ class _RoleToggle extends ConsumerWidget {
         _Role.principal => Icons.business_center_rounded,
       };
 
-  String _labelFor(_Role r) => switch (r) {
-        _Role.student   => 'Student',
-        _Role.teacher   => 'Teacher',
-        _Role.principal => 'Principal',
+  String _labelFor(_Role r, AppLocalizations l) => switch (r) {
+        _Role.student   => l.roleStudent,
+        _Role.teacher   => l.roleTeacher,
+        _Role.principal => l.rolePrincipal,
       };
 }
 

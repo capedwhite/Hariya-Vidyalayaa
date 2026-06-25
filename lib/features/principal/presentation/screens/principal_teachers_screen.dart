@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../../data/class_repository.dart';
 import '../providers/teacher_management_provider.dart';
@@ -28,8 +29,8 @@ class _PrincipalTeachersScreenState
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Remove teacher?',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(AppLocalizations.of(context).removeTeacherDialogTitle,
+            style: const TextStyle(fontWeight: FontWeight.w800)),
         content: Text(
           'This will permanently delete ${teacher.displayName}\'s account'
           '${teacher.className != null ? ' and unlink them from ${teacher.className}' : ''}.',
@@ -37,12 +38,12 @@ class _PrincipalTeachersScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove',
-                style: TextStyle(
+            child: Text(AppLocalizations.of(context).commonRemove,
+                style: const TextStyle(
                     color: Colors.red, fontWeight: FontWeight.w700)),
           ),
         ],
@@ -165,7 +166,7 @@ class _PrincipalTeachersScreenState
                                     .push(AppRoutes.principalBulkUpload),
                                 icon: const Icon(Icons.upload_file_rounded,
                                     size: 18),
-                                label: const Text('Upload CSV'),
+                                label: Text(AppLocalizations.of(context).uploadCsvButton),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppTheme.primary,
                                   side: const BorderSide(
@@ -188,7 +189,7 @@ class _PrincipalTeachersScreenState
                                     _showAddSheet(schoolId, classes),
                                 icon: const Icon(Icons.person_add_rounded,
                                     size: 18),
-                                label: const Text('Add Teacher'),
+                                label: Text(AppLocalizations.of(context).addTeacherButton),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppTheme.primary,
                                   foregroundColor: Colors.white,
@@ -854,9 +855,9 @@ class _ClassDropdown extends StatelessWidget {
         isExpanded: true,
         underline: const SizedBox.shrink(),
         items: [
-          const DropdownMenuItem(
+          DropdownMenuItem(
             value: null,
-            child: Text('No class — assign later'),
+            child: Text(AppLocalizations.of(context).dropdownNoClass),
           ),
           ...classes.map((c) => DropdownMenuItem(
                 value: c.id,

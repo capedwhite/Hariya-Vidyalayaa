@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/app_theme.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../data/gemini_service.dart';
 import '../providers/teacher_content_provider.dart';
 import '../providers/teacher_quiz_provider.dart';
@@ -21,8 +22,8 @@ class TeacherQuizzesScreen extends ConsumerWidget {
           QuizCreationStep.idle => _IdleView(),
           QuizCreationStep.generating => const _GeneratingView(),
           QuizCreationStep.reviewing => _ReviewView(state: state),
-          QuizCreationStep.publishing => const _GeneratingView(
-            label: 'Publishing quiz…',
+          QuizCreationStep.publishing => _GeneratingView(
+            label: AppLocalizations.of(context).publishingQuizLabel,
           ),
           QuizCreationStep.done => _DoneView(),
         },
@@ -542,7 +543,7 @@ class _ReviewView extends ConsumerWidget {
                     ),
                     TextButton(
                       onPressed: () => notifier.reset(),
-                      child: const Text('Start over'),
+                      child: Text(AppLocalizations.of(context).startOverButton),
                     ),
                   ],
                 ),
@@ -611,7 +612,7 @@ class _ReviewView extends ConsumerWidget {
                 OutlinedButton.icon(
                   onPressed: () => notifier.addCustomQuestion(),
                   icon: const Icon(Icons.add_rounded, size: 16),
-                  label: const Text('Add Custom Question'),
+                  label: Text(AppLocalizations.of(context).addCustomQuestionButton),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.primary,
                     side: const BorderSide(color: AppTheme.primary),
@@ -1008,7 +1009,7 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text('Cancel'),
+                          child: Text(AppLocalizations.of(context).commonCancel),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -1022,7 +1023,7 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text('Save'),
+                          child: Text(AppLocalizations.of(context).commonSave),
                         ),
                       ),
                     ],
@@ -1037,7 +1038,7 @@ class _QuestionCardState extends ConsumerState<_QuestionCard> {
                           : Icons.add_circle_outline_rounded,
                       size: 16,
                     ),
-                    label: Text(kept ? 'Exclude' : 'Include'),
+                    label: Text(kept ? AppLocalizations.of(context).excludeButton : AppLocalizations.of(context).includeButton),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: kept
                           ? const Color(0xFFE85008)

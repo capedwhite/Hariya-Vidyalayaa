@@ -474,15 +474,15 @@ class _SustainabilityScore extends ConsumerWidget {
               _SectionTitle(l.dashboardScore),
               const SizedBox(height: 4),
               Text(
-                n == 0 ? 'Complete a check-in to see your scores' : 'Based on last $n check-ins',
+                n == 0 ? l.dashboardScoreEmpty : l.dashboardScoreHint(n),
                 style: const TextStyle(fontSize: 11, color: AppTheme.gray400),
               ),
               const SizedBox(height: 16),
-              _ScoreBar(label: 'Transport', value: transport, color: AppTheme.primary),
+              _ScoreBar(label: l.resultTransport, value: transport, color: AppTheme.primary),
               const SizedBox(height: 12),
-              _ScoreBar(label: 'Food',      value: food,      color: const Color(0xFF14B8A6)),
+              _ScoreBar(label: l.resultFood,      value: food,      color: const Color(0xFF14B8A6)),
               const SizedBox(height: 12),
-              _ScoreBar(label: 'Waste',     value: waste,     color: const Color(0xFFA855F7)),
+              _ScoreBar(label: l.resultWaste,     value: waste,     color: const Color(0xFFA855F7)),
             ],
           ),
         );
@@ -607,7 +607,7 @@ class _WeeklyChart extends ConsumerWidget {
                         const Icon(Icons.eco_rounded, color: AppTheme.primary, size: 13),
                         const SizedBox(width: 4),
                         Text(
-                          totalSaved == 0 ? '0.0 kg saved' : '${totalSaved.toStringAsFixed(1)} kg saved',
+                          '${totalSaved.toStringAsFixed(1)} kg ${l.dashboardSaved}',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -621,9 +621,7 @@ class _WeeklyChart extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                totalSaved == 0
-                    ? 'Complete check-ins to see your savings'
-                    : 'CO₂ saved vs daily baseline this week',
+                totalSaved == 0 ? l.dashboardSavingsEmpty : l.dashboardSavingsHint,
                 style: const TextStyle(fontSize: 12, color: AppTheme.gray400, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 20),
@@ -642,8 +640,8 @@ class _WeeklyChart extends ConsumerWidget {
                           final e = entries[group.x];
                           return BarTooltipItem(
                             e.hasData
-                                ? '${e.value.toStringAsFixed(1)} kg\nsaved'
-                                : 'No check-in',
+                                ? '${e.value.toStringAsFixed(1)} kg\n${l.dashboardSaved}'
+                                : l.dashboardTooltipNoCheckin,
                             const TextStyle(
                               color: Colors.white,
                               fontSize: 11,
@@ -716,11 +714,11 @@ class _WeeklyChart extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _ChartLegend(color: AppTheme.emerald, label: 'CO₂ saved'),
+                  _ChartLegend(color: AppTheme.emerald, label: l.dashboardLegendSaved),
                   const SizedBox(width: 16),
-                  _ChartLegend(color: const Color(0xFFFCA5A5), label: 'High emissions'),
+                  _ChartLegend(color: const Color(0xFFFCA5A5), label: l.dashboardLegendHighEmissions),
                   const SizedBox(width: 16),
-                  _ChartLegend(color: AppTheme.gray200, label: 'No data'),
+                  _ChartLegend(color: AppTheme.gray200, label: l.dashboardLegendNoData),
                 ],
               ),
             ],
@@ -800,18 +798,18 @@ class _TodayChallenge extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Walk or cycle to school',
-                      style: TextStyle(
+                    Text(
+                      l.dashboardChallengeTitle,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Skip the bus just once today and earn bonus XP',
-                      style: TextStyle(
+                    Text(
+                      l.dashboardChallengeDesc,
+                      style: const TextStyle(
                         fontSize: 12,
                         color: AppTheme.gray400,
                         height: 1.3,
@@ -862,7 +860,7 @@ class _TodayChallenge extends ConsumerWidget {
           // XP earn hint below button
           Center(
             child: Text(
-              '${l.dashboardChallengeEarn} ${l.dashboardChallengeXp} by completing today\'s check-in',
+              '${l.dashboardChallengeEarn} ${l.dashboardChallengeXp} ${l.dashboardChallengeCompleteSuffix}',
               style: TextStyle(
                 fontSize: 11,
                 color: AppTheme.primary,
@@ -899,6 +897,7 @@ class _WeeklyCheckInCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l         = AppLocalizations.of(context);
     final submitted = ref.watch(weeklySubmittedProvider);
     final result    = ref.watch(weeklyCheckInProvider).result;
     final isFriday  = DateTime.now().weekday == DateTime.friday;
@@ -908,7 +907,7 @@ class _WeeklyCheckInCard extends ConsumerWidget {
     final daysUntil = (DateTime.friday - now.weekday + 7) % 7;
     final nextFriday = now.add(Duration(days: daysUntil));
     final fridayLabel = isFriday
-        ? 'Due today'
+        ? l.weeklyCheckinDueToday
         : 'Due ${_dayName(nextFriday.weekday)}, ${nextFriday.day} ${_month(nextFriday.month)}';
 
     return Container(
@@ -952,18 +951,16 @@ class _WeeklyCheckInCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Weekly Check-in',
-                      style: TextStyle(
+                    Text(
+                      l.weeklyCheckinTitle,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate,
                       ),
                     ),
                     Text(
-                      submitted
-                          ? 'Completed this week'
-                          : fridayLabel,
+                      submitted ? l.weeklyCheckinDone : fridayLabel,
                       style: TextStyle(
                         fontSize: 11,
                         color: submitted ? AppTheme.primary : AppTheme.gray400,
@@ -998,7 +995,7 @@ class _WeeklyCheckInCard extends ConsumerWidget {
           if (!submitted) ...[
             const SizedBox(height: 10),
             Text(
-              'Track laundry, shopping, water use, and screen time to see your weekly household carbon footprint.',
+              l.weeklyCheckinDescription,
               style: TextStyle(
                 fontSize: 12,
                 color: AppTheme.gray400,
@@ -1034,7 +1031,7 @@ class _WeeklyCheckInCard extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      submitted ? 'View Result' : 'Start Weekly Check-in',
+                      submitted ? l.weeklyCheckinViewResult : l.weeklyCheckinStart,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,

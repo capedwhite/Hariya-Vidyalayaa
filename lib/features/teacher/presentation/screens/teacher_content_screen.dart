@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/app_theme.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../providers/teacher_content_provider.dart';
 import '_teacher_bottom_nav.dart';
 
@@ -100,8 +101,8 @@ class TeacherContentScreen extends ConsumerWidget {
               ),
               error: (e, _) => SliverToBoxAdapter(
                 child: Center(
-                  child: Text('Error loading videos: $e',
-                      style: TextStyle(color: AppTheme.gray400)),
+                  child: Text('${AppLocalizations.of(context).learnVideoLoadError}: $e',
+                      style: const TextStyle(color: AppTheme.gray400)),
                 ),
               ),
             ),
@@ -122,16 +123,14 @@ class _AddVideoCard extends ConsumerStatefulWidget {
 
 const _videoCategories = ['transport', 'energy', 'water', 'waste', 'carbon'];
 
-String _categoryLabel(String cat) {
-  switch (cat) {
-    case 'transport': return 'Transport';
-    case 'energy':    return 'Energy';
-    case 'water':     return 'Water';
-    case 'waste':     return 'Waste';
-    case 'carbon':    return 'Carbon';
-    default:          return cat;
-  }
-}
+String _categoryLabel(String cat, AppLocalizations l) => switch (cat) {
+  'transport' => l.categoryTransport,
+  'energy'    => l.categoryEnergy,
+  'water'     => l.categoryWater,
+  'waste'     => l.categoryWaste,
+  'carbon'    => l.categoryCarbon,
+  _ => cat,
+};
 
 class _AddVideoCardState extends ConsumerState<_AddVideoCard> {
   bool    _expanded = false;
@@ -174,7 +173,7 @@ class _AddVideoCardState extends ConsumerState<_AddVideoCard> {
       _durCtrl.clear();
       setState(() { _expanded = false; _selectedCategory = null; });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Video added. Students can now watch it.')),
+        SnackBar(content: Text(AppLocalizations.of(context).videoAddedSnackbar)),
       );
     } catch (e) {
       if (!mounted) return;
@@ -258,11 +257,11 @@ class _AddVideoCardState extends ConsumerState<_AddVideoCard> {
                   DropdownButtonFormField<String>(
                     initialValue: _selectedCategory,
                     decoration: _inputDecoration('Video Category', Icons.label_rounded),
-                    hint: const Text('Select category (optional)'),
+                    hint: Text(AppLocalizations.of(context).selectCategoryHint),
                     items: _videoCategories
                         .map((c) => DropdownMenuItem(
                               value: c,
-                              child: Text(_categoryLabel(c)),
+                              child: Text(_categoryLabel(c, AppLocalizations.of(context))),
                             ))
                         .toList(),
                     onChanged: (v) => setState(() => _selectedCategory = v),
@@ -297,8 +296,8 @@ class _AddVideoCardState extends ConsumerState<_AddVideoCard> {
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('Add Video',
-                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          : Text(AppLocalizations.of(context).addVideoButton,
+                              style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],
@@ -451,12 +450,12 @@ class _VideoCard extends ConsumerWidget {
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: url));
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('URL copied to clipboard')),
+                          SnackBar(
+                              content: Text(AppLocalizations.of(context).urlCopiedSnackbar)),
                         );
                       },
                       child: Text(
-                        'Copy URL',
+                        AppLocalizations.of(context).copyUrlLabel,
                         style: TextStyle(
                             fontSize: 11,
                             color: AppTheme.primary,
@@ -497,16 +496,16 @@ class _VideoCard extends ConsumerWidget {
               final confirmed = await showDialog<bool>(
                 context: context,
                 builder: (_) => AlertDialog(
-                  title: const Text('Delete Video'),
-                  content: Text('Delete "$title"? This also removes linked quizzes.'),
+                  title: Text(AppLocalizations.of(context).deleteVideoDialogTitle),
+                  content: Text(AppLocalizations.of(context).deleteVideoDialogBody(title)),
                   actions: [
                     TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Cancel')),
+                        child: Text(AppLocalizations.of(context).commonCancel)),
                     TextButton(
                         onPressed: () => Navigator.pop(context, true),
-                        child: const Text('Delete',
-                            style: TextStyle(color: Colors.red))),
+                        child: Text(AppLocalizations.of(context).commonDelete,
+                            style: const TextStyle(color: Colors.red))),
                   ],
                 ),
               );
@@ -581,7 +580,7 @@ class _EditVideoSheetState extends ConsumerState<_EditVideoSheet> {
       if (!mounted) return;
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Video updated successfully.')),
+        SnackBar(content: Text(AppLocalizations.of(context).videoUpdatedSnackbar)),
       );
     } catch (e) {
       if (!mounted) return;
@@ -661,7 +660,7 @@ class _EditVideoSheetState extends ConsumerState<_EditVideoSheet> {
               items: _videoCategories
                   .map((c) => DropdownMenuItem(
                         value: c,
-                        child: Text(_categoryLabel(c)),
+                        child: Text(_categoryLabel(c, AppLocalizations.of(context))),
                       ))
                   .toList(),
               onChanged: (v) => setState(() => _selectedCategory = v),
@@ -684,8 +683,8 @@ class _EditVideoSheetState extends ConsumerState<_EditVideoSheet> {
                         child: CircularProgressIndicator(
                             strokeWidth: 2, color: Colors.white),
                       )
-                    : const Text('Save Changes',
-                        style: TextStyle(
+                    : Text(AppLocalizations.of(context).saveChangesButton,
+                        style: const TextStyle(
                             fontSize: 15, fontWeight: FontWeight.w700)),
               ),
             ),

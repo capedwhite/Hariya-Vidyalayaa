@@ -272,6 +272,7 @@
   "videoUpdatedSnackbar": "Video updated successfully.",
   "editVideoTitle": "Edit Video",
   "fieldVideoTitle": "Video Title",
+  "quizBadgeLabel": "Quiz",
   "quizLiveBadge": "Quiz Live",
   "noQuizBadge": "No Quiz",
   "createQuizTitle": "Create Quiz",
@@ -317,6 +318,10 @@
   "allCaughtUpTitle": "All caught up!",
   "noPendingTasks": "No pending tasks to review.",
   "statusPending": "Pending",
+  "teacherPendingCount": "{count} pending",
+  "@teacherPendingCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
   "rejectButton": "Reject",
   "approveButton": "Approve",
   "principalTitle": "School Dashboard",
@@ -483,6 +488,14 @@
   "quizCompleteTitle": "Quiz Complete!",
   "keepPractisingLabel": "Keep practising to earn more",
   "backToLearnButton": "Back to Learn",
+  "quizCorrectOf": "{correct} out of {total} correct",
+  "@quizCorrectOf": {
+    "placeholders": { "correct": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "quizPerfectBonus": "Includes +{xp} perfect score bonus!",
+  "@quizPerfectBonus": {
+    "placeholders": { "xp": { "type": "int" } }
+  },
   "couldNotOpenYoutube": "Could not open YouTube.",
   "videoNotAvailableTitle": "Video not available in-app",
   "videoEmbedDisabledBody": "This video's owner has disabled in-app embedding. Open in YouTube instead.",
@@ -560,6 +573,10 @@
   "weeklyBreakdownScreens": "Screen Time",
   "weeklyBreakdownCharging": "Overnight Charging",
   "weeklyBreakdownAppliances": "Appliances (AC/Heater)",
+  "weeklyBreakdownAirCon": "Air conditioner",
+  "weeklyBreakdownHeater": "Electric heater",
+  "weeklyBreakdownMicrowave": "Microwave / oven",
+  "weeklyResultKgCo2e": " kg CO₂e",
   "impactSmartphoneLabel": "Like charging a smartphone {n} times",
   "@impactSmartphoneLabel": {
     "placeholders": {
@@ -591,5 +608,325 @@
   "tipAC": "Use a fan instead of AC when possible, or set AC to 26°C to save energy.",
   "tipLaundry": "Wash clothes in cold water and air-dry when possible to reduce energy.",
   "tipGreatWeek": "Great week! Keep up your low-impact habits.",
-  "tipShareHabits": "Share your eco habits with your family to multiply your impact."
+  "tipShareHabits": "Share your eco habits with your family to multiply your impact.",
+  "dashboardScoreEmpty": "Complete a check-in to see your scores",
+  "dashboardScoreHint": "Based on last {n} check-ins",
+  "@dashboardScoreHint": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "dashboardSaved": "saved",
+  "dashboardSavingsEmpty": "Complete check-ins to see your savings",
+  "dashboardSavingsHint": "CO₂ saved vs daily baseline this week",
+  "dashboardTooltipNoCheckin": "No check-in",
+  "dashboardLegendSaved": "CO₂ saved",
+  "dashboardLegendHighEmissions": "High emissions",
+  "dashboardLegendNoData": "No data",
+  "dashboardChallengeTitle": "Walk or cycle to school",
+  "dashboardChallengeDesc": "Skip the bus just once today and earn bonus XP",
+  "dashboardChallengeCompleteSuffix": "by completing today's check-in",
+  "weeklyCheckinDone": "Completed this week",
+  "weeklyCheckinDueToday": "Due today",
+  "weeklyCheckinDescription": "Track laundry, shopping, water use, and screen time to see your weekly household carbon footprint.",
+  "weeklyCheckinViewResult": "View Result",
+  "weeklyCheckinStart": "Start Weekly Check-in",
+  "teacherCopyCodeButton": "Copy",
+  "teacherCodeCopied": "Class code copied!",
+  "teacherShareCodeHint": "Share this code with students to join your class",
+  "teacherCo2Today": "CO₂ Today",
+  "teacherInClass": "in your class",
+  "teacherThisWeek": "this week",
+  "teacherClassTotal": "class total",
+  "teacherLoadingParticipation": "Loading…",
+  "teacherAllCheckedIn": "All students have checked in today!",
+  "teacherStudentsYetToCheckin": "{n} student(s) yet to check in today",
+  "@teacherStudentsYetToCheckin": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "teacherNotCheckedIn": "Not checked in yet",
+  "teacherMoreStudents": "+{n} more students",
+  "@teacherMoreStudents": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "teacherAllStudentsRanking": "All Students — XP Ranking",
+  "teacherTopStudentsThisWeek": "Top 5 by XP earned this week",
+  "teacherNoActivityThisWeek": "No activity yet this week",
+  "analysisSuggestionFallback1": "Walk or cycle once this week to earn +10 bonus XP.",
+  "analysisSuggestionFallback2": "Choose a vegetarian meal tomorrow — saves up to 1.5 kg CO₂.",
+  "analysisSuggestionFallback3": "Bring a reusable bag and bottle to cut your waste score.",
+  "analysisMotivationalFallback": "Every check-in is a step toward a greener Nepal. Keep going!",
+  "analysisHariyaAiBadge": "Hariya AI",
+  "unitCharges": "charges",
+  "unitHours": "hours",
+  "unitWeeks": "weeks",
+  "checkInTravelTitle": "Travel & Transport",
+  "checkInTravelSubtitle": "Let's start with how you traveled today.",
+  "checkInFoodSubtitle": "Let's look at your meals and water choices.",
+  "checkInWasteTitle": "Waste & Resources",
+  "checkInWasteSubtitle": "Let's think about how we use and dispose.",
+  "checkInEnergyTitle": "Energy Usage",
+  "checkInEnergySubtitle": "How many periods was each item left on in an empty room?",
+  "checkInCompletedOf": "{done}/{total} Completed",
+  "@checkInCompletedOf": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "checkInPeriod1": "1 period",
+  "checkInPeriodN": "{n} periods",
+  "@checkInPeriodN": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "checkInDoneTitle": "You're done for today!",
+  "checkInDoneSubtitle": "You've already submitted your daily check-in. Come back tomorrow to keep your streak going!",
+  "classStudentsCount": "{n} Students",
+  "@classStudentsCount": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "classYourClass": "Your Class",
+  "classThisWeek": "This Week",
+  "classCo2ThisWeek": "CO₂ this week",
+  "classParticipationCumulative": "{pct} of class has checked in (cumulative)",
+  "@classParticipationCumulative": {
+    "placeholders": {
+      "pct": { "type": "String" }
+    }
+  },
+  "classScopeClass": "Class",
+  "classScopeSchool": "School",
+  "leaderboardLoadError": "Could not load leaderboard",
+  "leaderboardNoStudents": "No students yet",
+  "classTransportTitle": "Class Transport Modes",
+  "classTransportSubtitle": "How your class gets to school — all check-ins",
+  "classNoCheckinsYet": "No check-ins yet. Be the first to check in!",
+  "transportWalk": "Walk",
+  "transportCycle": "Cycle",
+  "transportMicrobus": "Microbus",
+  "transportBus": "Bus",
+  "transportCar": "Car",
+  "transportMotorbike": "Motorbike",
+  "transportOther": "Other",
+  "classMsgSmallChoices": "Every small choice adds up. Keep going!",
+  "classMsgNepalisFuture": "Nepal's future is greener because of you",
+  "classMsgDifference": "You're making a difference, one day at a time",
+  "classMsgInspire": "Your choices inspire your classmates",
+  "classMsgThanks": "The planet thanks you for today",
+  "classFullParticipation": "Full class participation! Incredible!",
+  "classExcellentJob": "Excellent job, class! Almost there!",
+  "classGreatEffort": "Great effort — keep the momentum!",
+  "classEveryCheckin": "Every check-in helps the planet!",
+  "classParticipationZero": "0% class has checked in",
+  "classParticipationPct": "{pct}% of class has checked in",
+  "@classParticipationPct": {
+    "placeholders": {
+      "pct": { "type": "int" }
+    }
+  },
+  "classChallengesTitle": "Class Challenges",
+  "classNoChallenges": "No challenges added by teacher yet",
+  "classNoChallengesSub": "Check back later — your teacher will add eco-challenges here.",
+  "classSubmittedCount": "{submitted} of {total} submitted",
+  "@classSubmittedCount": {
+    "placeholders": {
+      "submitted": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "classSubmittedAwaitingReview": "Submitted — awaiting review",
+  "classSubmitting": "Submitting…",
+  "classSubmitWithPhoto": "Submit with Photo",
+  "classSubmittedSuccess": "Submitted! Awaiting teacher approval.",
+  "classYouLabel": "(You)",
+  "classMetricCo2Saved": "CO₂ saved\nthis week",
+  "classMetricGreenTrips": "Green trips\nthis week",
+  "classMetricQuizzesPassed": "Quizzes\npassed",
+  "classMetricTreesEquiv": "Trees\nequivalent",
+  "classWeeklyGoalLabel": "Weekly goal: {saved} / {goal} kg saved",
+  "@classWeeklyGoalLabel": {
+    "placeholders": {
+      "saved": { "type": "String" },
+      "goal": { "type": "String" }
+    }
+  },
+  "learnSubtitle": "Earn XP by watching, quizzing & completing challenges",
+  "learnChallengesTab": "Challenges",
+  "filterAll": "All",
+  "videosEmpty": "No videos yet — check back soon",
+  "videosEmptyCat": "No {cat} videos yet",
+  "@videosEmptyCat": {
+    "placeholders": {
+      "cat": { "type": "String" }
+    }
+  },
+  "learnBannerTitle": "Learn & Earn XP",
+  "learnBannerBody": "Watch climate videos from your teacher. Each completed video earns XP and helps you level up as an eco-warrior!",
+  "videoWatchedBadge": "Watched",
+  "videoRewatch": "Rewatch",
+  "quizzesEmpty": "No quizzes yet — your teacher will add them soon",
+  "quizCountAndXp": "{count} questions • +{xp} XP",
+  "@quizCountAndXp": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "xp": { "type": "int" }
+    }
+  },
+  "learnQuizStart": "Start",
+  "challengesRedirectTitle": "Challenges are in your Classroom",
+  "challengesRedirectBody": "Head to the Classroom tab to see active challenges, submit your proof, and compete for top 3.",
+  "goToClassroomButton": "Go to Classroom",
+  "climateIdentityJourneyAhead": "Your journey ahead:",
+  "climateIdentityYouAreHere": "You are here",
+  "levelNameNewWarrior": "New Warrior",
+  "levelNameEcoExplorer": "Eco Explorer",
+  "levelNameGreenGuardian": "Green Guardian",
+  "levelNameClimateChampion": "Climate Champion",
+  "levelNameLegend": "Legend",
+  "levelShortWarrior": "Warrior",
+  "levelShortExplorer": "Explorer",
+  "levelShortGuardian": "Guardian",
+  "levelShortChampion": "Champion",
+  "studentsTotal": "{total} total",
+  "@studentsTotal": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "studentsCheckedIn": "{n} checked in",
+  "@studentsCheckedIn": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "challengeTypeGlobal": "Global",
+  "challengeTypeIndividual": "Individual",
+  "challengeTypeWeekly": "Weekly",
+  "studentsSubmittedCount": "{n} student(s) submitted",
+  "@studentsSubmittedCount": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "timeAgoJustNow": "Just now",
+  "timeAgoMinutes": "{n}m ago",
+  "@timeAgoMinutes": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "timeAgoHours": "{n}h ago",
+  "@timeAgoHours": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "timeAgoDays": "{n}d ago",
+  "@timeAgoDays": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "timeAgoWeeks": "{n}w ago",
+  "@timeAgoWeeks": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "taskApproveXpAward": "Approving awards +{xp} XP to the student",
+  "@taskApproveXpAward": {
+    "placeholders": {
+      "xp": { "type": "int" }
+    }
+  },
+  "publishingQuizLabel": "Publishing quiz…",
+  "optionALabel": "Option A",
+  "optionBLabel": "Option B",
+  "optionCLabel": "Option C",
+  "optionDLabel": "Option D",
+  "publishQuizButton": "Publish Quiz",
+  "reportPeriodToday": "Today",
+  "reportPeriodThisWeek": "This Week",
+  "reportPeriodThisMonth": "This Month",
+  "reportPeriodLastMonth": "Last Month",
+  "reportPeriodCustomRange": "Custom Range",
+  "saveChangesButton": "Save Changes",
+  "categoryTransport": "Transport",
+  "categoryEnergy": "Energy",
+  "categoryWater": "Water",
+  "categoryWaste": "Waste",
+  "categoryCarbon": "Carbon",
+  "checkInSectionTravel": "Travel & Transport",
+  "checkInSectionTravelSub": "Let's start with how you traveled today.",
+  "checkInSectionFoodSub": "Let's look at your meals and water choices.",
+  "checkInSectionWaste": "Waste & Resources",
+  "checkInSectionWasteSub": "Let's think about how we use and dispose.",
+  "checkInSectionEnergy": "Energy Usage",
+  "checkInSectionEnergySub": "How many periods was each item left on in an empty room?",
+  "learnVideoLoadError": "Error loading videos",
+  "learnQuizLoadError": "Error loading quizzes",
+  "learnNoQuizzesYet": "No quizzes yet — your teacher will add them soon",
+  "classSubmitError": "Error: {error}",
+  "@classSubmitError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "categoryFood": "Food",
+  "couldNotReadFile": "Could not read file contents. Please try again.",
+  "csvValidLabel": "valid",
+  "csvInvalidLabel": "invalid",
+  "selectCategoryHint": "Select category (optional)",
+  "deleteVideoDialogBody": "Delete \"{title}\"? This also removes linked quizzes.",
+  "@deleteVideoDialogBody": {
+    "placeholders": { "title": { "type": "String" } }
+  },
+  "summaryCopiedToClipboard": "Summary copied to clipboard",
+  "reportExportButton": "Export",
+  "reportPeriodLabel": "Period: {period}",
+  "@reportPeriodLabel": {
+    "placeholders": { "period": { "type": "String" } }
+  },
+  "reportGeneratedLabel": "Generated: {date}",
+  "@reportGeneratedLabel": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "reportSectionSchoolSnapshot": "School Snapshot",
+  "reportSectionCarbonFootprint": "Carbon Footprint Summary",
+  "reportSectionTrendChart": "Trend Chart",
+  "reportSectionClassComparison": "Class Comparison",
+  "reportSectionClassRanking": "Class Sustainability Ranking",
+  "reportSectionActivityCategory": "Activity Category Breakdown",
+  "reportSectionStudentParticipation": "Student Participation",
+  "reportSectionTeacherVerification": "Teacher Verification",
+  "reportSectionEnvironmentalImpact": "Environmental Impact Summary",
+  "reportSectionRecommendations": "Recommendations & Actions Log",
+  "reportLowDataWarning": "Low data — submission rate below 60%",
+  "reportCategoryTransportLowEmission": "Transport (low-emission)",
+  "reportCategoryFoodSustainability": "Food Sustainability",
+  "reportCategoryWasteManagement": "Waste Management",
+  "reportCategoryEnergyAwareness": "Energy Awareness",
+  "reportCategoryReusable": "Reusable Products",
+  "metricTotalSubmissions": "Total Submissions",
+  "metricVerified": "Verified",
+  "metricAvgVerificationTime": "Avg Verification Time",
+  "appName": "Hariyo Vidyalaya",
+  "csvRowsTotal": "{count} rows total",
+  "@csvRowsTotal": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "tableHeaderClass": "Class",
+  "tableHeaderAvgCo2": "Avg CO₂",
+  "tableHeaderRate": "Rate",
+  "tableHeaderTopSource": "Top Source",
+  "tableHeaderEnrolled": "Enrolled",
+  "tableHeaderSubmitted": "Submitted"
 }

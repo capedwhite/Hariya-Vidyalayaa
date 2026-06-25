@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/app_theme.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../shared/providers/user_profile_provider.dart';
 import '../providers/bulk_upload_provider.dart';
 
@@ -57,7 +58,7 @@ class _IdleView extends ConsumerWidget {
     if (bytes == null) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not read file contents. Please try again.')),
+          SnackBar(content: Text(AppLocalizations.of(context).couldNotReadFile)),
         );
       }
       return;
@@ -208,7 +209,7 @@ class _PreviewView extends ConsumerWidget {
             children: [
               _CountChip(
                 count: state.validRowCount,
-                label: 'valid',
+                label: AppLocalizations.of(context).csvValidLabel,
                 color: AppTheme.primary,
                 bg: AppTheme.bgMint,
               ),
@@ -216,14 +217,14 @@ class _PreviewView extends ConsumerWidget {
               if (state.invalidRowCount > 0)
                 _CountChip(
                   count: state.invalidRowCount,
-                  label: 'invalid',
+                  label: AppLocalizations.of(context).csvInvalidLabel,
                   color: Colors.red.shade700,
                   bg: const Color(0xFFFFF0F0),
                 ),
               const Spacer(),
               Text(
-                '${state.rows.length} rows total',
-                style: TextStyle(fontSize: 12, color: AppTheme.gray400),
+                AppLocalizations.of(context).csvRowsTotal(state.rows.length),
+                style: const TextStyle(fontSize: 12, color: AppTheme.gray400),
               ),
             ],
           ),
@@ -298,7 +299,7 @@ class _PreviewView extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text('Cancel'),
+                    child: Text(AppLocalizations.of(context).commonCancel),
                   ),
                 ),
                 const SizedBox(width: 12),

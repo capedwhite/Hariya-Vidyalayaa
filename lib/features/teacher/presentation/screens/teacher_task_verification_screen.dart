@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/app_theme.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../features/gamification/gamification_service.dart';
 import '../providers/task_submissions_provider.dart';
 import '_teacher_bottom_nav.dart';
@@ -11,6 +12,7 @@ class TeacherTaskVerificationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final asyncTasks = ref.watch(pendingTasksProvider);
 
     return Scaffold(
@@ -29,10 +31,10 @@ class TeacherTaskVerificationScreen extends ConsumerWidget {
                     icon: const Icon(Icons.arrow_back_rounded,
                         color: AppTheme.darkSlate),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Task Verification',
-                      style: TextStyle(
+                      l.taskVerificationTitle,
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate,
@@ -94,7 +96,7 @@ class _PendingBadge extends StatelessWidget {
         border: Border.all(color: AppTheme.borderOrange),
       ),
       child: Text(
-        '$count pending',
+        AppLocalizations.of(context).teacherPendingCount(count),
         style: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
@@ -125,9 +127,9 @@ class _EmptyState extends StatelessWidget {
                 color: AppTheme.primary, size: 44),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'All caught up!',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).allCaughtUpTitle,
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkSlate,
@@ -135,8 +137,8 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'No pending tasks to review.',
-            style: TextStyle(fontSize: 14, color: AppTheme.gray400),
+            AppLocalizations.of(context).noPendingTasks,
+            style: const TextStyle(fontSize: 14, color: AppTheme.gray400),
           ),
         ],
       ),
@@ -279,9 +281,9 @@ class _TaskCardState extends ConsumerState<_TaskCard> {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: AppTheme.borderOrange),
                   ),
-                  child: const Text(
-                    'Pending',
-                    style: TextStyle(
+                  child: Text(
+                    AppLocalizations.of(context).statusPending,
+                    style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFFD97706),
@@ -314,8 +316,8 @@ class _TaskCardState extends ConsumerState<_TaskCard> {
 
             // XP reward note
             Text(
-              'Approving awards +${GamificationService.xpTaskVerified} XP to the student',
-              style: TextStyle(
+              AppLocalizations.of(context).taskApproveXpAward(GamificationService.xpTaskVerified),
+              style: const TextStyle(
                   fontSize: 11, color: AppTheme.gray400),
             ),
             const SizedBox(height: 12),
@@ -325,7 +327,7 @@ class _TaskCardState extends ConsumerState<_TaskCard> {
               children: [
                 Expanded(
                   child: _ActionBtn(
-                    label: 'Reject',
+                    label: AppLocalizations.of(context).rejectButton,
                     icon: Icons.close_rounded,
                     color: const Color(0xFFEF4444),
                     bg: const Color(0xFFFEE2E2),
@@ -336,7 +338,7 @@ class _TaskCardState extends ConsumerState<_TaskCard> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _ActionBtn(
-                    label: 'Approve',
+                    label: AppLocalizations.of(context).approveButton,
                     icon: Icons.check_rounded,
                     color: AppTheme.primary,
                     bg: AppTheme.bgMint,

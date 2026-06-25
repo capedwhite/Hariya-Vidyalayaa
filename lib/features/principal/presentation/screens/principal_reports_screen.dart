@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/app_theme.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../providers/principal_dashboard_provider.dart';
 import '../widgets/principal_bottom_nav.dart';
 
@@ -126,10 +127,10 @@ class _PrincipalReportsScreenState
     }
     Clipboard.setData(ClipboardData(text: b.toString()));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Summary copied to clipboard'),
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(AppLocalizations.of(context).summaryCopiedToClipboard),
       backgroundColor: AppTheme.primary,
-      duration: Duration(seconds: 2),
+      duration: const Duration(seconds: 2),
     ));
   }
 
@@ -201,6 +202,28 @@ class _ConfigStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    String periodDisplay(String key) => switch (key) {
+      'Today'        => l.reportPeriodToday,
+      'This Week'    => l.reportPeriodThisWeek,
+      'This Month'   => l.reportPeriodThisMonth,
+      'Last Month'   => l.reportPeriodLastMonth,
+      'Custom Range' => l.reportPeriodCustomRange,
+      _ => key,
+    };
+    String sectionDisplay(String key) => switch (key) {
+      'School Snapshot'               => l.reportSectionSchoolSnapshot,
+      'Carbon Footprint Summary'      => l.reportSectionCarbonFootprint,
+      'Trend Chart'                   => l.reportSectionTrendChart,
+      'Class Comparison'              => l.reportSectionClassComparison,
+      'Class Sustainability Ranking'  => l.reportSectionClassRanking,
+      'Activity Category Breakdown'   => l.reportSectionActivityCategory,
+      'Student Participation'         => l.reportSectionStudentParticipation,
+      'Teacher Verification'          => l.reportSectionTeacherVerification,
+      'Environmental Impact Summary'  => l.reportSectionEnvironmentalImpact,
+      'Recommendations & Actions Log' => l.reportSectionRecommendations,
+      _ => key,
+    };
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
@@ -209,13 +232,13 @@ class _ConfigStep extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Generate Report',
-                    style: TextStyle(
+                Text(l.generateReportTitle,
+                    style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: AppTheme.darkSlate)),
-                Text('Configure your report settings',
-                    style: TextStyle(fontSize: 13, color: AppTheme.gray400)),
+                Text(l.generateReportSubtitle,
+                    style: const TextStyle(fontSize: 13, color: AppTheme.gray400)),
               ],
             ),
           ),
@@ -224,12 +247,12 @@ class _ConfigStep extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
             child: _SectionCard(
-              title: 'Reporting Period',
+              title: l.reportingPeriodTitle,
               icon: Icons.date_range_rounded,
               child: Column(
                 children: [
                   ..._kPeriods.map((p) => _RadioRow(
-                        label: p,
+                        label: periodDisplay(p),
                         selected: period == p,
                         onTap: () {
                           onPeriodChanged(p);
@@ -260,8 +283,8 @@ class _ConfigStep extends StatelessWidget {
                             const Spacer(),
                             GestureDetector(
                               onTap: onPickRange,
-                              child: const Text('Change',
-                                  style: TextStyle(
+                              child: Text(l.commonChange,
+                                  style: const TextStyle(
                                       fontSize: 12,
                                       color: AppTheme.primary,
                                       fontWeight: FontWeight.w600)),
@@ -279,14 +302,14 @@ class _ConfigStep extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: _SectionCard(
-              title: 'Sections to Include',
+              title: l.sectionsToIncludeTitle,
               icon: Icons.checklist_rounded,
               child: Column(
                 children: _kSectionList.map((s) {
                   final isDefault = _kDefaultOn.contains(s);
                   return _CheckRow(
-                    label: s,
-                    subtitle: !isDefault ? 'Recommended for internal use' : null,
+                    label: sectionDisplay(s),
+                    subtitle: !isDefault ? l.sectionInternalUseHint : null,
                     checked: sel.contains(s),
                     onToggle: () => onToggle(s),
                   );
@@ -299,7 +322,7 @@ class _ConfigStep extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
             child: _ActionButton(
-              label: 'Generate Report',
+              label: l.generateReportButton,
               icon: Icons.auto_awesome_rounded,
               onTap: onGenerate,
             ),
@@ -310,8 +333,8 @@ class _ConfigStep extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Center(
-                child: Text('Select at least one section',
-                    style: TextStyle(fontSize: 12, color: AppTheme.gray400)),
+                child: Text(l.selectAtLeastOneSection,
+                    style: const TextStyle(fontSize: 12, color: AppTheme.gray400)),
               ),
             ),
           ),
@@ -340,6 +363,7 @@ class _PreviewStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final hasData = data.totalStudents > 0;
     return Column(
       children: [
@@ -353,9 +377,9 @@ class _PreviewStep extends StatelessWidget {
                     color: AppTheme.darkSlate),
               ),
               const SizedBox(width: 12),
-              const Expanded(
-                child: Text('Report Preview',
-                    style: TextStyle(
+              Expanded(
+                child: Text(l.reportPreviewTitle,
+                    style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate)),
@@ -370,13 +394,13 @@ class _PreviewStep extends StatelessWidget {
                       color: AppTheme.primary,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        Icon(Icons.ios_share_rounded,
+                        const Icon(Icons.ios_share_rounded,
                             color: Colors.white, size: 15),
-                        SizedBox(width: 6),
-                        Text('Export',
-                            style: TextStyle(
+                        const SizedBox(width: 6),
+                        Text(l.reportExportButton,
+                            style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white)),
@@ -418,7 +442,7 @@ class _PreviewStep extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
                         child: _ActionButton(
-                          label: 'Proceed to Export',
+                          label: l.proceedToExportButton,
                           icon: Icons.ios_share_rounded,
                           onTap: onExport,
                         ),
@@ -426,9 +450,9 @@ class _PreviewStep extends StatelessWidget {
                     ),
                   ],
                 )
-              : const Center(
-                  child: Text('No data available for this period.',
-                      style: TextStyle(
+              : Center(
+                  child: Text(l.noDataForPeriod,
+                      style: const TextStyle(
                           color: AppTheme.gray400, fontSize: 14))),
         ),
       ],
@@ -453,6 +477,7 @@ class _ExportStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
@@ -466,8 +491,8 @@ class _ExportStep extends StatelessWidget {
                       color: AppTheme.darkSlate),
                 ),
                 const SizedBox(width: 12),
-                const Text('Export Options',
-                    style: TextStyle(
+                Text(l.exportOptionsTitle,
+                    style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkSlate)),
@@ -478,8 +503,8 @@ class _ExportStep extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
-            child: Text('Choose how to share this report',
-                style: TextStyle(fontSize: 13, color: AppTheme.gray400)),
+            child: Text(l.exportOptionsSubtitle,
+                style: const TextStyle(fontSize: 13, color: AppTheme.gray400)),
           ),
         ),
         SliverToBoxAdapter(
@@ -489,13 +514,13 @@ class _ExportStep extends StatelessWidget {
               icon: Icons.picture_as_pdf_rounded,
               iconColor: const Color(0xFFE53935),
               iconBg: const Color(0xFFFFEBEE),
-              title: 'Download PDF',
-              subtitle: 'A4 portrait, school-branded layout',
+              title: l.exportDownloadPdf,
+              subtitle: l.exportPdfSubtitle,
               onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('PDF export coming soon'),
+                SnackBar(
+                  content: Text(l.pdfComingSoon),
                   backgroundColor: AppTheme.primary,
-                  duration: Duration(seconds: 2),
+                  duration: const Duration(seconds: 2),
                 ),
               ),
             ),
@@ -508,8 +533,8 @@ class _ExportStep extends StatelessWidget {
               icon: Icons.copy_rounded,
               iconColor: AppTheme.infoBlue,
               iconBg: AppTheme.bgBlue,
-              title: 'Copy Summary',
-              subtitle: 'Plain text copied to clipboard',
+              title: l.exportCopySummary,
+              subtitle: l.exportCopySubtitle,
               onTap: onCopy,
             ),
           ),
@@ -521,13 +546,13 @@ class _ExportStep extends StatelessWidget {
               icon: Icons.link_rounded,
               iconColor: AppTheme.primary,
               iconBg: AppTheme.bgMint,
-              title: 'Share Link',
-              subtitle: 'Read-only link to this report',
+              title: l.exportShareLink,
+              subtitle: l.exportShareLinkSubtitle,
               onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Share link coming soon'),
+                SnackBar(
+                  content: Text(l.shareLinkComingSoon),
                   backgroundColor: AppTheme.primary,
-                  duration: Duration(seconds: 2),
+                  duration: const Duration(seconds: 2),
                 ),
               ),
             ),
@@ -562,17 +587,17 @@ class _ReportBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Hariyo Vidyalaya',
-              style: TextStyle(
+          Text(AppLocalizations.of(context).appName,
+              style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: Colors.white)),
-          const Text('Sustainability Performance Report',
-              style: TextStyle(fontSize: 12, color: Colors.white70)),
+          Text(AppLocalizations.of(context).reportSubheading,
+              style: const TextStyle(fontSize: 12, color: Colors.white70)),
           const SizedBox(height: 8),
-          Text('Period: $periodLabel',
+          Text(AppLocalizations.of(context).reportPeriodLabel(periodLabel),
               style: const TextStyle(fontSize: 11, color: Colors.white60)),
-          Text('Generated: $dateStr',
+          Text(AppLocalizations.of(context).reportGeneratedLabel(dateStr),
               style: const TextStyle(fontSize: 11, color: Colors.white60)),
         ],
       ),
@@ -610,10 +635,11 @@ class _Block1 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final pct = (data.participationRate * 100).round();
     return _BlockCard(
       number: 1,
-      title: 'School Snapshot',
+      title: l.reportSectionSchoolSnapshot,
       child: Column(
         children: [
           GridView.count(
@@ -625,16 +651,16 @@ class _Block1 extends StatelessWidget {
             childAspectRatio: 2.2,
             children: [
               _MetricTile(
-                  label: 'Total Students',
+                  label: l.metricTotalStudents,
                   value: '${data.totalStudents}'),
               _MetricTile(
-                  label: 'Checked In',
+                  label: l.metricCheckedIn,
                   value: '${data.checkedInToday} ($pct%)'),
               _MetricTile(
-                  label: 'Total Classes',
+                  label: l.metricTotalClasses,
                   value: '${data.totalClasses}'),
               _MetricTile(
-                  label: 'Survey Rate',
+                  label: l.metricSurveyRate,
                   value: '$pct%',
                   highlight: pct >= 70),
             ],
@@ -665,9 +691,10 @@ class _Block2 extends StatelessWidget {
     final saved = (baseline - data.co2Today).clamp(0.0, double.infinity);
     final savedPct = baseline > 0 ? (saved / baseline * 100).round() : 0;
 
+    final l = AppLocalizations.of(context);
     return _BlockCard(
       number: 2,
-      title: 'Carbon Footprint Summary',
+      title: l.reportSectionCarbonFootprint,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -680,38 +707,38 @@ class _Block2 extends StatelessWidget {
             childAspectRatio: 2.2,
             children: [
               _MetricTile(
-                  label: 'School Total (today)',
+                  label: l.metricSchoolTotalToday,
                   value: '${data.co2Today.toStringAsFixed(1)} kg'),
               _MetricTile(
-                  label: 'Avg Per Student',
+                  label: l.metricAvgPerStudent,
                   value: '${avg.toStringAsFixed(2)} kg'),
               _MetricTile(
-                  label: 'Worst-case Baseline',
+                  label: l.metricBaseline,
                   value: '${baseline.toStringAsFixed(1)} kg'),
               _MetricTile(
-                  label: 'Estimated Reduction',
+                  label: l.metricEstimatedReduction,
                   value: '${saved.toStringAsFixed(1)} kg ($savedPct%)',
                   highlight: saved > 0),
             ],
           ),
           const SizedBox(height: 16),
-          const Text('Emission Source Breakdown (estimated)',
-              style: TextStyle(
+          Text(l.emissionBreakdownLabel,
+              style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.darkSlate)),
           const SizedBox(height: 10),
           _BreakdownBar(
-              label: 'Transport', pct: 42, color: AppTheme.categoryTravel),
+              label: l.categoryTransport, pct: 42, color: AppTheme.categoryTravel),
           const SizedBox(height: 6),
           _BreakdownBar(
-              label: 'Food', pct: 28, color: AppTheme.categoryFood),
+              label: l.categoryFood, pct: 28, color: AppTheme.categoryFood),
           const SizedBox(height: 6),
           _BreakdownBar(
-              label: 'Energy', pct: 18, color: AppTheme.categoryEnergy),
+              label: l.categoryEnergy, pct: 18, color: AppTheme.categoryEnergy),
           const SizedBox(height: 6),
           _BreakdownBar(
-              label: 'Waste', pct: 12, color: AppTheme.categoryWaste),
+              label: l.categoryWaste, pct: 12, color: AppTheme.categoryWaste),
           const SizedBox(height: 10),
           Text(
             'Figures based on Nepal grid factor 0.035 kg CO₂/kWh and school-configured commute distance.',
@@ -735,7 +762,7 @@ class _Block3 extends StatelessWidget {
   Widget build(BuildContext context) {
     return _BlockCard(
       number: 3,
-      title: 'Trend Chart',
+      title: AppLocalizations.of(context).reportSectionTrendChart,
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
@@ -768,17 +795,18 @@ class _Block4 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return _BlockCard(
       number: 4,
-      title: 'Class Comparison',
+      title: l.reportSectionClassComparison,
       child: Column(
         children: [
-          const Row(
+          Row(
             children: [
-              Expanded(flex: 3, child: _TH('Class')),
-              Expanded(flex: 2, child: _TH('Avg CO₂')),
-              Expanded(flex: 2, child: _TH('Rate')),
-              Expanded(flex: 2, child: _TH('Top Source')),
+              Expanded(flex: 3, child: _TH(l.tableHeaderClass)),
+              Expanded(flex: 2, child: _TH(l.tableHeaderAvgCo2)),
+              Expanded(flex: 2, child: _TH(l.tableHeaderRate)),
+              Expanded(flex: 2, child: _TH(l.tableHeaderTopSource)),
             ],
           ),
           const Divider(height: 12),
@@ -851,9 +879,9 @@ class _Block4 extends StatelessWidget {
                 const Icon(Icons.warning_amber_rounded,
                     size: 12, color: Colors.orange),
                 const SizedBox(width: 4),
-                Text('Low data — submission rate below 60%',
+                Text(l.reportLowDataWarning,
                     style:
-                        TextStyle(fontSize: 10, color: Colors.orange)),
+                        const TextStyle(fontSize: 10, color: Colors.orange)),
               ],
             ),
           ],
@@ -892,9 +920,10 @@ class _Block5 extends StatelessWidget {
 
     const medals = ['🥇', '🥈', '🥉'];
 
+    final l = AppLocalizations.of(context);
     return _BlockCard(
       number: 5,
-      title: 'Class Sustainability Ranking',
+      title: l.reportSectionClassRanking,
       child: Column(
         children: [
           ...ranked.asMap().entries.map((e) {
@@ -955,33 +984,34 @@ class _Block6 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return _BlockCard(
       number: 6,
-      title: 'Activity Category Breakdown',
+      title: l.reportSectionActivityCategory,
       child: Column(
         children: [
           _BreakdownBar(
-              label: 'Transport (low-emission)',
+              label: l.reportCategoryTransportLowEmission,
               pct: 74,
               color: AppTheme.categoryTravel),
           const SizedBox(height: 6),
           _BreakdownBar(
-              label: 'Food Sustainability',
+              label: l.reportCategoryFoodSustainability,
               pct: 68,
               color: AppTheme.categoryFood),
           const SizedBox(height: 6),
           _BreakdownBar(
-              label: 'Waste Management',
+              label: l.reportCategoryWasteManagement,
               pct: 85,
               color: AppTheme.categoryWaste),
           const SizedBox(height: 6),
           _BreakdownBar(
-              label: 'Energy Awareness',
+              label: l.reportCategoryEnergyAwareness,
               pct: 61,
               color: AppTheme.categoryEnergy),
           const SizedBox(height: 6),
           _BreakdownBar(
-              label: 'Reusable Products',
+              label: l.reportCategoryReusable,
               pct: 53,
               color: AppTheme.categoryEco),
           const SizedBox(height: 10),
@@ -1006,17 +1036,18 @@ class _Block7 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return _BlockCard(
       number: 7,
-      title: 'Student Participation',
+      title: l.reportSectionStudentParticipation,
       child: Column(
         children: [
-          const Row(
+          Row(
             children: [
-              Expanded(flex: 3, child: _TH('Class')),
-              Expanded(flex: 2, child: _TH('Enrolled')),
-              Expanded(flex: 2, child: _TH('Submitted')),
-              Expanded(flex: 2, child: _TH('Rate')),
+              Expanded(flex: 3, child: _TH(l.tableHeaderClass)),
+              Expanded(flex: 2, child: _TH(l.tableHeaderEnrolled)),
+              Expanded(flex: 2, child: _TH(l.tableHeaderSubmitted)),
+              Expanded(flex: 2, child: _TH(l.tableHeaderRate)),
             ],
           ),
           const Divider(height: 12),
@@ -1085,9 +1116,10 @@ class _Block8 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return _BlockCard(
       number: 8,
-      title: 'Teacher Verification',
+      title: l.reportSectionTeacherVerification,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1102,11 +1134,11 @@ class _Block8 extends StatelessWidget {
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
             childAspectRatio: 2.2,
-            children: const [
-              _MetricTile(label: 'Total Submissions', value: '—'),
-              _MetricTile(label: 'Verified', value: '—'),
-              _MetricTile(label: 'Pending', value: '—'),
-              _MetricTile(label: 'Avg Verification Time', value: '—'),
+            children: [
+              _MetricTile(label: l.metricTotalSubmissions, value: '—'),
+              _MetricTile(label: l.metricVerified, value: '—'),
+              _MetricTile(label: l.statusPending, value: '—'),
+              _MetricTile(label: l.metricAvgVerificationTime, value: '—'),
             ],
           ),
           const SizedBox(height: 10),
@@ -1136,9 +1168,10 @@ class _Block9 extends StatelessWidget {
         (baseline - data.co2Today).clamp(0.0, double.infinity);
     final carTrips = (avoided / 24).floor();
 
+    final l = AppLocalizations.of(context);
     return _BlockCard(
       number: 9,
-      title: 'Environmental Impact Summary',
+      title: l.reportSectionEnvironmentalImpact,
       child: Column(
         children: [
           _ImpactRow(
@@ -1184,14 +1217,15 @@ class _Block10 extends StatelessWidget {
       ..sort((a, b) => a.participationRate.compareTo(b.participationRate));
     final worst = sorted.isNotEmpty ? sorted.first : null;
 
+    final l = AppLocalizations.of(context);
     return _BlockCard(
       number: 10,
-      title: 'Recommendations & Actions Log',
+      title: l.reportSectionRecommendations,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Active Recommendations',
-              style: TextStyle(
+          Text(l.activeRecommendationsTitle,
+              style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.darkSlate)),
@@ -1221,14 +1255,14 @@ class _Block10 extends StatelessWidget {
             text: 'Review reusable product adoption rates next week.',
           ),
           const SizedBox(height: 12),
-          const Text('Previous Actions',
-              style: TextStyle(
+          Text(l.previousActionsTitle,
+              style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.darkSlate)),
           const SizedBox(height: 8),
-          Text('No actions logged yet for this period.',
-              style: TextStyle(fontSize: 12, color: AppTheme.gray400)),
+          Text(l.noActionsLogged,
+              style: const TextStyle(fontSize: 12, color: AppTheme.gray400)),
         ],
       ),
     );

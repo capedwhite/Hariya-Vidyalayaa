@@ -95,8 +95,8 @@ class _ClassHeader extends ConsumerWidget {
                 ),
                 Text(
                   participation.totalStudents > 0
-                      ? '${participation.totalStudents} Students'
-                      : 'Your Class',
+                      ? l.classStudentsCount(participation.totalStudents)
+                      : l.classYourClass,
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppTheme.gray400,
@@ -113,14 +113,14 @@ class _ClassHeader extends ConsumerWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppTheme.borderMint),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.local_fire_department_rounded,
+                const Icon(Icons.local_fire_department_rounded,
                     color: AppTheme.primary, size: 16),
-                SizedBox(width: 4),
+                const SizedBox(width: 4),
                 Text(
-                  'This Week',
-                  style: TextStyle(
+                  l.classThisWeek,
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.primary,
@@ -304,9 +304,9 @@ class _ClassCarbonCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
-            'CO₂ this week',
-            style: TextStyle(fontSize: 13, color: Colors.white70),
+          Text(
+            l.classCo2ThisWeek,
+            style: const TextStyle(fontSize: 13, color: Colors.white70),
           ),
           const SizedBox(height: 16),
           ClipRRect(
@@ -389,12 +389,12 @@ class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _ScopeBtn(
-                        label: 'Class',
+                        label: l.classScopeClass,
                         active: !_schoolScope,
                         onTap: () => setState(() => _schoolScope = false),
                       ),
                       _ScopeBtn(
-                        label: 'School',
+                        label: l.classScopeSchool,
                         active: _schoolScope,
                         onTap: () => setState(() => _schoolScope = true),
                       ),
@@ -416,17 +416,17 @@ class _LeaderboardCardState extends ConsumerState<_LeaderboardCard> {
               padding: EdgeInsets.all(24),
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (_, _) => const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Could not load leaderboard',
-                  style: TextStyle(color: AppTheme.gray400)),
+            error: (_, _) => Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l.leaderboardLoadError,
+                  style: const TextStyle(color: AppTheme.gray400)),
             ),
             data: (students) {
               if (students.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 8, 20, 20),
-                  child: Text('No students yet',
-                      style: TextStyle(color: AppTheme.gray400)),
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                  child: Text(l.leaderboardNoStudents,
+                      style: const TextStyle(color: AppTheme.gray400)),
                 );
               }
               return Column(
@@ -462,6 +462,7 @@ class _ClassWeeklyMetricsPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final metricsAsync = ref.watch(classWeeklyMetricsProvider);
     final m = metricsAsync.valueOrNull ?? ClassWeeklyMetrics.empty;
     final goalProgress = m.weeklyGoalKg > 0
@@ -480,28 +481,28 @@ class _ClassWeeklyMetricsPanel extends ConsumerWidget {
                 icon: Icons.eco_rounded,
                 color: AppTheme.emerald,
                 value: '${m.co2SavedKg.toStringAsFixed(1)} kg',
-                label: 'CO₂ saved\nthis week',
+                label: l.classMetricCo2Saved,
               ),
               const SizedBox(width: 8),
               _MetricTile(
                 icon: Icons.directions_walk_rounded,
                 color: AppTheme.primary,
                 value: '${m.greenTrips}',
-                label: 'Green trips\nthis week',
+                label: l.classMetricGreenTrips,
               ),
               const SizedBox(width: 8),
               _MetricTile(
                 icon: Icons.quiz_rounded,
                 color: AppTheme.infoBlue,
                 value: '${m.quizzesPassed}',
-                label: 'Quizzes\npassed',
+                label: l.classMetricQuizzesPassed,
               ),
               const SizedBox(width: 8),
               _MetricTile(
                 icon: Icons.park_rounded,
                 color: const Color(0xFF16A34A),
                 value: m.treesEquivalent.toStringAsFixed(1),
-                label: 'Trees\nequivalent',
+                label: l.classMetricTreesEquiv,
               ),
             ],
           ),
@@ -512,7 +513,7 @@ class _ClassWeeklyMetricsPanel extends ConsumerWidget {
               const Icon(Icons.flag_rounded, color: AppTheme.emerald, size: 14),
               const SizedBox(width: 4),
               Text(
-                'Weekly goal: ${m.co2SavedKg.toStringAsFixed(1)} / ${m.weeklyGoalKg.toStringAsFixed(0)} kg saved',
+                l.classWeeklyGoalLabel(m.co2SavedKg.toStringAsFixed(1), m.weeklyGoalKg.toStringAsFixed(0)),
                 style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -720,22 +721,23 @@ const _kTransportColors = <String, Color>{
   'unknown':          Color(0xFF9CA3AF),
 };
 
-const _kTransportLabels = <String, String>{
-  'walking':         'Walk',
-  'cycling':         'Cycle',
-  'microbus':        'Microbus',
-  'bus':             'Bus',
-  'private_vehicle': 'Car',
-  'motorbike':       'Motorbike',
-  'unknown':         'Other',
-};
 
 class _ClassTransportPieCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final breakdownAsync = ref.watch(classTransportBreakdownProvider);
     final breakdown      = breakdownAsync.valueOrNull ?? {};
     final total          = breakdown.values.fold(0, (s, v) => s + v);
+    final transportLabels = {
+      'walking':         l.transportWalk,
+      'cycling':         l.transportCycle,
+      'microbus':        l.transportMicrobus,
+      'bus':             l.transportBus,
+      'private_vehicle': l.transportCar,
+      'motorbike':       l.transportMotorbike,
+      'unknown':         l.transportOther,
+    };
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -754,31 +756,31 @@ class _ClassTransportPieCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Class Transport Modes',
-            style: TextStyle(
+          Text(
+            l.classTransportTitle,
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkSlate,
             ),
           ),
           const SizedBox(height: 2),
-          const Text(
-            'How your class gets to school — all check-ins',
-            style: TextStyle(fontSize: 11, color: AppTheme.gray400),
+          Text(
+            l.classTransportSubtitle,
+            style: const TextStyle(fontSize: 11, color: AppTheme.gray400),
           ),
           const SizedBox(height: 16),
           if (breakdownAsync.isLoading)
             const Center(
                 child: CircularProgressIndicator(color: AppTheme.primary))
           else if (total == 0)
-            const Center(
+            Center(
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
+                padding: const EdgeInsets.symmetric(vertical: 20),
                 child: Text(
-                  'No check-ins yet.\nBe the first to check in!',
+                  l.classNoCheckinsYet,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: AppTheme.gray400),
+                  style: const TextStyle(fontSize: 12, color: AppTheme.gray400),
                 ),
               ),
             )
@@ -814,7 +816,7 @@ class _ClassTransportPieCard extends ConsumerWidget {
                         final color = _kTransportColors[e.key] ??
                             const Color(0xFF9CA3AF);
                         final label =
-                            _kTransportLabels[e.key] ?? e.key;
+                            transportLabels[e.key] ?? e.key;
                         final pct = total > 0
                             ? (e.value / total * 100).round()
                             : 0;
@@ -1230,14 +1232,16 @@ class _SubmitButtonState extends ConsumerState<_SubmitButton> {
             xpReward: widget.xpReward,
           );
       if (mounted) {
+        final l = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Submitted! Awaiting teacher approval.')),
+          SnackBar(content: Text(l.classSubmittedSuccess)),
         );
       }
     } catch (e) {
       if (mounted) {
+        final l = AppLocalizations.of(context);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error: $e')));
+            .showSnackBar(SnackBar(content: Text(l.classSubmitError(e.toString()))));
       }
     } finally {
       if (mounted) setState(() => _submitting = false);

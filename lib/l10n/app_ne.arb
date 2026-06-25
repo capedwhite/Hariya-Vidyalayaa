@@ -272,6 +272,7 @@
   "videoUpdatedSnackbar": "भिडियो सफलतापूर्वक अद्यावधिक गरियो।",
   "editVideoTitle": "भिडियो सम्पादन गर्नुहोस्",
   "fieldVideoTitle": "भिडियो शीर्षक",
+  "quizBadgeLabel": "क्विज",
   "quizLiveBadge": "क्विज लाइभ",
   "noQuizBadge": "क्विज छैन",
   "createQuizTitle": "क्विज बनाउनुहोस्",
@@ -317,6 +318,10 @@
   "allCaughtUpTitle": "सबै अद्यावधिक छ!",
   "noPendingTasks": "समीक्षा गर्न कुनै पेन्डिङ कार्य छैन।",
   "statusPending": "पेन्डिङ",
+  "teacherPendingCount": "{count} पेन्डिङ",
+  "@teacherPendingCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
   "rejectButton": "अस्वीकार गर्नुहोस्",
   "approveButton": "स्वीकृत गर्नुहोस्",
   "principalTitle": "विद्यालय ड्यासबोर्ड",
@@ -483,6 +488,14 @@
   "quizCompleteTitle": "क्विज पूरा भयो!",
   "keepPractisingLabel": "बढी कमाउन अभ्यास जारी राख्नुहोस्",
   "backToLearnButton": "सिक्नुहोस्मा फर्कनुहोस्",
+  "quizCorrectOf": "{correct} मध्ये {total} सही",
+  "@quizCorrectOf": {
+    "placeholders": { "correct": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "quizPerfectBonus": "+{xp} पर्फेक्ट स्कोर बोनस समावेश!",
+  "@quizPerfectBonus": {
+    "placeholders": { "xp": { "type": "int" } }
+  },
   "couldNotOpenYoutube": "YouTube खोल्न सकिएन।",
   "videoNotAvailableTitle": "भिडियो एपमा उपलब्ध छैन",
   "videoEmbedDisabledBody": "यो भिडियोको मालिकले एप-भित्र इम्बेडिङ असक्षम गरेको छ। यसको सट्टा YouTube मा खोल्नुहोस्।",
@@ -560,6 +573,10 @@
   "weeklyBreakdownScreens": "स्क्रिन समय",
   "weeklyBreakdownCharging": "रातभर चार्जिङ",
   "weeklyBreakdownAppliances": "उपकरणहरू (AC/हिटर)",
+  "weeklyBreakdownAirCon": "एयर कन्डिसनर",
+  "weeklyBreakdownHeater": "इलेक्ट्रिक हिटर",
+  "weeklyBreakdownMicrowave": "माइक्रोवेभ / ओभन",
+  "weeklyResultKgCo2e": " kg CO₂e",
   "impactSmartphoneLabel": "स्मार्टफोन {n} पटक चार्ज गरे जस्तै",
   "@impactSmartphoneLabel": {
     "placeholders": {
@@ -591,5 +608,325 @@
   "tipAC": "सम्भव भएसम्म AC को सट्टा पंखा प्रयोग गर्नुहोस्, वा ऊर्जा बचाउन AC लाई २६°C मा राख्नुहोस्।",
   "tipLaundry": "ऊर्जा कम गर्न चिसो पानीमा कपडा धुनुहोस् र सम्भव भएसम्म हावामा सुकाउनुहोस्।",
   "tipGreatWeek": "राम्रो हप्ता! आफ्नो कम-प्रभाव बानीहरू जारी राख्नुहोस्।",
-  "tipShareHabits": "आफ्नो प्रभाव बढाउन परिवारसँग आफ्नो इको बानीहरू साझा गर्नुहोस्।"
+  "tipShareHabits": "आफ्नो प्रभाव बढाउन परिवारसँग आफ्नो इको बानीहरू साझा गर्नुहोस्।",
+  "dashboardScoreEmpty": "स्कोर हेर्न चेक-इन गर्नुहोस्",
+  "dashboardScoreHint": "पछिल्लो {n} चेक-इनको आधारमा",
+  "@dashboardScoreHint": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "dashboardSaved": "बचत",
+  "dashboardSavingsEmpty": "बचत हेर्न चेक-इन पूरा गर्नुहोस्",
+  "dashboardSavingsHint": "यस हप्ता दैनिक आधारसँग तुलनामा CO₂ बचत",
+  "dashboardTooltipNoCheckin": "चेक-इन छैन",
+  "dashboardLegendSaved": "CO₂ बचत",
+  "dashboardLegendHighEmissions": "उच्च उत्सर्जन",
+  "dashboardLegendNoData": "डेटा छैन",
+  "dashboardChallengeTitle": "विद्यालयमा हिँड्नुस् वा साइकल चढ्नुस्",
+  "dashboardChallengeDesc": "आज एकपटक बस नचढी बोनस XP कमाउनुहोस्",
+  "dashboardChallengeCompleteSuffix": "आजको चेक-इन पूरा गरेर",
+  "weeklyCheckinDone": "यस हप्ता पूरा भयो",
+  "weeklyCheckinDueToday": "आज बुझाउने दिन",
+  "weeklyCheckinDescription": "धुलाई, किनमेल, पानी प्रयोग र स्क्रिन समय ट्र्याक गरेर साप्ताहिक घरेलु कार्बन फुटप्रिन्ट हेर्नुहोस्।",
+  "weeklyCheckinViewResult": "नतिजा हेर्नुहोस्",
+  "weeklyCheckinStart": "साप्ताहिक चेक-इन सुरु गर्नुहोस्",
+  "teacherCopyCodeButton": "कपी",
+  "teacherCodeCopied": "कक्षा कोड कपी भयो!",
+  "teacherShareCodeHint": "यो कोड विद्यार्थीहरूलाई दिनुहोस् कक्षामा सामेल हुन",
+  "teacherCo2Today": "आजको CO₂",
+  "teacherInClass": "तपाईंको कक्षामा",
+  "teacherThisWeek": "यस हप्ता",
+  "teacherClassTotal": "कक्षा कुल",
+  "teacherLoadingParticipation": "लोड हुँदैछ…",
+  "teacherAllCheckedIn": "सबै विद्यार्थीहरूले आज चेक-इन गरे!",
+  "teacherStudentsYetToCheckin": "{n} विद्यार्थी अझै चेक-इन गरेनन्",
+  "@teacherStudentsYetToCheckin": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "teacherNotCheckedIn": "अझै चेक-इन गरिएन",
+  "teacherMoreStudents": "+{n} थप विद्यार्थी",
+  "@teacherMoreStudents": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "teacherAllStudentsRanking": "सबै विद्यार्थी — XP र्याङ्किङ",
+  "teacherTopStudentsThisWeek": "यस हप्ता शीर्ष ५ विद्यार्थी",
+  "teacherNoActivityThisWeek": "यस हप्ता कुनै गतिविधि छैन",
+  "analysisSuggestionFallback1": "यस हप्ता एकपटक हिँड्नुस् वा साइकल चढ्नुस् र +१० बोनस XP कमाउनुहोस्।",
+  "analysisSuggestionFallback2": "भोलि शाकाहारी खाना रोज्नुस् — CO₂ १.५ किलोसम्म बचत हुन्छ।",
+  "analysisSuggestionFallback3": "स्कोर कम गर्न पुन: प्रयोग गर्न मिल्ने झोला र बोतल लैजानुहोस्।",
+  "analysisMotivationalFallback": "हरेक चेक-इन हरियाली नेपालतर्फ एक कदम हो। अगाडि बढ्नुहोस्!",
+  "analysisHariyaAiBadge": "Hariya AI",
+  "unitCharges": "पटक चार्ज",
+  "unitHours": "घण्टा",
+  "unitWeeks": "हप्ता",
+  "checkInTravelTitle": "यातायात र यात्रा",
+  "checkInTravelSubtitle": "आज तपाईं कसरी आउनुभयो, त्यसबाट सुरु गरौं।",
+  "checkInFoodSubtitle": "तपाईंका खाना र पानी छनोट हेरौं।",
+  "checkInWasteTitle": "फोहोर र स्रोत",
+  "checkInWasteSubtitle": "हामीले कसरी प्रयोग र फ्याँक्छौं भनी सोचौं।",
+  "checkInEnergyTitle": "ऊर्जा प्रयोग",
+  "checkInEnergySubtitle": "खाली कोठामा प्रत्येक वस्तु कति कालखण्ड बाल्यो?",
+  "checkInCompletedOf": "{done}/{total} पूरा भयो",
+  "@checkInCompletedOf": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "checkInPeriod1": "१ कालखण्ड",
+  "checkInPeriodN": "{n} कालखण्ड",
+  "@checkInPeriodN": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "checkInDoneTitle": "आज पूरा भयो!",
+  "checkInDoneSubtitle": "तपाईंले आजको दैनिक चेक-इन पहिले नै बुझाउनुभयो। भोलि आउनुहोस् र स्ट्रीक जारी राख्नुहोस्!",
+  "classStudentsCount": "{n} विद्यार्थी",
+  "@classStudentsCount": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "classYourClass": "तपाईंको कक्षा",
+  "classThisWeek": "यस हप्ता",
+  "classCo2ThisWeek": "यस हप्ता CO₂",
+  "classParticipationCumulative": "कक्षाको {pct} विद्यार्थीहरूले चेक-इन गरे (संचित)",
+  "@classParticipationCumulative": {
+    "placeholders": {
+      "pct": { "type": "String" }
+    }
+  },
+  "classScopeClass": "कक्षा",
+  "classScopeSchool": "विद्यालय",
+  "leaderboardLoadError": "लिडरबोर्ड लोड गर्न सकिएन",
+  "leaderboardNoStudents": "अझै विद्यार्थी छैनन्",
+  "classTransportTitle": "कक्षाको यातायात माध्यम",
+  "classTransportSubtitle": "तपाईंको कक्षा कसरी विद्यालय आउँछ — सबै चेक-इन",
+  "classNoCheckinsYet": "अझै कुनै चेक-इन छैन। पहिलो हुनुहोस्!",
+  "transportWalk": "हिँड्ने",
+  "transportCycle": "साइकल",
+  "transportMicrobus": "मिनीबस",
+  "transportBus": "बस",
+  "transportCar": "कार",
+  "transportMotorbike": "मोटरसाइकल",
+  "transportOther": "अन्य",
+  "classMsgSmallChoices": "हरेक साना छनोटले फरक पार्छ। अगाडि बढ्नुहोस्!",
+  "classMsgNepalisFuture": "नेपालको भविष्य तपाईंको कारण हरियाली छ",
+  "classMsgDifference": "तपाईं फरक पार्दै हुनुहुन्छ, एक दिन एक पटक",
+  "classMsgInspire": "तपाईंका छनोटले सहपाठीलाई प्रेरित गर्छ",
+  "classMsgThanks": "ग्रहले आजको लागि तपाईंलाई धन्यवाद दिन्छ",
+  "classFullParticipation": "पूर्ण कक्षा सहभागिता! अद्भुत!",
+  "classExcellentJob": "उत्कृष्ट काम, कक्षा! लगभग पुग्यो!",
+  "classGreatEffort": "राम्रो प्रयास — गति कायम राख्नुहोस्!",
+  "classEveryCheckin": "हरेक चेक-इनले ग्रहलाई मद्दत गर्छ!",
+  "classParticipationZero": "०% कक्षाले चेक-इन गर्यो",
+  "classParticipationPct": "{pct}% कक्षाले चेक-इन गर्यो",
+  "@classParticipationPct": {
+    "placeholders": {
+      "pct": { "type": "int" }
+    }
+  },
+  "classChallengesTitle": "कक्षाको चुनौतीहरू",
+  "classNoChallenges": "शिक्षकले अझै चुनौती थपेका छैनन्",
+  "classNoChallengesSub": "पछि आउनुहोस् — शिक्षकले यहाँ इको-चुनौतीहरू थप्नुहुनेछ।",
+  "classSubmittedCount": "{submitted} मध्ये {total} ले बुझाए",
+  "@classSubmittedCount": {
+    "placeholders": {
+      "submitted": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "classSubmittedAwaitingReview": "बुझाइयो — समीक्षाको प्रतीक्षामा",
+  "classSubmitting": "बुझाउँदैछु…",
+  "classSubmitWithPhoto": "फोटोसहित बुझाउनुहोस्",
+  "classSubmittedSuccess": "बुझाइयो! शिक्षकको अनुमोदनको प्रतीक्षामा।",
+  "classYouLabel": "(म)",
+  "classMetricCo2Saved": "CO₂ बचत\nयस हप्ता",
+  "classMetricGreenTrips": "हरित यात्राहरू\nयस हप्ता",
+  "classMetricQuizzesPassed": "क्विज\nपास",
+  "classMetricTreesEquiv": "रूख\nसमतुल्य",
+  "classWeeklyGoalLabel": "साप्ताहिक लक्ष्य: {saved} / {goal} किग्रा बचत",
+  "@classWeeklyGoalLabel": {
+    "placeholders": {
+      "saved": { "type": "String" },
+      "goal": { "type": "String" }
+    }
+  },
+  "learnSubtitle": "हेरेर, क्विज गरेर र चुनौती पूरा गरेर XP कमाउनुहोस्",
+  "learnChallengesTab": "चुनौतीहरू",
+  "filterAll": "सबै",
+  "videosEmpty": "अझै कोई भिडियो छैन — फेरि आउनुहोस्",
+  "videosEmptyCat": "{cat} भिडियोहरू अझै छैनन्",
+  "@videosEmptyCat": {
+    "placeholders": {
+      "cat": { "type": "String" }
+    }
+  },
+  "learnBannerTitle": "सिक्नुहोस् र XP कमाउनुहोस्",
+  "learnBannerBody": "शिक्षकका जलवायु भिडियो हेर्नुहोस्। प्रत्येक पूरा भिडियोले XP दिन्छ र इको-योद्धाको रूपमा उकास्छ!",
+  "videoWatchedBadge": "हेरियो",
+  "videoRewatch": "फेरि हेर्नुहोस्",
+  "quizzesEmpty": "अझै कुनै क्विज छैन — शिक्षकले छिट्टै थप्नुहुनेछ",
+  "quizCountAndXp": "{count} प्रश्न • +{xp} XP",
+  "@quizCountAndXp": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "xp": { "type": "int" }
+    }
+  },
+  "learnQuizStart": "सुरु",
+  "challengesRedirectTitle": "चुनौतीहरू तपाईंको कक्षाकोठामा छन्",
+  "challengesRedirectBody": "सक्रिय चुनौतीहरू हेर्न, प्रमाण पेश गर्न र शीर्ष ३ मा प्रतिस्पर्धा गर्न कक्षाकोठा ट्याबमा जानुहोस्।",
+  "goToClassroomButton": "कक्षाकोठामा जानुहोस्",
+  "climateIdentityJourneyAhead": "तपाईंको यात्रा अगाडि:",
+  "climateIdentityYouAreHere": "तपाईं यहाँ हुनुहुन्छ",
+  "levelNameNewWarrior": "नयाँ योद्धा",
+  "levelNameEcoExplorer": "इको अन्वेषक",
+  "levelNameGreenGuardian": "हरित संरक्षक",
+  "levelNameClimateChampion": "जलवायु च्याम्पियन",
+  "levelNameLegend": "दिग्गज",
+  "levelShortWarrior": "योद्धा",
+  "levelShortExplorer": "अन्वेषक",
+  "levelShortGuardian": "संरक्षक",
+  "levelShortChampion": "च्याम्पियन",
+  "studentsTotal": "{total} कुल",
+  "@studentsTotal": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "studentsCheckedIn": "{n} ले चेक-इन गरे",
+  "@studentsCheckedIn": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "challengeTypeGlobal": "सबैका लागि",
+  "challengeTypeIndividual": "व्यक्तिगत",
+  "challengeTypeWeekly": "साप्ताहिक",
+  "studentsSubmittedCount": "{n} विद्यार्थीले बुझाए",
+  "@studentsSubmittedCount": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "timeAgoJustNow": "अहिले भर्खरै",
+  "timeAgoMinutes": "{n}मि अघि",
+  "@timeAgoMinutes": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "timeAgoHours": "{n}घ अघि",
+  "@timeAgoHours": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "timeAgoDays": "{n}दि अघि",
+  "@timeAgoDays": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "timeAgoWeeks": "{n}हप्ता अघि",
+  "@timeAgoWeeks": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "taskApproveXpAward": "अनुमोदनले विद्यार्थीलाई +{xp} XP दिन्छ",
+  "@taskApproveXpAward": {
+    "placeholders": {
+      "xp": { "type": "int" }
+    }
+  },
+  "publishingQuizLabel": "क्विज प्रकाशन हुँदैछ…",
+  "optionALabel": "विकल्प A",
+  "optionBLabel": "विकल्प B",
+  "optionCLabel": "विकल्प C",
+  "optionDLabel": "विकल्प D",
+  "publishQuizButton": "क्विज प्रकाशन गर्नुहोस्",
+  "reportPeriodToday": "आज",
+  "reportPeriodThisWeek": "यस हप्ता",
+  "reportPeriodThisMonth": "यस महिना",
+  "reportPeriodLastMonth": "गत महिना",
+  "reportPeriodCustomRange": "कस्टम अवधि",
+  "saveChangesButton": "परिवर्तन सेभ गर्नुहोस्",
+  "categoryTransport": "यातायात",
+  "categoryEnergy": "ऊर्जा",
+  "categoryWater": "पानी",
+  "categoryWaste": "फोहोर",
+  "categoryCarbon": "कार्बन",
+  "checkInSectionTravel": "यात्रा र यातायात",
+  "checkInSectionTravelSub": "आज तपाईंले कसरी यात्रा गर्नुभयो?",
+  "checkInSectionFoodSub": "तपाईंको खाना र पानीको छनोट हेरौं।",
+  "checkInSectionWaste": "फोहोर र संसाधन",
+  "checkInSectionWasteSub": "हामीले कसरी प्रयोग गर्छौं र फाल्छौं।",
+  "checkInSectionEnergy": "ऊर्जा प्रयोग",
+  "checkInSectionEnergySub": "खाली कोठामा प्रत्येक वस्तु कति पिरियड चालु थियो?",
+  "learnVideoLoadError": "भिडियो लोड गर्न त्रुटि",
+  "learnQuizLoadError": "क्विज लोड गर्न त्रुटि",
+  "learnNoQuizzesYet": "अहिले क्विज छैन — शिक्षकले छिट्टै थप्नुहुनेछ",
+  "classSubmitError": "त्रुटि: {error}",
+  "@classSubmitError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "categoryFood": "खाना",
+  "couldNotReadFile": "फाइलको सामग्री पढ्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
+  "csvValidLabel": "मान्य",
+  "csvInvalidLabel": "अमान्य",
+  "selectCategoryHint": "श्रेणी छान्नुहोस् (वैकल्पिक)",
+  "deleteVideoDialogBody": "\"{title}\" मेट्ने? यसले जोडिएका क्विजहरू पनि हटाउनेछ।",
+  "@deleteVideoDialogBody": {
+    "placeholders": { "title": { "type": "String" } }
+  },
+  "summaryCopiedToClipboard": "सारांश क्लिपबोर्डमा कपी भयो",
+  "reportExportButton": "निर्यात गर्नुहोस्",
+  "reportPeriodLabel": "अवधि: {period}",
+  "@reportPeriodLabel": {
+    "placeholders": { "period": { "type": "String" } }
+  },
+  "reportGeneratedLabel": "उत्पन्न: {date}",
+  "@reportGeneratedLabel": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "reportSectionSchoolSnapshot": "विद्यालय स्न्यापसट",
+  "reportSectionCarbonFootprint": "कार्बन फुटप्रिन्ट सारांश",
+  "reportSectionTrendChart": "ट्रेन्ड चार्ट",
+  "reportSectionClassComparison": "कक्षा तुलना",
+  "reportSectionClassRanking": "कक्षा दिगोपन र्‍याङ्किङ",
+  "reportSectionActivityCategory": "गतिविधि श्रेणी विश्लेषण",
+  "reportSectionStudentParticipation": "विद्यार्थी सहभागिता",
+  "reportSectionTeacherVerification": "शिक्षक प्रमाणीकरण",
+  "reportSectionEnvironmentalImpact": "वातावरणीय प्रभाव सारांश",
+  "reportSectionRecommendations": "सिफारिस र कार्य लग",
+  "reportLowDataWarning": "कम डाटा — सबमिसन दर ६०% भन्दा कम",
+  "reportCategoryTransportLowEmission": "यातायात (कम उत्सर्जन)",
+  "reportCategoryFoodSustainability": "खाद्य दिगोपन",
+  "reportCategoryWasteManagement": "फोहोर व्यवस्थापन",
+  "reportCategoryEnergyAwareness": "ऊर्जा जागरुकता",
+  "reportCategoryReusable": "पुनः प्रयोगयोग्य उत्पादनहरू",
+  "metricTotalSubmissions": "कुल सबमिसनहरू",
+  "metricVerified": "प्रमाणित",
+  "metricAvgVerificationTime": "औसत प्रमाणीकरण समय",
+  "appName": "हरियो विद्यालय",
+  "csvRowsTotal": "{count} पङ्क्तिहरू कुल",
+  "@csvRowsTotal": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "tableHeaderClass": "कक्षा",
+  "tableHeaderAvgCo2": "औसत CO₂",
+  "tableHeaderRate": "दर",
+  "tableHeaderTopSource": "मुख्य स्रोत",
+  "tableHeaderEnrolled": "भर्ना",
+  "tableHeaderSubmitted": "सबमिट"
 }

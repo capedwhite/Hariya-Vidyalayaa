@@ -784,9 +784,9 @@ class _TravelPage extends ConsumerWidget {
     final done = state.completedCount('travel');
     return _SectionCard(
       number: '1',
-      title: 'Travel & Transport',
-      subtitle: "Let's start with how you traveled today.",
-      completedLabel: '$done/2 Completed',
+      title: l.checkInSectionTravel,
+      subtitle: l.checkInSectionTravelSub,
+      completedLabel: l.checkInCompletedOf(done, 2),
       accentColor: _kGreen,
       headerBg: AppTheme.bgMint,
       icon: Icons.directions_walk_rounded,
@@ -836,9 +836,9 @@ class _FoodPage extends ConsumerWidget {
 
     return _SectionCard(
       number: '2',
-      title: 'Food & Water',
-      subtitle: "Let's look at your meals and water choices.",
-      completedLabel: '$done/3 Completed',
+      title: l.checkInFood,
+      subtitle: l.checkInSectionFoodSub,
+      completedLabel: l.checkInCompletedOf(done, 3),
       accentColor: _kOrange,
       headerBg: _kOrangeBg,
       icon: Icons.restaurant_rounded,
@@ -925,9 +925,9 @@ class _WastePage extends ConsumerWidget {
 
     return _SectionCard(
       number: '3',
-      title: 'Waste & Resources',
-      subtitle: "Let's think about how we use and dispose.",
-      completedLabel: '$done/2 Completed',
+      title: l.checkInSectionWaste,
+      subtitle: l.checkInSectionWasteSub,
+      completedLabel: l.checkInCompletedOf(done, 2),
       accentColor: _kBlue,
       headerBg: _kBlueBg,
       icon: Icons.delete_sweep_rounded,
@@ -992,9 +992,9 @@ class _EnergyPage extends ConsumerWidget {
 
     return _SectionCard(
       number: '4',
-      title: 'Energy Usage',
-      subtitle: 'How many periods was each item left on in an empty room?',
-      completedLabel: '$done/3 Completed',
+      title: l.checkInSectionEnergy,
+      subtitle: l.checkInSectionEnergySub,
+      completedLabel: l.checkInCompletedOf(done, 3),
       accentColor: _kAmber,
       headerBg: _kAmberBg,
       icon: Icons.bolt_rounded,
@@ -1215,8 +1215,8 @@ class _StreakBadge extends ConsumerWidget {
                   )),
             ],
           ),
-          const Text('Day Streak',
-              style: TextStyle(fontSize: 10, color: AppTheme.gray400)),
+          Text(AppLocalizations.of(context).statDayStreak,
+              style: const TextStyle(fontSize: 10, color: AppTheme.gray400)),
         ],
       ),
     );
@@ -1288,9 +1288,9 @@ class _DoneForTodayScreen extends ConsumerWidget {
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'Back to Dashboard',
-                    style: TextStyle(
+                  child: Text(
+                    AppLocalizations.of(context).backToDashboardButton,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),

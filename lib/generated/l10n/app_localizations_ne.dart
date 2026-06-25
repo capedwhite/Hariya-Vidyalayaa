@@ -9,7 +9,7 @@ class AppLocalizationsNe extends AppLocalizations {
   AppLocalizationsNe([String locale = 'ne']) : super(locale);
 
   @override
-  String get appName => 'Hariya Vidyalaya';
+  String get appName => 'हरियो विद्यालय';
 
   @override
   String get landingSlogan1 => 'तपाईंको ';
@@ -841,6 +841,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get fieldVideoTitle => 'भिडियो शीर्षक';
 
   @override
+  String get quizBadgeLabel => 'क्विज';
+
+  @override
   String get quizLiveBadge => 'क्विज लाइभ';
 
   @override
@@ -980,6 +983,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get statusPending => 'पेन्डिङ';
+
+  @override
+  String teacherPendingCount(int count) {
+    return '$count पेन्डिङ';
+  }
 
   @override
   String get rejectButton => 'अस्वीकार गर्नुहोस्';
@@ -1488,6 +1496,16 @@ class AppLocalizationsNe extends AppLocalizations {
   String get backToLearnButton => 'सिक्नुहोस्मा फर्कनुहोस्';
 
   @override
+  String quizCorrectOf(int correct, int total) {
+    return '$correct मध्ये $total सही';
+  }
+
+  @override
+  String quizPerfectBonus(int xp) {
+    return '+$xp पर्फेक्ट स्कोर बोनस समावेश!';
+  }
+
+  @override
   String get couldNotOpenYoutube => 'YouTube खोल्न सकिएन।';
 
   @override
@@ -1704,6 +1722,18 @@ class AppLocalizationsNe extends AppLocalizations {
   String get weeklyBreakdownAppliances => 'उपकरणहरू (AC/हिटर)';
 
   @override
+  String get weeklyBreakdownAirCon => 'एयर कन्डिसनर';
+
+  @override
+  String get weeklyBreakdownHeater => 'इलेक्ट्रिक हिटर';
+
+  @override
+  String get weeklyBreakdownMicrowave => 'माइक्रोवेभ / ओभन';
+
+  @override
+  String get weeklyResultKgCo2e => ' kg CO₂e';
+
+  @override
   String impactSmartphoneLabel(int n) {
     return 'स्मार्टफोन $n पटक चार्ज गरे जस्तै';
   }
@@ -1749,4 +1779,668 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get tipShareHabits =>
       'आफ्नो प्रभाव बढाउन परिवारसँग आफ्नो इको बानीहरू साझा गर्नुहोस्।';
+
+  @override
+  String get dashboardScoreEmpty => 'स्कोर हेर्न चेक-इन गर्नुहोस्';
+
+  @override
+  String dashboardScoreHint(int n) {
+    return 'पछिल्लो $n चेक-इनको आधारमा';
+  }
+
+  @override
+  String get dashboardSaved => 'बचत';
+
+  @override
+  String get dashboardSavingsEmpty => 'बचत हेर्न चेक-इन पूरा गर्नुहोस्';
+
+  @override
+  String get dashboardSavingsHint => 'यस हप्ता दैनिक आधारसँग तुलनामा CO₂ बचत';
+
+  @override
+  String get dashboardTooltipNoCheckin => 'चेक-इन छैन';
+
+  @override
+  String get dashboardLegendSaved => 'CO₂ बचत';
+
+  @override
+  String get dashboardLegendHighEmissions => 'उच्च उत्सर्जन';
+
+  @override
+  String get dashboardLegendNoData => 'डेटा छैन';
+
+  @override
+  String get dashboardChallengeTitle => 'विद्यालयमा हिँड्नुस् वा साइकल चढ्नुस्';
+
+  @override
+  String get dashboardChallengeDesc => 'आज एकपटक बस नचढी बोनस XP कमाउनुहोस्';
+
+  @override
+  String get dashboardChallengeCompleteSuffix => 'आजको चेक-इन पूरा गरेर';
+
+  @override
+  String get weeklyCheckinDone => 'यस हप्ता पूरा भयो';
+
+  @override
+  String get weeklyCheckinDueToday => 'आज बुझाउने दिन';
+
+  @override
+  String get weeklyCheckinDescription =>
+      'धुलाई, किनमेल, पानी प्रयोग र स्क्रिन समय ट्र्याक गरेर साप्ताहिक घरेलु कार्बन फुटप्रिन्ट हेर्नुहोस्।';
+
+  @override
+  String get weeklyCheckinViewResult => 'नतिजा हेर्नुहोस्';
+
+  @override
+  String get weeklyCheckinStart => 'साप्ताहिक चेक-इन सुरु गर्नुहोस्';
+
+  @override
+  String get teacherCopyCodeButton => 'कपी';
+
+  @override
+  String get teacherCodeCopied => 'कक्षा कोड कपी भयो!';
+
+  @override
+  String get teacherShareCodeHint =>
+      'यो कोड विद्यार्थीहरूलाई दिनुहोस् कक्षामा सामेल हुन';
+
+  @override
+  String get teacherCo2Today => 'आजको CO₂';
+
+  @override
+  String get teacherInClass => 'तपाईंको कक्षामा';
+
+  @override
+  String get teacherThisWeek => 'यस हप्ता';
+
+  @override
+  String get teacherClassTotal => 'कक्षा कुल';
+
+  @override
+  String get teacherLoadingParticipation => 'लोड हुँदैछ…';
+
+  @override
+  String get teacherAllCheckedIn => 'सबै विद्यार्थीहरूले आज चेक-इन गरे!';
+
+  @override
+  String teacherStudentsYetToCheckin(int n) {
+    return '$n विद्यार्थी अझै चेक-इन गरेनन्';
+  }
+
+  @override
+  String get teacherNotCheckedIn => 'अझै चेक-इन गरिएन';
+
+  @override
+  String teacherMoreStudents(int n) {
+    return '+$n थप विद्यार्थी';
+  }
+
+  @override
+  String get teacherAllStudentsRanking => 'सबै विद्यार्थी — XP र्याङ्किङ';
+
+  @override
+  String get teacherTopStudentsThisWeek => 'यस हप्ता शीर्ष ५ विद्यार्थी';
+
+  @override
+  String get teacherNoActivityThisWeek => 'यस हप्ता कुनै गतिविधि छैन';
+
+  @override
+  String get analysisSuggestionFallback1 =>
+      'यस हप्ता एकपटक हिँड्नुस् वा साइकल चढ्नुस् र +१० बोनस XP कमाउनुहोस्।';
+
+  @override
+  String get analysisSuggestionFallback2 =>
+      'भोलि शाकाहारी खाना रोज्नुस् — CO₂ १.५ किलोसम्म बचत हुन्छ।';
+
+  @override
+  String get analysisSuggestionFallback3 =>
+      'स्कोर कम गर्न पुन: प्रयोग गर्न मिल्ने झोला र बोतल लैजानुहोस्।';
+
+  @override
+  String get analysisMotivationalFallback =>
+      'हरेक चेक-इन हरियाली नेपालतर्फ एक कदम हो। अगाडि बढ्नुहोस्!';
+
+  @override
+  String get analysisHariyaAiBadge => 'Hariya AI';
+
+  @override
+  String get unitCharges => 'पटक चार्ज';
+
+  @override
+  String get unitHours => 'घण्टा';
+
+  @override
+  String get unitWeeks => 'हप्ता';
+
+  @override
+  String get checkInTravelTitle => 'यातायात र यात्रा';
+
+  @override
+  String get checkInTravelSubtitle =>
+      'आज तपाईं कसरी आउनुभयो, त्यसबाट सुरु गरौं।';
+
+  @override
+  String get checkInFoodSubtitle => 'तपाईंका खाना र पानी छनोट हेरौं।';
+
+  @override
+  String get checkInWasteTitle => 'फोहोर र स्रोत';
+
+  @override
+  String get checkInWasteSubtitle =>
+      'हामीले कसरी प्रयोग र फ्याँक्छौं भनी सोचौं।';
+
+  @override
+  String get checkInEnergyTitle => 'ऊर्जा प्रयोग';
+
+  @override
+  String get checkInEnergySubtitle =>
+      'खाली कोठामा प्रत्येक वस्तु कति कालखण्ड बाल्यो?';
+
+  @override
+  String checkInCompletedOf(int done, int total) {
+    return '$done/$total पूरा भयो';
+  }
+
+  @override
+  String get checkInPeriod1 => '१ कालखण्ड';
+
+  @override
+  String checkInPeriodN(int n) {
+    return '$n कालखण्ड';
+  }
+
+  @override
+  String get checkInDoneTitle => 'आज पूरा भयो!';
+
+  @override
+  String get checkInDoneSubtitle =>
+      'तपाईंले आजको दैनिक चेक-इन पहिले नै बुझाउनुभयो। भोलि आउनुहोस् र स्ट्रीक जारी राख्नुहोस्!';
+
+  @override
+  String classStudentsCount(int n) {
+    return '$n विद्यार्थी';
+  }
+
+  @override
+  String get classYourClass => 'तपाईंको कक्षा';
+
+  @override
+  String get classThisWeek => 'यस हप्ता';
+
+  @override
+  String get classCo2ThisWeek => 'यस हप्ता CO₂';
+
+  @override
+  String classParticipationCumulative(String pct) {
+    return 'कक्षाको $pct विद्यार्थीहरूले चेक-इन गरे (संचित)';
+  }
+
+  @override
+  String get classScopeClass => 'कक्षा';
+
+  @override
+  String get classScopeSchool => 'विद्यालय';
+
+  @override
+  String get leaderboardLoadError => 'लिडरबोर्ड लोड गर्न सकिएन';
+
+  @override
+  String get leaderboardNoStudents => 'अझै विद्यार्थी छैनन्';
+
+  @override
+  String get classTransportTitle => 'कक्षाको यातायात माध्यम';
+
+  @override
+  String get classTransportSubtitle =>
+      'तपाईंको कक्षा कसरी विद्यालय आउँछ — सबै चेक-इन';
+
+  @override
+  String get classNoCheckinsYet => 'अझै कुनै चेक-इन छैन। पहिलो हुनुहोस्!';
+
+  @override
+  String get transportWalk => 'हिँड्ने';
+
+  @override
+  String get transportCycle => 'साइकल';
+
+  @override
+  String get transportMicrobus => 'मिनीबस';
+
+  @override
+  String get transportBus => 'बस';
+
+  @override
+  String get transportCar => 'कार';
+
+  @override
+  String get transportMotorbike => 'मोटरसाइकल';
+
+  @override
+  String get transportOther => 'अन्य';
+
+  @override
+  String get classMsgSmallChoices =>
+      'हरेक साना छनोटले फरक पार्छ। अगाडि बढ्नुहोस्!';
+
+  @override
+  String get classMsgNepalisFuture => 'नेपालको भविष्य तपाईंको कारण हरियाली छ';
+
+  @override
+  String get classMsgDifference => 'तपाईं फरक पार्दै हुनुहुन्छ, एक दिन एक पटक';
+
+  @override
+  String get classMsgInspire => 'तपाईंका छनोटले सहपाठीलाई प्रेरित गर्छ';
+
+  @override
+  String get classMsgThanks => 'ग्रहले आजको लागि तपाईंलाई धन्यवाद दिन्छ';
+
+  @override
+  String get classFullParticipation => 'पूर्ण कक्षा सहभागिता! अद्भुत!';
+
+  @override
+  String get classExcellentJob => 'उत्कृष्ट काम, कक्षा! लगभग पुग्यो!';
+
+  @override
+  String get classGreatEffort => 'राम्रो प्रयास — गति कायम राख्नुहोस्!';
+
+  @override
+  String get classEveryCheckin => 'हरेक चेक-इनले ग्रहलाई मद्दत गर्छ!';
+
+  @override
+  String get classParticipationZero => '०% कक्षाले चेक-इन गर्यो';
+
+  @override
+  String classParticipationPct(int pct) {
+    return '$pct% कक्षाले चेक-इन गर्यो';
+  }
+
+  @override
+  String get classChallengesTitle => 'कक्षाको चुनौतीहरू';
+
+  @override
+  String get classNoChallenges => 'शिक्षकले अझै चुनौती थपेका छैनन्';
+
+  @override
+  String get classNoChallengesSub =>
+      'पछि आउनुहोस् — शिक्षकले यहाँ इको-चुनौतीहरू थप्नुहुनेछ।';
+
+  @override
+  String classSubmittedCount(int submitted, int total) {
+    return '$submitted मध्ये $total ले बुझाए';
+  }
+
+  @override
+  String get classSubmittedAwaitingReview => 'बुझाइयो — समीक्षाको प्रतीक्षामा';
+
+  @override
+  String get classSubmitting => 'बुझाउँदैछु…';
+
+  @override
+  String get classSubmitWithPhoto => 'फोटोसहित बुझाउनुहोस्';
+
+  @override
+  String get classSubmittedSuccess =>
+      'बुझाइयो! शिक्षकको अनुमोदनको प्रतीक्षामा।';
+
+  @override
+  String get classYouLabel => '(म)';
+
+  @override
+  String get classMetricCo2Saved => 'CO₂ बचत\nयस हप्ता';
+
+  @override
+  String get classMetricGreenTrips => 'हरित यात्राहरू\nयस हप्ता';
+
+  @override
+  String get classMetricQuizzesPassed => 'क्विज\nपास';
+
+  @override
+  String get classMetricTreesEquiv => 'रूख\nसमतुल्य';
+
+  @override
+  String classWeeklyGoalLabel(String saved, String goal) {
+    return 'साप्ताहिक लक्ष्य: $saved / $goal किग्रा बचत';
+  }
+
+  @override
+  String get learnSubtitle =>
+      'हेरेर, क्विज गरेर र चुनौती पूरा गरेर XP कमाउनुहोस्';
+
+  @override
+  String get learnChallengesTab => 'चुनौतीहरू';
+
+  @override
+  String get filterAll => 'सबै';
+
+  @override
+  String get videosEmpty => 'अझै कोई भिडियो छैन — फेरि आउनुहोस्';
+
+  @override
+  String videosEmptyCat(String cat) {
+    return '$cat भिडियोहरू अझै छैनन्';
+  }
+
+  @override
+  String get learnBannerTitle => 'सिक्नुहोस् र XP कमाउनुहोस्';
+
+  @override
+  String get learnBannerBody =>
+      'शिक्षकका जलवायु भिडियो हेर्नुहोस्। प्रत्येक पूरा भिडियोले XP दिन्छ र इको-योद्धाको रूपमा उकास्छ!';
+
+  @override
+  String get videoWatchedBadge => 'हेरियो';
+
+  @override
+  String get videoRewatch => 'फेरि हेर्नुहोस्';
+
+  @override
+  String get quizzesEmpty => 'अझै कुनै क्विज छैन — शिक्षकले छिट्टै थप्नुहुनेछ';
+
+  @override
+  String quizCountAndXp(int count, int xp) {
+    return '$count प्रश्न • +$xp XP';
+  }
+
+  @override
+  String get learnQuizStart => 'सुरु';
+
+  @override
+  String get challengesRedirectTitle => 'चुनौतीहरू तपाईंको कक्षाकोठामा छन्';
+
+  @override
+  String get challengesRedirectBody =>
+      'सक्रिय चुनौतीहरू हेर्न, प्रमाण पेश गर्न र शीर्ष ३ मा प्रतिस्पर्धा गर्न कक्षाकोठा ट्याबमा जानुहोस्।';
+
+  @override
+  String get goToClassroomButton => 'कक्षाकोठामा जानुहोस्';
+
+  @override
+  String get climateIdentityJourneyAhead => 'तपाईंको यात्रा अगाडि:';
+
+  @override
+  String get climateIdentityYouAreHere => 'तपाईं यहाँ हुनुहुन्छ';
+
+  @override
+  String get levelNameNewWarrior => 'नयाँ योद्धा';
+
+  @override
+  String get levelNameEcoExplorer => 'इको अन्वेषक';
+
+  @override
+  String get levelNameGreenGuardian => 'हरित संरक्षक';
+
+  @override
+  String get levelNameClimateChampion => 'जलवायु च्याम्पियन';
+
+  @override
+  String get levelNameLegend => 'दिग्गज';
+
+  @override
+  String get levelShortWarrior => 'योद्धा';
+
+  @override
+  String get levelShortExplorer => 'अन्वेषक';
+
+  @override
+  String get levelShortGuardian => 'संरक्षक';
+
+  @override
+  String get levelShortChampion => 'च्याम्पियन';
+
+  @override
+  String studentsTotal(int total) {
+    return '$total कुल';
+  }
+
+  @override
+  String studentsCheckedIn(int n) {
+    return '$n ले चेक-इन गरे';
+  }
+
+  @override
+  String get challengeTypeGlobal => 'सबैका लागि';
+
+  @override
+  String get challengeTypeIndividual => 'व्यक्तिगत';
+
+  @override
+  String get challengeTypeWeekly => 'साप्ताहिक';
+
+  @override
+  String studentsSubmittedCount(int n) {
+    return '$n विद्यार्थीले बुझाए';
+  }
+
+  @override
+  String get timeAgoJustNow => 'अहिले भर्खरै';
+
+  @override
+  String timeAgoMinutes(int n) {
+    return '$nमि अघि';
+  }
+
+  @override
+  String timeAgoHours(int n) {
+    return '$nघ अघि';
+  }
+
+  @override
+  String timeAgoDays(int n) {
+    return '$nदि अघि';
+  }
+
+  @override
+  String timeAgoWeeks(int n) {
+    return '$nहप्ता अघि';
+  }
+
+  @override
+  String taskApproveXpAward(int xp) {
+    return 'अनुमोदनले विद्यार्थीलाई +$xp XP दिन्छ';
+  }
+
+  @override
+  String get publishingQuizLabel => 'क्विज प्रकाशन हुँदैछ…';
+
+  @override
+  String get optionALabel => 'विकल्प A';
+
+  @override
+  String get optionBLabel => 'विकल्प B';
+
+  @override
+  String get optionCLabel => 'विकल्प C';
+
+  @override
+  String get optionDLabel => 'विकल्प D';
+
+  @override
+  String get publishQuizButton => 'क्विज प्रकाशन गर्नुहोस्';
+
+  @override
+  String get reportPeriodToday => 'आज';
+
+  @override
+  String get reportPeriodThisWeek => 'यस हप्ता';
+
+  @override
+  String get reportPeriodThisMonth => 'यस महिना';
+
+  @override
+  String get reportPeriodLastMonth => 'गत महिना';
+
+  @override
+  String get reportPeriodCustomRange => 'कस्टम अवधि';
+
+  @override
+  String get saveChangesButton => 'परिवर्तन सेभ गर्नुहोस्';
+
+  @override
+  String get categoryTransport => 'यातायात';
+
+  @override
+  String get categoryEnergy => 'ऊर्जा';
+
+  @override
+  String get categoryWater => 'पानी';
+
+  @override
+  String get categoryWaste => 'फोहोर';
+
+  @override
+  String get categoryCarbon => 'कार्बन';
+
+  @override
+  String get checkInSectionTravel => 'यात्रा र यातायात';
+
+  @override
+  String get checkInSectionTravelSub => 'आज तपाईंले कसरी यात्रा गर्नुभयो?';
+
+  @override
+  String get checkInSectionFoodSub => 'तपाईंको खाना र पानीको छनोट हेरौं।';
+
+  @override
+  String get checkInSectionWaste => 'फोहोर र संसाधन';
+
+  @override
+  String get checkInSectionWasteSub => 'हामीले कसरी प्रयोग गर्छौं र फाल्छौं।';
+
+  @override
+  String get checkInSectionEnergy => 'ऊर्जा प्रयोग';
+
+  @override
+  String get checkInSectionEnergySub =>
+      'खाली कोठामा प्रत्येक वस्तु कति पिरियड चालु थियो?';
+
+  @override
+  String get learnVideoLoadError => 'भिडियो लोड गर्न त्रुटि';
+
+  @override
+  String get learnQuizLoadError => 'क्विज लोड गर्न त्रुटि';
+
+  @override
+  String get learnNoQuizzesYet =>
+      'अहिले क्विज छैन — शिक्षकले छिट्टै थप्नुहुनेछ';
+
+  @override
+  String classSubmitError(String error) {
+    return 'त्रुटि: $error';
+  }
+
+  @override
+  String get categoryFood => 'खाना';
+
+  @override
+  String get couldNotReadFile =>
+      'फाइलको सामग्री पढ्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get csvValidLabel => 'मान्य';
+
+  @override
+  String get csvInvalidLabel => 'अमान्य';
+
+  @override
+  String get selectCategoryHint => 'श्रेणी छान्नुहोस् (वैकल्पिक)';
+
+  @override
+  String deleteVideoDialogBody(String title) {
+    return '\"$title\" मेट्ने? यसले जोडिएका क्विजहरू पनि हटाउनेछ।';
+  }
+
+  @override
+  String get summaryCopiedToClipboard => 'सारांश क्लिपबोर्डमा कपी भयो';
+
+  @override
+  String get reportExportButton => 'निर्यात गर्नुहोस्';
+
+  @override
+  String reportPeriodLabel(String period) {
+    return 'अवधि: $period';
+  }
+
+  @override
+  String reportGeneratedLabel(String date) {
+    return 'उत्पन्न: $date';
+  }
+
+  @override
+  String get reportSectionSchoolSnapshot => 'विद्यालय स्न्यापसट';
+
+  @override
+  String get reportSectionCarbonFootprint => 'कार्बन फुटप्रिन्ट सारांश';
+
+  @override
+  String get reportSectionTrendChart => 'ट्रेन्ड चार्ट';
+
+  @override
+  String get reportSectionClassComparison => 'कक्षा तुलना';
+
+  @override
+  String get reportSectionClassRanking => 'कक्षा दिगोपन र्‍याङ्किङ';
+
+  @override
+  String get reportSectionActivityCategory => 'गतिविधि श्रेणी विश्लेषण';
+
+  @override
+  String get reportSectionStudentParticipation => 'विद्यार्थी सहभागिता';
+
+  @override
+  String get reportSectionTeacherVerification => 'शिक्षक प्रमाणीकरण';
+
+  @override
+  String get reportSectionEnvironmentalImpact => 'वातावरणीय प्रभाव सारांश';
+
+  @override
+  String get reportSectionRecommendations => 'सिफारिस र कार्य लग';
+
+  @override
+  String get reportLowDataWarning => 'कम डाटा — सबमिसन दर ६०% भन्दा कम';
+
+  @override
+  String get reportCategoryTransportLowEmission => 'यातायात (कम उत्सर्जन)';
+
+  @override
+  String get reportCategoryFoodSustainability => 'खाद्य दिगोपन';
+
+  @override
+  String get reportCategoryWasteManagement => 'फोहोर व्यवस्थापन';
+
+  @override
+  String get reportCategoryEnergyAwareness => 'ऊर्जा जागरुकता';
+
+  @override
+  String get reportCategoryReusable => 'पुनः प्रयोगयोग्य उत्पादनहरू';
+
+  @override
+  String get metricTotalSubmissions => 'कुल सबमिसनहरू';
+
+  @override
+  String get metricVerified => 'प्रमाणित';
+
+  @override
+  String get metricAvgVerificationTime => 'औसत प्रमाणीकरण समय';
+
+  @override
+  String csvRowsTotal(int count) {
+    return '$count पङ्क्तिहरू कुल';
+  }
+
+  @override
+  String get tableHeaderClass => 'कक्षा';
+
+  @override
+  String get tableHeaderAvgCo2 => 'औसत CO₂';
+
+  @override
+  String get tableHeaderRate => 'दर';
+
+  @override
+  String get tableHeaderTopSource => 'मुख्य स्रोत';
+
+  @override
+  String get tableHeaderEnrolled => 'भर्ना';
+
+  @override
+  String get tableHeaderSubmitted => 'सबमिट';
 }

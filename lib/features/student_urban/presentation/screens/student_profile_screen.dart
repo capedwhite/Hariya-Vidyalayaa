@@ -41,9 +41,10 @@ class _ProfileBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l      = AppLocalizations.of(context);
     final badges = ref.watch(studentBadgesProvider).valueOrNull ?? [];
     final logs   = ref.watch(weekLogsProvider).valueOrNull ?? [];
-    final totalCo2 = logs.fold(0.0, (s, l) => s + l.co2Kg);
+    final totalCo2 = logs.fold(0.0, (s, log) => s + log.co2Kg);
 
     return CustomScrollView(
       slivers: [
@@ -128,10 +129,10 @@ class _ProfileBody extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _HeroStat(label: 'XP Points', value: '$xp'),
-                    _HeroStat(label: 'Day Streak', value: '$streak'),
-                    _HeroStat(label: 'CO₂ (7d)',   value: '${totalCo2.toStringAsFixed(1)} kg'),
-                    _HeroStat(label: 'Badges',     value: '${badges.length}'),
+                    _HeroStat(label: l.statXpPoints, value: '$xp'),
+                    _HeroStat(label: l.statDayStreak, value: '$streak'),
+                    _HeroStat(label: l.statCo2Week,   value: '${totalCo2.toStringAsFixed(1)} kg'),
+                    _HeroStat(label: l.statBadges,    value: '${badges.length}'),
                   ],
                 ),
               ],
@@ -211,8 +212,6 @@ class _JourneyCard extends ConsumerWidget {
   const _JourneyCard({required this.xp});
 
   static const _mins  = [0,   100, 300,  700,  1500];
-  static const _names = ['New Warrior', 'Eco Explorer', 'Green Guardian', 'Climate Champion', 'Legend'];
-  static const _short = ['Warrior', 'Explorer', 'Guardian', 'Champion', 'Legend'];
   static const _icons = [
     Icons.shield_rounded,
     Icons.explore_rounded,
@@ -231,6 +230,8 @@ class _JourneyCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final names = [l.levelNameNewWarrior, l.levelNameEcoExplorer, l.levelNameGreenGuardian, l.levelNameClimateChampion, l.levelNameLegend];
+    final short = [l.levelShortWarrior, l.levelShortExplorer, l.levelShortGuardian, l.levelShortChampion, l.levelNameLegend];
     final ci     = _ci;
     final isMax  = ci == 4;
     final nextMin = isMax ? null : _mins[ci + 1];
@@ -328,7 +329,7 @@ class _JourneyCard extends ConsumerWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          _short[i],
+                          short[i],
                           style: TextStyle(
                             fontSize: 9,
                             fontWeight:
@@ -411,7 +412,7 @@ class _JourneyCard extends ConsumerWidget {
                         ),
                         TextSpan(text: l.profileXpToReach),
                         TextSpan(
-                          text: ' ${_names[ci + 1]}',
+                          text: ' ${names[ci + 1]}',
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ],
@@ -448,6 +449,7 @@ class _BadgesCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final badgesAsync = ref.watch(studentBadgesProvider);
 
     return Container(
@@ -467,19 +469,19 @@ class _BadgesCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'My Badges',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.darkSlate),
+          Text(
+            l.myBadgesTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.darkSlate),
           ),
           const SizedBox(height: 16),
           badgesAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, _) => const Text('Could not load badges'),
+            error: (_, _) => Text(l.badgesLoadError),
             data: (badges) {
               if (badges.isEmpty) {
-                return const Text(
-                  'Complete check-ins to earn badges!',
-                  style: TextStyle(fontSize: 13, color: AppTheme.gray400),
+                return Text(
+                  l.badgesEmptyState,
+                  style: const TextStyle(fontSize: 13, color: AppTheme.gray400),
                 );
               }
               return Wrap(
@@ -529,6 +531,7 @@ class _ProfileInfoCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -546,9 +549,9 @@ class _ProfileInfoCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Profile Info',
-            style: TextStyle(
+          Text(
+            l.profileInfoTitle,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkSlate,
@@ -557,24 +560,23 @@ class _ProfileInfoCard extends ConsumerWidget {
           const SizedBox(height: 16),
           _InfoRow(
               icon: Icons.school_rounded,
-              label: 'School',
+              label: l.profileFieldSchool,
               value: 'Hariya Vidyalaya'),
           _InfoRow(
               icon: Icons.groups_rounded,
-              label: 'Class',
+              label: l.profileFieldClass,
               value: 'Class 8-A'),
           _InfoRow(
               icon: Icons.directions_walk_rounded,
-              label: 'Home Distance',
-              value:
-                  '${profile?['home_distance_km'] ?? '—'} km'),
+              label: l.profileFieldHomeDistance,
+              value: '${profile?['home_distance_km'] ?? '—'} km'),
           _InfoRow(
               icon: Icons.bolt_rounded,
-              label: 'Energy Type',
+              label: l.profileFieldEnergyType,
               value: profile?['energy_type'] ?? '—'),
           _InfoRow(
               icon: Icons.local_fire_department_rounded,
-              label: 'Cooking Fuel',
+              label: l.profileFieldCookingFuel,
               value: profile?['cooking_fuel'] ?? '—'),
         ],
       ),
